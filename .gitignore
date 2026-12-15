@@ -1,0 +1,5 @@
+# macOS 系统文件
+.DS_Store
+
+# 仅限本机的完整备份（含 Git 元数据）
+/.craft-backups/

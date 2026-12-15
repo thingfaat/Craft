@@ -1,0 +1,24 @@
+{
+  "remote_commit": "ed1b5e7f47b7564c995b3426d7561498ca822940",
+  "prior_sha256": "e8b8feccbf6bfc9ba0b566f2114f5249e56f3fbc1281fc28a427135b4e94753e",
+  "source_blobs": {
+    "功能需求台账": "ec966bc0dab27f63cb1cb2925faab5394033095a",
+    "需求V0.4": "d78e3e623aa8d035bc0dcffc6725d436e17f1cbc",
+    "DD-04": "5ac712b4699b9d9a1f398bbdeed2f614c585eaf7（此前实际读取，继承）",
+    "业务验收": "5543509e86c78329dfbcd17b02a75f69733de053",
+    "08.1 546处置": "0935d2c1face51e42bc8b047925fd3cd076f4cfc",
+    "08.2 546映射": "e51369caaa9b03e8f47696329037f1150092db6c",
+    "08.2 541归属": "5fde36f581abbe64b5c7108fadee6ca8442be259",
+    "08.2 113依赖": "865657cf2a89a69c1c35ece7726414984fd6e8ca",
+    "08.3 605 REST": "bf8c1661a9d926ab9dafe46b9f97c74b0109f8f8",
+    "08.3 DTO": "b23ccac5c7543ecf1b8b52980b395286e3933995",
+    "08.3 137方法": "2246632e36fb2db2ad7a1de02d1afc09f859cb0c",
+    "08.3 411白名单": "f10f7dbf43fd2be1083b12b2545384468f84e0fe",
+    "08.4 605事务": "af3dd2d84ad86dc835be2cdb5d35506c4cecba4a",
+    "08.4 137事务": "e2e40cff2e2943ea4f1578ed34c4a66aa8b415e3",
+    "08.4 411事务": "1ebeb689adef2268b0071c39795041aba1d1f6e6",
+    "08.5 508动作": "3ae3bb76730f3b26cb1e616356d6436b4dc9ff33",
+    "08.5 605前端": "b1f89320f421c06bb25fee51b509a8ece1a47576"
+  },
+  "limits": "通过GitHub读取接口实际解析文本矩阵；并未全面重新计算71份原字节SHA256；远端Blob标识记录不等同独立字节校验。专用方法、实际DDL及运行验证仍待补证。"
+}

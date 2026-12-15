@@ -1,0 +1,9 @@
+﻿核验ID,对象,实测结果,结论
+CON-STR-001,11份CSV完整解析,605×3、508、137×2、411×2、546×2、541；每份字段数一致，无坏行,通过（结构）
+CON-STR-002,API ID跨三目录,605唯一ID；API/事务/前端集合一致，无缺项或额外ID,通过（结构）
+CON-STR-003,API与事务字段,按API ID比较module/method/path/profile/entry，0差异,通过（结构）
+CON-STR-004,API与前端字段,按API ID比较method/path/operationId/module/authKey/profile/requestFields，0差异,通过（结构）
+CON-STR-005,页面动作引用,508唯一动作ID；所有候选API存在；1022个去重的动作/API正反关联完全一致；无QUERY或PREVIEW profile被标成候选命令,通过（结构）
+CON-STR-006,Java方法,137唯一方法ID；与事务目录集合一致；module/interface/method/kind/signature一致,通过（结构）
+CON-STR-007,调用关系,"113个父依赖ID；411条调用按(edgeId,caller,provider,methodId)组合唯一；事务目录同组合及method/mode/reason/restriction一致；无未知方法或提供方错配",通过（结构）；edgeId单独不唯一为合法一对多
+CON-STR-008,数据表与逻辑模型,546唯一原审查ID，表处置与模型映射集合一致；物理贡献和541，541唯一物理目标，贡献1的映射无孤立目标,通过（结构）；归并语义及DDL未验证

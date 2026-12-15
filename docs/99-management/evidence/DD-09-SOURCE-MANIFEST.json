@@ -1,0 +1,36 @@
+{
+  "base_commit": "b0e44461478c5ae07116ed1944499403d75f8298",
+  "source_files": {
+    "AD-02": "9436f969b22f8979ace859a7195e0d27daab3685",
+    "AD-04": "2eb4e4502efffab301326f5299ab82ecd1502a52",
+    "AD-09": "45f87be5afe1faae0268c070fdc1f0e15ab095ae",
+    "AD-10B": "023261e499ca85e6e2b9cc6a566a6ffa3e686d5a",
+    "DD-01": "5e12a46383d0769295cc05360395727065c52f9e",
+    "DD-08.2-D": "865657cf2a89a69c1c35ece7726414984fd6e8ca",
+    "DD-08.3-B": "bf8c1661a9d926ab9dafe46b9f97c74b0109f8f8",
+    "DD-TEST": "c2bb2f6c4386c41bf35da34f619a58ffcae71c22",
+    "DD-08.6-CHECKPOINT": "97710b89cde6f4f1cc9ad2b0502068fe985a6edc"
+  },
+  "local_sources": [
+    {
+      "name": "Craft-DD-08.6-V1.0-HANDOVER.zip",
+      "sha256": "ea0d56133ddce7d8b7d01b495e0b7c1b1a30d59b786646947f081dfd65cf47f7"
+    },
+    {
+      "name": "Craft-DD-08.6-V0.1-review(1).zip",
+      "sha256": "eebd34524ac0160d44cc02bacbbba6395617779e4b8258e4680e0a1ae9b2f3eb"
+    },
+    {
+      "name": "Craft-DD-09-V0.1-review.zip",
+      "sha256": "9c307e8484549273ab9bd6402f57be37c8048913718559d90b8faec80c7adc55"
+    }
+  ],
+  "notes": "远端已读文件及原本地归档作为来源。历史CSV可能换行差异。未重算全远端字节；依赖与API范围、测试ID按本轮读取真实目录整理。",
+  "finalization": {
+    "remote_main": "b0e44461478c5ae07116ed1944499403d75f8298",
+    "remote_dd086_blobs": 23,
+    "management_blob_check": "8/8 match review baseline",
+    "review_manifest_check": "20/20 payload files checked",
+    "review_source_note": "V0.1 ZIP extracted directly; no new FR semantic review"
+  }
+}

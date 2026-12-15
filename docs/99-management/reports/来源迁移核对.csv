@@ -1,0 +1,64 @@
+﻿来源批次与文件,本地原始 SHA-256,迁入或承接位置,处理与覆盖依据
+Orbit-DD-00-03-V1.0/DD-01.md,f6beaa7572b646b9e9ebe17631911015d8e1f0c661eb6d8d73985a527e5ab902,docs/08-detailed-design/01-基础规范/DD-01-公共技术规范及数据设计规范.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-00-03-V1.0/DD-02.md,980bbb392472cdd01b58834f322cc667a9e33e983dd997ddb0c9cc4fb68ff651,docs/08-detailed-design/02-平台基础能力/DD-02-平台基础能力详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-00-03-V1.0/DD-03.md,37b4f86aaedd51283048eee92d458aa9d54d4ae2dd4df9713e68a4f079d8a080,docs/08-detailed-design/03-公共业务控制/DD-03-公共业务控制详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-00-03-V1.0/README.md,bb2f6348e00fd32676c729004a488e31a9f056e3b01ca20c4a4e2427b42dcc9a,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-04-V1.0/DD-04-评审稿.md,4bdf61117818d0da1071a86b03775ec1423e735b00a88a6ad2348e3afeb28aac,docs/08-detailed-design/04-需求及研发资源/DD-04-需求及研发资源详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-04-V1.0/README.md,22b31199dce0b302589c992ec3401298a7536f9ea0f824a3e2c59fcd048d4bd2,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-05-V1.0/DD-05-评审稿.md,c5aa7977b87393e72d3d2054d8405ed6968a37bcb88e1c1fac9702cdc0448dc6,docs/08-detailed-design/05-AI代码审查/DD-05-AI-Code-Review详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-05-V1.0/README.md,32bd301892ce9ef80f1b266ef4990a5a79502078858c9e34a24d16bcd0dfb1bf,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-06-V1.0/DD-06-评审稿.md,4fb904f4e02196231bd02a06c9936630d992ce0b4cf01da9b350fbdc990e08c8,docs/08-detailed-design/06-版本投产及生产治理/DD-06-版本投产及生产治理详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-06-V1.0/README.md,367ff2e6a6af7fbaa825bc46b3bd076790c40ee7ceac06f74625bed382ea8ef2,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-07-V1.0/DD-07-评审稿.md,8cb7c6d270711f868ec39cde0688dbfac5a7006b5bc341530037f3084df82c3b,docs/08-detailed-design/07-工作台及数据集成/DD-07-工作台数据交换及集成详细设计.md,设计主体及决策表承接，原评审的交互控件、旧提案状态及复制残片仅存备份
+Orbit-DD-07-V1.0/README.md,ef632a4a5977a871e90cf3fe0a8053086c5cc442c148d4e51c3a1785e4a58445,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-08.1-V1.0/Orbit-DD-08.1-V0.1-review.zip,fb804dc6520aef47786b9efb260a257f3ca76bbd76c61e2cca1e47931e6fa66e,docs/08-detailed-design/08-数据库设计/README.md,1 份 CSV 对照正式稿，统一项目名后仅 1 份存在状态列变化。评审原文及清单存备份
+Orbit-DD-08.1-V1.0/README.md,c4f67f00a02fcc7dbce6e6d9663d8ea859546c906165d05512a59e3ca3ac5d4e,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-08.2-V1.0/Orbit-DD-08.2-V0.1-review.zip,273b9640ff5d4419e4ac241e757950f9e11b8b10f077d8752871ac8c990797da,docs/08-detailed-design/09-领域模型及模块依赖/README.md,4 份 CSV 对照正式稿，统一项目名后仅 3 份存在状态列变化。评审原文及清单存备份
+Orbit-DD-08.2-V1.0/README.md,4baa272e81ad29860733837b48b63a22352dd89e42d116b714e09d03f05ba9dd,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-08.3-V1.0/Orbit-DD-08.3-V0.1-review.zip,e739e78849597aa2899b6975351dc962ffa1c43f98a4f87af3a20387f1f63e2c,docs/08-detailed-design/10-API及公共契约/README.md,5 份 CSV 对照正式稿，统一项目名后仅 0 份存在状态列变化。评审原文及清单存备份
+Orbit-DD-08.3-V1.0/README.md,35136adfa179b49d1ffa8d6977bf6ef078b4a4eabc6d8204c9e2e27fd0cc9d26,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-08.4-V1.0/Orbit-DD-08.4-V0.1-review.zip,1e4ee8e0ad01cc35048aea1d56b1341389e668330f935af4f70b82dfb0bf4b69,docs/08-detailed-design/11-事务及并发控制/README.md,6 份 CSV 对照正式稿，统一项目名后仅 0 份存在状态列变化。评审原文及清单存备份
+Orbit-DD-08.4-V1.0/README.md,68391c31ee1e8d49232279620ff2698a46343259b62b611d597d0feadac6d00d,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-DD-08.5-V1.0/Orbit-DD-08.5-V0.1-review.zip,d1955f3231da59db12be490ae7873d52554b97039e6ce791908ca5d482ed4d69,docs/08-detailed-design/12-前端及业务控制/README.md,10 份 CSV 对照正式稿，统一项目名后仅 0 份存在状态列变化。评审原文及清单存备份
+Orbit-DD-08.5-V1.0/README.md,fc025078d0728f37c949dad7340ae4b5d34d56d57085b2443b2e868a778b1ca1,docs/99-management/evidence/详细设计确认.md,确认依据及原记录指纹已登记，原稿和压缩包存本机备份
+Orbit-update-V0.10/IMPORT.md,714e4dd333b97077b620f373ff4e7518b194f27a2a8fc975751c153cacd1093c,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份
+Orbit-update-V0.10/docs/02-requirements/05-版本及投产管理-V0.7.md,9b63ddc3cfda1744dfec375e014a05680fa5c7170e57782fcd9d53ae876e471e,docs/02-requirements/05-版本及投产管理.md,行匹配116，末列版本或状态差异162
+Orbit-update-V0.10/docs/02-requirements/06-生产问题与生产维护-V0.8.md,b391d8a419d267c64fc46db006ba43ef85d3bd87221c37e5e97a451cb6def92f,docs/02-requirements/06-生产问题与生产维护.md,行匹配265
+Orbit-update-V0.10/docs/02-requirements/07-工作台与统计分析-V0.9.md,4fce0480c59a6468c19b40238bbc908dd5311848b3effc6d358a084ebb14d399,docs/02-requirements/07-工作台与统计分析.md,行匹配218
+Orbit-update-V0.10/docs/02-requirements/08-公共能力及非功能需求-V0.10.md,0a4592f2e318be74502862da78d4a7f7df87e1f9cbbfd8455f38d68248715413,docs/02-requirements/08-公共能力及非功能需求.md,行匹配268
+Orbit-update-V0.10/docs/03-business-rules/BDR.md,881e04671247893f2db2d9b5ecfe45dbfee29d2fd59322271ba0abd82fc25aad,docs/03-business-rules/01-业务决策记录.md,行匹配74
+Orbit-update-V0.10/docs/03-business-rules/公共业务规则及一致性分析.md,557182d22bdfaa34e502b58ba5fc32712f095bec06a11d9f31a26fde47d10cf6,docs/03-business-rules/02-公共业务规则及一致性分析.md,行匹配18
+Orbit-update-V0.10/docs/03-business-rules/统计指标目录.md,34ba682d38e0299c4bc83edb6657f0ae24790cda7d52cb67573d77cb8b2aa934,docs/03-business-rules/05-统计指标目录.md,行匹配44
+Orbit-update-V0.10/docs/04-traceability/功能需求台账.md,1c988119a721f69be44ccc8419dcd8c12c6b0658d25d3bc25eeea8f9764e1a18,docs/04-traceability/01-功能需求台账.md,行匹配411
+Orbit-update-V0.10/docs/04-traceability/需求追踪矩阵.md,4522dc6ccf08600672e17d6ba05da09ab048a73a9e256197df9e4b6045a00c02,docs/04-traceability/03-需求追踪矩阵.md,行匹配57，确认状态修订1
+Orbit-update-V0.10/docs/04-traceability/非功能需求台账.md,5d682ae9895226d2d9e3945032fe97cf367f276a27a89585f08f5ec423f12373,docs/04-traceability/02-非功能需求台账.md,行匹配36
+Orbit-update-V0.10/docs/05-acceptance/业务验收标准.md,465c100b20435dc84f2e7b323de1b14b342ecc657ec0f53226ea4451b95183d1,docs/05-acceptance/01-业务验收标准.md,行匹配224
+Orbit-update-V0.10/docs/05-acceptance/跨专题端到端验收场景.md,ff650f4a47122c4661762275dc86a05df0f0a7d90fc338e5a3614cc64b929caa,docs/05-acceptance/03-跨专题端到端验收场景.md,行匹配16
+Orbit-update-V0.10/docs/05-acceptance/非功能验收标准.md,f9eac574eb9c19ab182284f5de78794c4aa17eeb937a8f8ae646080d37abc81e,docs/05-acceptance/02-非功能验收标准.md,行匹配36
+Orbit-update-V0.10/docs/99-management/CHANGELOG.md,59364696b57249b05ebc01db39bc32a202f90ccf113044ae69428f6052804657,docs/99-management/CHANGELOG.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.10/docs/99-management/OPEN-ISSUES.md,ea51ad3d1242e8cfb6f9d1bf330e96e67ac63903cb93101d52997fe77a31fb0f,docs/99-management/OPEN-ISSUES.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.10/docs/99-management/PROJECT-STATUS.md,83ee99842898cb113a57b411ba22c1ebda2f9855c244656a8d80837fd910b527,docs/99-management/PROJECT-STATUS.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.6/IMPORT.md,397b809c6d7ff5c157f4003fb2890871dc24a8b60171bf4d26ca32d90faa27f0,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份
+Orbit-update-V0.6/docs/02-requirements/02-需求全生命周期管理-V0.4.md,5827380e2389c0ddcead0dbef8f8d7f82e165e97aa1733fed972649c21dbfb1c,docs/02-requirements/02-需求全生命周期管理.md,行匹配23
+Orbit-update-V0.6/docs/02-requirements/03-任务及人力资源管理-V0.5.md,03159310d867f5424a0644c11bebf0d97248e3cdbec38cbe46dd54d2f2abb17c,docs/02-requirements/03-任务及人力资源管理.md,行匹配149
+Orbit-update-V0.6/docs/02-requirements/04-AI代码审查-V0.6.md,d01b26df7bdaca001454b7c65b56ec3ff4a8b80b6136bcc7c2622c126fecef63,docs/02-requirements/04-AI代码审查.md,行匹配190，末列版本或状态差异16
+Orbit-update-V0.6/docs/03-business-rules/BDR.md,8a73849162021a5029a6d0532e296a00909648bfef77ca673885319b1878ff51,docs/03-business-rules/01-业务决策记录.md,行匹配24
+Orbit-update-V0.6/docs/04-traceability/功能需求台账.md,ee6d75b7d769e19acdca4ea1ff4505f2e9d0aff4a8c801862da8b6533b16fb23,docs/04-traceability/01-功能需求台账.md,行匹配284
+Orbit-update-V0.6/docs/04-traceability/需求追踪矩阵.md,3f576d43a88f687ffb847f803abe496cf7ca939c0f6603ce4b799f5ab02ea6bd,docs/04-traceability/03-需求追踪矩阵.md,行匹配11，确认状态修订12
+Orbit-update-V0.6/docs/05-acceptance/业务验收标准.md,433c45218861dc09480f93388a83a25553ce606c01731538da713bd9ddb6b829,docs/05-acceptance/01-业务验收标准.md,行匹配123
+Orbit-update-V0.6/docs/99-management/CHANGELOG.md,a9b788a0e260da4a142ee383a94fb63431a872959483948c51b2077056f05dc3,docs/99-management/CHANGELOG.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.6/docs/99-management/OPEN-ISSUES.md,9ba19195527c4427d2ae9ada6eb176929288021623201bcd76d2a92ced6c21a6,docs/99-management/OPEN-ISSUES.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.6/docs/99-management/PROJECT-STATUS.md,f5f35dbe5ec5b01e395fbb5b87714e702b4dc598beda8f7e01b8e68b5bf931a1,docs/99-management/PROJECT-STATUS.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.7/IMPORT.md,1c86a75a5219fd4f0f91133b4c31381142ac02937966b6d00866a3a6921c94cc,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份
+Orbit-update-V0.7/docs/02-requirements/04-AI代码审查-V0.6.md,79893f2a2acb96dff41aa816240a572ea9bf57303ee1b8c21c1d574ea96159dd,docs/02-requirements/04-AI代码审查.md,行匹配206，末列版本或状态差异16
+Orbit-update-V0.7/docs/02-requirements/05-版本及投产管理-V0.7.md,f1a55516b82043adf6f2458b74125847e442ddbfd945e0a964178150ffb8f03a,docs/02-requirements/05-版本及投产管理.md,行匹配100，末列版本或状态差异162
+Orbit-update-V0.7/docs/03-business-rules/BDR.md,d3d8e4a11bd1c0b4058f811d50bf96b30cd5be10499be239e2c1267a78adeac2,docs/03-business-rules/01-业务决策记录.md,行匹配16
+Orbit-update-V0.7/docs/04-traceability/功能需求台账.md,266d48c47592370cb8d88c5ecd3dd6b03538a53d6d76d82a78c1616ef204ca7c,docs/04-traceability/01-功能需求台账.md,末列版本或状态差异98
+Orbit-update-V0.7/docs/04-traceability/需求追踪矩阵.md,6ca2cff1d44a7d35d0fcaf68dc28700bf876b88d0fb858a949dd3e2b15704cdd,docs/04-traceability/03-需求追踪矩阵.md,行匹配13
+Orbit-update-V0.7/docs/05-acceptance/业务验收标准.md,7a5b831f31ce244caf30010c11270de5a7b7d85e338ebc411db49c10efe7bd6b,docs/05-acceptance/01-业务验收标准.md,末列版本或状态差异48
+Orbit-update-V0.7/docs/99-management/CHANGELOG.md,6c0c678e133c96fbaecb0ec2ece5bed648949cf17d5505b439c655c04895adb4,docs/99-management/CHANGELOG.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.7/docs/99-management/OPEN-ISSUES.md,a6def8f0debe75c3c48f4c15e9f42d64a8d20e0be73fd383c825c56431c714e8,docs/99-management/OPEN-ISSUES.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+Orbit-update-V0.7/docs/99-management/PROJECT-STATUS.md,4eb464ac24e301e9fe1a606654d551aad71efe6ca24659553b8838920b0fd4ad,docs/99-management/PROJECT-STATUS.md,早期状态转入历程，核验事项见业务核验事项和需求来源及确认
+SRS-V1.0-input/Orbit-docs-V0.10.zip,cdbab9145592bc59cbc2b82f5912d878d26f6001fb56fdf49a63efad2995ce0c,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份
+SRS-V1.0-input/来源说明.md,39670f7cd193ffedd33546db4f149378a4913eab97f5cc3abcf801daa518398d,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份
+来源说明.md,554ad60385888845e3b4b74994ffa6e06ef483da31b8a1efd74475e3e39d2a87,docs/99-management/evidence/需求来源及确认.md,形成来源说明，原始资料保存在本机备份

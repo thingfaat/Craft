@@ -1,0 +1,21 @@
+﻿调用方→提供方,MOD-01,MOD-02,MOD-03,MOD-04,MOD-05,MOD-06,MOD-07,MOD-08,MOD-09,MOD-10,MOD-11,MOD-12,MOD-13,MOD-14,MOD-15,MOD-16,MOD-17,MOD-18,MOD-19,MOD-20
+MOD-01 requirement,—,X,X,X,X,X,Q,G,B,X,X,X,Q,Q,QC,Q,QC,X,A,X
+MOD-02 work,X,—,X,X,X,X,Q,G,B,X,X,Q,Q,Q,QC,X,QC,X,A,X
+MOD-03 review,X,X,—,X,X,X,X,X,B,X,X,Q,Q,Q,QC,QJ,QC,I,A,X
+MOD-04 release,X,X,X,—,X,X,Q,G,B,X,X,Q,Q,Q,QC,Q,QC,X,A,X
+MOD-05 production,X,X,X,X,—,X,Q,G,B,X,X,Q,Q,Q,QC,Q,QC,X,A,X
+MOD-06 insight,Q,Q,Q,Q,Q,—,Q,Q,B,Q,Q,Q,Q,Q,QC,Q,QC,I,A,X
+MOD-07 workflow,X,X,X,X,X,X,—,X,B,X,X,X,Q,Q,X,X,X,X,A,X
+MOD-08 quality,X,X,X,X,X,X,X,—,B,X,X,X,Q,Q,QC,X,X,X,A,X
+MOD-09 baseline,X,X,X,X,X,X,X,X,—,X,X,X,Q,Q,Q,X,QC,X,A,X
+MOD-10 risk,X,X,X,X,X,X,X,X,X,—,X,X,Q,Q,QC,X,X,X,A,X
+MOD-11 collaboration,X,X,X,X,X,X,X,X,X,X,—,X,Q,Q,X,X,QC,X,A,X
+MOD-12 organization,X,X,X,X,X,X,X,X,X,X,X,—,X,X,X,X,X,X,A,X
+MOD-13 access,X,X,X,X,X,X,X,X,X,X,X,Q,—,X,X,X,X,X,A,X
+MOD-14 configuration,X,X,X,X,X,X,X,X,X,X,X,X,Q,—,X,X,X,X,A,X
+MOD-15 content,X,X,X,X,X,X,X,X,X,X,X,X,Q,Q,—,X,QC,X,A,X
+MOD-16 integration,X,X,X,X,X,X,X,X,X,X,X,X,Q,Q,QC,—,QC,X,A,X
+MOD-17 execution,X,X,X,X,X,X,X,X,X,X,X,X,Q,X,X,X,—,X,A,X
+MOD-18 ai,X,X,X,X,X,X,X,X,X,X,X,X,Q,Q,QC,X,QC,—,A,X
+MOD-19 audit,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,X,—,X
+MOD-20 exchange,X,X,X,X,X,X,X,X,X,X,X,X,Q,Q,QC,X,QC,X,A,—
