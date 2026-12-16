@@ -7,6 +7,7 @@
 | 需求 | [SRS V1.0](../02-requirements/00-软件需求规格说明书.md) · [2026-12-13 批准记录](evidence/SRS-07-需求基线评审记录.md) | 八个专题为规范性配套来源，99+15 总体项与 768+36 详细项分开 |
 | 产品 | [V1.0.2 与 R05](../06-product/README.md) · [AD-10C 移交记载](reports/AD-10C-遗留事项及阶段移交.md) | 有条件准出，H-01～07 继续跟踪 |
 | 架构 | [AD-01～09，88 项决策](../07-architecture/10-架构决策记录.md) · [AD-10D](reports/AD-10D-架构集中评审及准出报告.md) | V1.0 整理版，保留 AD-10 的准出建议，不补造独立批准记录 |
+| 前端技术变更 | [CR-UI-001](CR-UI-001.md) · 2026-12-17 | Element Plus 为一期唯一默认通用 UI 组件库，更新 AD-Q-015 及 DD-Q-281 继承部分，工程验证未执行 |
 | 详细设计 | [DD-Q-001～295](../08-detailed-design/详细设计决策记录.md) · [确认依据](evidence/详细设计确认.md) | 至 DD-08.5 方向确认，字段、物理 DDL、精确锁计划、动态权限、真实组件和出站协议尚未冻结 |
 | 一致性 | [DD086-V1.0-HANDOVER-WITH-OPEN-ITEMS](reports/DD-08.6-CHECKPOINT.md) | 带遗留收尾，保留 16 项待确认决策 |
 | 研发交接 | [DD09-P-001～005 确认原文](evidence/DD-09-CONFIRMATION.md) · [DD-09-A](../08-detailed-design/15-研发交接及工作包/DD-09-A-详细设计准出及实施约束.md) | 交接版本 DD09-V1.0-HANDOVER-PENDING-SYNC。新准出条件获确认，REC-GAP-012 原文缺口保留 |
