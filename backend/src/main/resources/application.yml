@@ -1,0 +1,20 @@
+spring:
+  config:
+    import:
+      - "optional:file:./.env[.properties]"
+      - "optional:file:./backend/.env[.properties]"
+  application:
+    name: craft
+  flyway:
+    enabled: false
+server:
+  address: 127.0.0.1
+  port: 8080
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

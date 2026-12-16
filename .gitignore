@@ -3,3 +3,17 @@
 
 # 仅限本机的完整备份（含 Git 元数据）
 /.craft-backups/
+
+# Local engineering environment
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
+backend/target/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+*.log
+
+.pnpm-store/

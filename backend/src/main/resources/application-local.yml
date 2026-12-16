@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/craft
+    username: root
+    password: ${CRAFT_DB_PASSWORD:${POSTGRES_PASSWORD}}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000

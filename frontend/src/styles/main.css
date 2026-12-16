@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "element-plus/theme-chalk/base.css";
+@import "element-plus/theme-chalk/el-button.css";
+
+:root {
+  --el-color-primary: #115e59;
+  --el-color-primary-light-3: #14776e;
+  font-family: system-ui, sans-serif;
+  background: #f6f8f8;
+  color: #172c32;
+}
