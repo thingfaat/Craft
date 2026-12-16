@@ -31,12 +31,12 @@ Craft/
 领域包内package-info.java、api/{command,query,event,dto}、application/{command,query,port}、domain/{model,service,policy,repository}、infrastructure/{persistence,adapter,configuration}、interfaces/{web,listener}。api是模块间契约，不是Controller；domain不依赖MyBatis或HTTP，orchestration仅调用合法公开契约。Feature按业务旅程组织，采用api/components/composables/pages/types/schemas/routes.ts/index.ts；Pinia客户端状态、TanStack Query服务端事实，授权及正式状态以服务端为准。
 
 ## 技术基线
-Java21 LTS、Maven3.9.x Wrapper、Boot4.0.x/Framework7/Security7、Modulith2.0.x、MyBatis4.0.x候选、PostgreSQL18.x候选、Flowable OSS8.x与Spring AI2.0.x候选、Quartz、Flyway、JGit/JavaParser/PMD；前端Node24 LTS、pnpm10.x、Vite8.x候选、Vue3/TS/Pinia3/Tailwind CSS 4、Element Plus（版本待验证）、TanStack Query 5、ECharts6；版本族来自AD-02，补丁版本及许可兼容未验证，不把候选当锁定。Redis/MQ/微服务/K8s等不作为默认前置。实际初始化须验证JDK、Boot BOM、Flowable与PG事务、离线可用及许可证，再冻结lockfile/BOM。
+Java21 LTS、Maven3.9.x Wrapper、Boot4.0.x/Framework7/Security7、Modulith2.0.x、MyBatis4.0.x候选、PostgreSQL18.x候选、Flowable OSS8.x与Spring AI2.0.x候选、Quartz、Flyway、JGit/JavaParser/PMD；前端工具链按 [AD-02](../../07-architecture/02-技术选型及兼容矩阵.md) 采用 Node.js 22.23.1 LTS、pnpm 11.11.0。其余前端选型为 Vite 8.x候选、Vue3/TS/Pinia3/Tailwind CSS 4、Element Plus（版本待验证）、TanStack Query 5、ECharts6；工具链与依赖的兼容性、许可证及离线构建仍待验证。Redis/MQ/微服务/K8s等不作为默认前置。实际初始化须验证JDK、Boot BOM、Flowable与PG事务、离线可用及许可证，再冻结lockfile/BOM。
 
 ## 工程底座任务（候选）
 | ID | 建设内容 | 最小验收证据 |
 |---|---|---|
-| DD09-ENG-01 | 仓库结构、分层AGENTS、构建Wrapper、版本与依赖来源 | 新环境从干净Git可复现构建；无业务代码 |
+| DD09-ENG-01 | 仓库结构、分层AGENTS、构建Wrapper、版本与依赖来源 | 记录本地与 CI 的 Node.js、pnpm 实际版本并对照 AD-02，验证新环境从干净 Git 检出后可复现构建；无业务代码 |
 | DD09-ENG-02 | 20模块显式声明、Modulith/ArchUnit，MG-01～08 | 合法依赖通过、非法跨模块/Mapper/环依赖负例失败 |
 | DD09-ENG-03 | PG/MyBatis/Flyway迁移、真实事务验证设施 | 真实PG提交/回滚、唯一约束、迁移及历史；H2不代替PG |
 | DD09-ENG-04 | 认证会话/CSRF、权限撤销、统一错误/审计与脱敏技术骨架 | 授权隔离、撤销与审计异常验证；不代替领域规则 |
