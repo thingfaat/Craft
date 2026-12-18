@@ -1,5 +1,6 @@
 package io.craft.bootstrap;
 
+import io.craft.orchestration.CommandJournal;
 import io.craft.shared.ApiResponse;
 import io.craft.shared.AuditUnavailable;
 import jakarta.servlet.http.HttpServletResponse;
@@ -62,6 +63,10 @@ class ApiErrors extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> unexpected(Exception exception) {
+        if (exception instanceof CommandJournal.Conflict) {
+            return ResponseEntity.status(409)
+                    .body(error("COMMON_IDEMPOTENCY_CONFLICT", "命令标识已用于其他请求", "DO_NOT_RETRY"));
+        }
         int status =
                 switch (exception) {
                     case AuthenticationException ignored -> 401;

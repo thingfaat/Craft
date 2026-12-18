@@ -31,6 +31,28 @@ scripts/check.sh
 | `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
 | `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
 
+## 流程、事件、调度与外部适配
+
+[DD09-ENG-05](../08-detailed-design/15-研发交接及工作包/DD-09-D-工程初始化及项目结构规划.md) 在本机分四步构建。使用 [IsolatedDatabase](../../backend/src/test/java/io/craft/bootstrap/IsolatedDatabase.java) 为引擎和持久化探针单独创建随机 schema 与连接池，校验 current_schema，关闭池后清理并核查。仅在测试中加载对应版本组件的建表脚本。Quartz 自带脚本含 DROP 语句，不能手动对已有库表执行。
+
+以下命令从仓库根目录分别运行。每次 clean 会清除上一次的 target 报告，复核单批结果后再执行下一步。
+
+```sh
+scripts/backend.sh -Dtest=FlowableTest,ModulesTest,ArchitectureTest clean verify
+scripts/backend.sh -Dtest=JournalTest,FlowableTest clean verify
+scripts/backend.sh -Dtest=WorkerTest,ModulesTest,ArchitectureTest clean verify
+scripts/backend.sh -Dtest=AdapterTest,ModulesTest,ArchitectureTest clean verify
+```
+
+### 组件接入边界
+
+1. [Flowable 装配](../../backend/src/main/java/io/craft/bootstrap/ProcessEngineSetup.java) 使用既有 DataSource 和 Spring 事务管理器。默认关闭自动建表、异步执行、IDM 和事件注册引擎。应用不会自动部署测试流程。引擎实例由创建者关闭。
+2. [命令回执与事件](../../backend/src/main/java/io/craft/orchestration/CommandJournal.java) 仅接受已有事务内的本地同步命令。用例适配器负责受信任的主体、动作、意图键、规范摘要、授权重核与原子占位。重放先复核权限，同键同摘要返回原效果引用，异摘要映射为 HTTP 409。发布使用 Spring Modulith JDBC 仓储。正式表及消费方接入前，应用配置排除自动装配和恢复扫描。参见[幂等设计](../08-detailed-design/11-事务及并发控制/DD-08.4-D-幂等版本及合法业务唯一性设计.md)。
+3. [Quartz](../../backend/src/main/java/io/craft/execution/infrastructure/IntentTrigger.java) 通过 JDBC 持久化调度，按触发器和计划时刻提交意图。[Worker](../../backend/src/main/java/io/craft/execution/infrastructure/LeaseWorker.java) 提供独立有界线程池，拒绝在活动事务中启动。队列适配器用数据库时间、持有者和代次约束领取、开始尝试、续租和完成。领取与开始尝试分别提交后才运行处理器。仅已证明无效果的失败可安排重试，未知结果须对账。参见[事件与后台执行设计](../08-detailed-design/11-事务及并发控制/DD-08.4-E-可靠事件后台执行及事务传播.md)。
+4. [本机文件适配](../../backend/src/main/java/io/craft/content/infrastructure/LocalContentStore.java) 限专用目录及有大小上限的小文件，暂存校验后原子移动，读取时复核长度与 SHA-256。存储引用不代表正式证据。[出站边界](../../backend/src/main/java/io/craft/integration/infrastructure/OutboundAttempt.java) 只接受模拟或未知结果，禁止在活动事务内执行。模拟传输只在测试内提供。
+
+当前普通启动不会启用调度、Worker 或外部连接。命令回执、任务队列的 PostgreSQL 适配器以及事件序列化样例均在测试代码中。正式接入还需按业务对象落实所有权、完整授权及锁计划、版本化迁移、事件契约与恢复策略。
+
 ## 后端认证、错误与审计基础设施
 
 [DD09-ENG-04](../08-detailed-design/15-研发交接及工作包/DD-09-D-工程初始化及项目结构规划.md) 的技术骨架遵循 [DD-02 §3、§7](../08-detailed-design/02-平台基础能力/DD-02-平台基础能力详细设计.md) 和 [DD-08.3-E](../08-detailed-design/10-API及公共契约/DD-08.3-E-异常幂等分页及版本协议.md)。从根目录运行以下专项测试，需本机 PostgreSQL。
