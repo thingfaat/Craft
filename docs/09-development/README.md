@@ -16,13 +16,13 @@
 
 ## 首次构建与全量检查
 
-从完整仓库根目录执行 [scripts/check.sh](../../scripts/check.sh)。先启动本机 middleware 数据库，确保 8080 和 5173 空闲。测试会在本机 craft 库创建随机隔离的验证 schema 和临时表，结束时清理。请勿指向其他数据库。
+从完整仓库根目录执行 [scripts/check.sh](../../scripts/check.sh)。先启动本机 middleware 数据库，确保 8080 和 5173 空闲。测试会在本机 craft 库创建随机隔离的验证 schema 和探针表，结束时清理。请勿指向其他数据库。
 
 ```sh
 scripts/check.sh
 ```
 
-脚本输出工具版本，按顺序运行前端锁定安装及检查、后端 clean verify、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
+脚本输出工具版本，按顺序运行前端锁定安装及检查、后端 clean verify、JAR 探针隔离检查、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
 
 | 命令（仓库根目录） | 作用 |
 |---|---|
@@ -30,6 +30,15 @@ scripts/check.sh
 | `(cd backend && ./mvnw -Dtest=ModulesTest,ArchitectureTest test)` | 仅架构测试，无需数据库。保留同级 docs 目录，IDE 单测工作目录设为 backend |
 | `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
 | `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
+
+## PostgreSQL 与迁移验证
+
+在根目录执行 `scripts/backend.sh -Dtest=PostgresTest test` 可单独复跑 [数据库测试](../../backend/src/test/java/io/craft/PostgresTest.java)。脚本使用 local 环境。开始建表前核对 JDBC 地址、用户及 PostgreSQL 主版本。每项测试在独立的 `wp00_<随机值>` schema 内执行，结束时删除本次创建的 schema 并核实已清理。异常断电时先核查对应日志和名称，禁止按前缀批量清理。
+
+- 按 [DD-01 §10.2](../08-detailed-design/01-基础规范/DD-01-公共技术规范及数据设计规范.md)，应用迁移统一使用 [db/migration](../../backend/src/main/resources/db/migration) 和全应用版本序列，已执行脚本保留原样。第三方脚本预留 [db/vendor](../../backend/src/main/resources/db/vendor)，不纳入应用自动扫描。两个目录均无正式 SQL。
+- [默认配置](../../backend/src/main/resources/application.yml) 关闭启动时 Flyway 迁移和 Spring SQL 初始化，禁用 Flyway clean、自动基线及乱序迁移，保留命名校验和迁移前验证。正式脚本和执行另行授权。
+- 测试独立加载 [V1、V2](../../backend/src/test/resources/probe)，使用各自 schema 内的 flyway_schema_history。测试版本不占用应用版本号。故障用例额外加载 [V3](../../backend/src/test/resources/probe-failure/V3__rollback_probe.sql)，故意触发重复主键。此用例会输出 Flyway ERROR，须同时核对 SQLSTATE 23505、回滚断言及 Surefire 结果，其他迁移错误需排查。
+- MyBatis 测试用 Spring 事务内的 SET LOCAL 指定探针范围，JDBC 独立连接观察可见性。不得把探针 Mapper、故障 SQL 或历史扰动逻辑移入应用。
 
 ## 工程规范和边界
 
