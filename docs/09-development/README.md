@@ -14,17 +14,30 @@
 
 以 Maven 工程导入 `backend/pom.xml`，选用 JDK 21。工作目录设为 Craft 根目录或 backend 目录，运行 `io.craft.CraftApplication`。未指定活动环境时，本地文件提供默认环境 local。显式指定的活动环境优先。启动后访问 [健康检查](http://127.0.0.1:8080/actuator/health)，应返回 UP。
 
-## 首次构建
+## 首次构建与全量检查
 
-在 Craft 根目录运行以下命令。后端测试会在本机 craft 库创建随机隔离的验证 schema 及临时表，结束时清理。不要指向其他数据库。
+从完整仓库根目录执行 [scripts/check.sh](../../scripts/check.sh)。先启动本机 middleware 数据库，确保 8080 和 5173 空闲。测试会在本机 craft 库创建随机隔离的验证 schema 和临时表，结束时清理。请勿指向其他数据库。
 
 ```sh
-scripts/backend.sh verify
-(cd frontend && pnpm install --frozen-lockfile && pnpm test && pnpm build)
-scripts/smoke.sh
+scripts/check.sh
 ```
 
-最后一步临时占用 8080 和 5173，验证打包后的服务、前端首页及代理，结束后关闭两端。
+脚本输出工具版本，按顺序运行前端锁定安装及检查、后端 clean verify、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
+
+| 命令（仓库根目录） | 作用 |
+|---|---|
+| `(cd frontend && pnpm install --frozen-lockfile && pnpm check)` | ESLint 零警告、Prettier、Vitest、vue-tsc 和 Vite 生产构建 |
+| `(cd backend && ./mvnw -Dtest=ModulesTest,ArchitectureTest test)` | 仅架构测试，无需数据库。保留同级 docs 目录，IDE 单测工作目录设为 backend |
+| `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
+| `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
+
+## 工程规范和边界
+
+编辑器遵循 [.editorconfig](../../.editorconfig)。需修复格式时运行 `(cd backend && ./mvnw spotless:apply)` 和 `(cd frontend && pnpm format)`，复核差异。Java 使用 Google Java Format 的 AOSP 风格，前端采用单引号、无分号、100 列。Maven 依赖版本见 [POM](../../backend/pom.xml)，Wrapper 来自 Maven Central，前端按 [清单](../../frontend/package.json) 与 pnpm-lock.yaml 安装。
+
+- [ModulesTest](../../backend/src/test/java/io/craft/ModulesTest.java) 执行 Modulith 验证，核对 20 个业务包、3 个技术包和 api 命名接口。按 [DD-08.2-D 矩阵](../08-detailed-design/09-领域模型及模块依赖/DD-08.2-D-20x20依赖矩阵.csv) 与 [边目录](../08-detailed-design/09-领域模型及模块依赖/DD-08.2-D-静态依赖边目录.csv) 双向比对调用方、提供方及模式，再逐域比对 113 条允许方向。模式保留在设计中，包声明只表示静态方向。
+- [ArchitectureTest](../../backend/src/test/java/io/craft/ArchitectureTest.java) 依据 [DD-08.2-E](../08-detailed-design/09-领域模型及模块依赖/DD-08.2-E-Java包结构及公共复用.md) 检查生产字节码。业务代码按 api、domain、application、infrastructure、interfaces 分层。跨域只引用允许的公开 API，组合层不能引用业务内部实现，业务不能依赖组合或启动实现，shared 不能依赖业务。Mapper 限本域基础设施使用。测试样例单独放在 [fixtures](../../backend/src/test/java/fixtures)。
+- 对照 [MG-01～08](../07-architecture/04-领域模块及依赖关系.md)，静态检查覆盖循环、模块边界和部分数据访问及技术依赖。逐方法白名单、动态 SQL、外部调用占用事务、配置绕行、事件替代授权等仍需审查与专项验证。人工和 AI 生成的代码执行相同检查。参见 [AI 工程检查流程](../../skills/craft-engineering-check/SKILL.md)。
 
 ## 本地开发
 

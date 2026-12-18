@@ -20,8 +20,13 @@ const { data, isFetching, isError, refetch } = useQuery({
     <p class="mt-3 text-slate-600">检查后端与 PostgreSQL 的连接状态。</p>
     <section class="mt-8 flex items-center justify-between gap-4 rounded-xl bg-white p-6 shadow-sm">
       <p role="status" class="flex items-center gap-3">
-        <span class="size-3 rounded-full" :class="isFetching ? 'bg-slate-400' : data && !isError ? 'bg-teal-600' : 'bg-amber-600'" />
-        {{ isFetching ? '正在检查' : data && !isError ? '服务已就绪' : '服务未就绪，请检查本地后端' }}
+        <span
+          class="size-3 rounded-full"
+          :class="isFetching ? 'bg-slate-400' : data && !isError ? 'bg-teal-600' : 'bg-amber-600'"
+        />
+        {{
+          isFetching ? '正在检查' : data && !isError ? '服务已就绪' : '服务未就绪，请检查本地后端'
+        }}
       </p>
       <ElButton type="primary" :loading="isFetching" @click="refetch()">重新检查</ElButton>
     </section>

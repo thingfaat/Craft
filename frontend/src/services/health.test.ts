@@ -7,5 +7,7 @@ it('仅在服务明确返回 UP 时显示就绪', async () => {
 })
 
 it('拒绝将 HTTP 错误识别为成功', async () => {
-  await expect(checkHealth(async () => Response.json({ status: 'UP' }, { status: 503 }))).rejects.toThrow()
+  await expect(
+    checkHealth(async () => Response.json({ status: 'UP' }, { status: 503 })),
+  ).rejects.toThrow()
 })

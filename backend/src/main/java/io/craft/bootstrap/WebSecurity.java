@@ -9,8 +9,12 @@ import org.springframework.security.web.SecurityFilterChain;
 class WebSecurity {
     @Bean
     SecurityFilterChain filter(HttpSecurity http) throws Exception {
-        return http.authorizeHttpRequests(requests -> requests
-                .requestMatchers("/actuator/health").permitAll()
-                .anyRequest().denyAll()).build();
+        return http.authorizeHttpRequests(
+                        requests ->
+                                requests.requestMatchers("/actuator/health")
+                                        .permitAll()
+                                        .anyRequest()
+                                        .denyAll())
+                .build();
     }
 }

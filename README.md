@@ -6,7 +6,7 @@
 
 ## 从哪里开始
 
-[本地构建与启动](docs/09-development/README.md) · [工程验证结果](docs/10-testing/README.md)
+[本地构建与启动](docs/09-development/README.md) · [工程验证结果](docs/10-testing/README.md) · [一键检查脚本](scripts/check.sh)
 
 | 我想了解 | 阅读入口 |
 |---|---|
