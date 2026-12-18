@@ -18,6 +18,13 @@ spring:
       mode: never
 server:
   address: 127.0.0.1
+  servlet:
+    session:
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        secure: true
+        same-site: strict
   port: 8080
 management:
   endpoints:

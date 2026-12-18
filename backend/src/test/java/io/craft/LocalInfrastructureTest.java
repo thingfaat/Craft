@@ -19,7 +19,10 @@ class LocalInfrastructureTest {
     void exposesOnlyHealth() throws Exception {
         var client = HttpClient.newHttpClient();
         var base = "http://127.0.0.1:" + port;
-        for (var path : new String[] {"/actuator/health", "/actuator/env", "/api/unknown"}) {
+        for (var path :
+                new String[] {
+                    "/actuator/health", "/actuator/env", "/api/unknown", "/probe/token", "/login"
+                }) {
             var response =
                     client.send(
                             HttpRequest.newBuilder(URI.create(base + path)).build(),
@@ -28,7 +31,11 @@ class LocalInfrastructureTest {
                 assertThat(response.statusCode()).isEqualTo(200);
                 assertThat(response.body()).contains("UP").doesNotContain("components");
             } else {
-                assertThat(response.statusCode()).isEqualTo(403);
+                assertThat(response.statusCode()).isEqualTo(401);
+                assertThat(response.body())
+                        .contains(
+                                "COMMON_UNAUTHENTICATED",
+                                response.headers().firstValue("X-Trace-Id").orElseThrow());
             }
         }
     }

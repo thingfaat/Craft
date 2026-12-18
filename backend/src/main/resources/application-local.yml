@@ -6,3 +6,9 @@ spring:
     hikari:
       maximum-pool-size: 5
       connection-timeout: 5000
+# 仅本机回环 HTTP 开发环境。
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false

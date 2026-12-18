@@ -2,9 +2,15 @@ package io.craft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
+import io.craft.orchestration.ProtectedTransaction;
+import io.craft.shared.AuditUnavailable;
 import java.sql.SQLException;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import javax.sql.DataSource;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -20,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -214,6 +221,100 @@ class PostgresTest {
                     .isInstanceOf(DuplicateKeyException.class);
             assertThat(jdbc.queryForList("select probe_key from " + table, String.class))
                     .containsExactly(committed.key);
+        }
+    }
+
+    @Autowired ProtectedTransaction protectedTransaction;
+
+    private class Guard implements ProtectedTransaction.Protection {
+        final String grantTable;
+        final String audit;
+        final String effects;
+        final CompletableFuture<Integer> connectionId = new CompletableFuture<>();
+
+        Guard(ProbeSchema schema) {
+            grantTable = schema.name + ".grant_probe";
+            audit = schema.name + ".audit_probe";
+            effects = schema.name + ".effect_probe";
+            jdbc.execute("create table " + grantTable + " (generation bigint not null)");
+            jdbc.update("insert into " + grantTable + " values (1)");
+            jdbc.execute("create table " + audit + " (result text not null)");
+            jdbc.execute("create table " + effects + " (id int primary key)");
+        }
+
+        @Override
+        public boolean lockAndRecheck() {
+            jdbc.execute("set local lock_timeout = '10s'");
+            connectionId.complete(jdbc.queryForObject("select pg_backend_pid()", Integer.class));
+            return jdbc.queryForObject(
+                            "select generation from " + grantTable + " for update", Long.class)
+                    == 1L;
+        }
+
+        @Override
+        public void recordSuccess() {
+            jdbc.update("insert into " + audit + " values ('success')");
+        }
+
+        @Override
+        public void recordDenial() {
+            jdbc.update("insert into " + audit + " values ('denied')");
+        }
+
+        int run(int id) {
+            return protectedTransaction.execute(
+                    this, () -> jdbc.update("insert into " + effects + " values (?)", id));
+        }
+    }
+
+    @Test
+    void auditFailureRollsBackEffectAndDenialAuditFailureIsReported() {
+        try (var schema = new ProbeSchema()) {
+            var guard = new Guard(schema);
+            assertThat(guard.run(1)).isOne();
+            assertThat(jdbc.queryForList("select result from " + guard.audit, String.class))
+                    .containsExactly("success");
+            jdbc.execute(
+                    "alter table "
+                            + guard.audit
+                            + " add constraint fail_insert check (false) not valid");
+            assertThatThrownBy(() -> guard.run(2)).isInstanceOf(AuditUnavailable.class);
+            jdbc.update("update " + guard.grantTable + " set generation = 2");
+            assertThatThrownBy(() -> guard.run(3)).isInstanceOf(AuditUnavailable.class);
+            assertThat(jdbc.queryForList("select id from " + guard.effects, Integer.class))
+                    .containsExactly(1);
+        }
+    }
+
+    @Test
+    void firstRevocationBlocksStaleActionAndKeepsIndependentDenialAudit() throws Exception {
+        try (var schema = new ProbeSchema();
+                var worker = Executors.newSingleThreadExecutor();
+                var revoker = db.getConnection();
+                var statement = revoker.createStatement()) {
+            var guard = new Guard(schema);
+            revoker.setAutoCommit(false);
+            statement.executeUpdate("update " + guard.grantTable + " set generation = 2");
+            var attempted = worker.submit(() -> guard.run(1));
+            int waiting = guard.connectionId.get(5, TimeUnit.SECONDS);
+            try {
+                await().atMost(5, TimeUnit.SECONDS)
+                        .until(
+                                () ->
+                                        jdbc.queryForObject(
+                                                "select cardinality(pg_blocking_pids(?)) > 0",
+                                                Boolean.class,
+                                                waiting));
+                revoker.commit();
+            } finally {
+                revoker.rollback();
+            }
+            assertThatThrownBy(() -> attempted.get(5, TimeUnit.SECONDS))
+                    .hasCauseInstanceOf(AccessDeniedException.class);
+            assertThat(jdbc.queryForObject("select count(*) from " + guard.effects, Integer.class))
+                    .isZero();
+            assertThat(jdbc.queryForList("select result from " + guard.audit, String.class))
+                    .containsExactly("denied");
         }
     }
 }

@@ -31,6 +31,28 @@ scripts/check.sh
 | `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
 | `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
 
+## 后端认证、错误与审计基础设施
+
+[DD09-ENG-04](../08-detailed-design/15-研发交接及工作包/DD-09-D-工程初始化及项目结构规划.md) 的技术骨架遵循 [DD-02 §3、§7](../08-detailed-design/02-平台基础能力/DD-02-平台基础能力详细设计.md) 和 [DD-08.3-E](../08-detailed-design/10-API及公共契约/DD-08.3-E-异常幂等分页及版本协议.md)。从根目录运行以下专项测试，需本机 PostgreSQL。
+
+```sh
+scripts/backend.sh -Dtest=SessionSecurityTest,LocalInfrastructureTest,PostgresTest test
+```
+
+### HTTP 与会话
+
+- [WebSecurity](../../backend/src/main/java/io/craft/bootstrap/WebSecurity.java) 仅允许匿名 GET /actuator/health。应用未注册登录及业务路由，默认认证管理器拒绝认证。模拟身份与 /probe 路由只存在于 [SessionSecurityTest](../../backend/src/test/java/io/craft/bootstrap/SessionSecurityTest.java) 的独立测试链。
+- 同源服务端会话只使用 Cookie，设置 HttpOnly、SameSite=Strict、Secure。本机 local 配置为回环 HTTP 关闭 Secure，不能用于外部环境。SameSite 取值是本批工程配置，正式集成仍需验证。会话建立后变更会话 ID，写请求使用当前会话的 X-CSRF-Token 请求头。登录前令牌不可复用。
+- 服务端通过 SessionVerifier 复核已认证会话。缺少适配器时不信任已有身份，失效会话注销并返回 401，复核服务异常阻断请求并返回 503。正式身份绑定、授权代次及停用信息须来自权威服务，不能使用客户端声明。
+- [ApiResponse](../../backend/src/main/java/io/craft/shared/ApiResponse.java) 提供成功响应，健康检查保留原结构。[ApiErrors](../../backend/src/main/java/io/craft/bootstrap/ApiErrors.java) 统一安全链与 MVC 错误摘要。受保护 GET 缺少会话返回 401，授权或 CSRF 校验失败返回 403，格式错误返回 400。500 和 503 提示 RECONCILE_FIRST，应先核实实际效果。
+- [RequestTrace](../../backend/src/main/java/io/craft/bootstrap/RequestTrace.java) 在服务端生成 UUID，响应头 X-Trace-Id 对应响应体 traceId。失败请求的技术日志仅记录状态和追踪标识。不得将原始异常、凭据、请求体或 URL 直接写入该日志。技术日志不能充当正式审计。
+
+### 撤权与必要审计
+
+[ProtectedTransaction](../../backend/src/main/java/io/craft/orchestration/ProtectedTransaction.java) 在 Spring REQUIRED 事务内调用用例提供的保护适配器。适配器须按既定顺序取得全部适用保护，再重读当前授权。授权通过后执行受保护操作，必要成功审计必须在同一事务内完成。审计写入失败须抛出异常。拒绝审计使用 REQUIRES_NEW 独立记录，写入异常通过 AuditUnavailable 向上传递。
+
+具体身份、对象、用途、保护集合、审计存储及异常恢复仍由授权后的用例适配。当前仅有隔离探针验证，无正式授权表、业务审计表或通用放行逻辑。
+
 ## PostgreSQL 与迁移验证
 
 在根目录执行 `scripts/backend.sh -Dtest=PostgresTest test` 可单独复跑 [数据库测试](../../backend/src/test/java/io/craft/PostgresTest.java)。脚本使用 local 环境。开始建表前核对 JDBC 地址、用户及 PostgreSQL 主版本。每项测试在独立的 `wp00_<随机值>` schema 内执行，结束时删除本次创建的 schema 并核实已清理。异常断电时先核查对应日志和名称，禁止按前缀批量清理。
