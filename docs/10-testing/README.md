@@ -2,7 +2,8 @@
 
 ## WP-19 首切片
 
-[SYS-AUD-003 验收证据清单与合同复核](wp19-sys-aud-003.md)仅完成文档核对，业务场景均未执行。以下 WP-00 记录仅证明工程检查结果。
+[SYS-AUD-003 验收证据清单与合同复核](wp19-sys-aud-003.md)仅完成文档核对，业务场景均未执行。已补充[专项复核](../09-development/wp19-sys-aud-003-blockers.md)的授权错绑、回执、引用循环、重复追加和嵌套事务取证分支。以下 WP-00 记录仅证明工程检查结果。
+
 ## 2026-12-19 WP-00 干净检出复验
 
 第七批本地提交 `a28fcad0b3287799e70192ded488cdeb47eb88ca`。按用户授权在同一台个人 Mac 上用 `git clone --no-local --single-branch --no-tags` 从本地仓库独立检出。核对 HEAD，初始无 backend/.env、backend/target 和 frontend/node_modules。通过 CRAFT_MIDDLEWARE_ENV 引用检出目录外的本机配置。执行[完整 CI](../../scripts/ci.sh)，启用离线构建和隔离恢复。检出前后以 Git 状态检查工作区，复验后无跟踪变动或未忽略新增文件。

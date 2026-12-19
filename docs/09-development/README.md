@@ -6,7 +6,7 @@
 
 [WP-00 干净检出复验](../10-testing/README.md) · [WP-19 审计追溯准入准备](wp19-admission.md)
 
-[SYS-AUD-003 八项方案确认记录](wp19-sys-aud-003-review.md) · [G2 实施合同正式评审稿](wp19-sys-aud-003-g2.md) · [验收证据清单与复核](../10-testing/wp19-sys-aud-003.md)
+[SYS-AUD-003 阻断事项专项复核](wp19-sys-aud-003-blockers.md) · [八项方案确认记录](wp19-sys-aud-003-review.md) · [G2 实施合同正式评审稿](wp19-sys-aud-003-g2.md) · [验收证据清单与复核](../10-testing/wp19-sys-aud-003.md)
 
 ## 项目 Skills 与审查
 
