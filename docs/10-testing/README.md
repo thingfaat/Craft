@@ -1,4 +1,19 @@
 # WP-00 工程验证
+## 2026-12-19 WP-00 干净检出复验
+
+第七批本地提交 `a28fcad0b3287799e70192ded488cdeb47eb88ca`。按用户授权在同一台个人 Mac 上用 `git clone --no-local --single-branch --no-tags` 从本地仓库独立检出。核对 HEAD，初始无 backend/.env、backend/target 和 frontend/node_modules。通过 CRAFT_MIDDLEWARE_ENV 引用检出目录外的本机配置。执行[完整 CI](../../scripts/ci.sh)，启用离线构建和隔离恢复。检出前后以 Git 状态检查工作区，复验后无跟踪变动或未忽略新增文件。
+
+| 证据 | 实测 |
+|---|---|
+| 工具与安装 | Temurin 21.0.13、Maven 3.9.10、Node 22.23.1、pnpm 11.11.0。冻结安装复用 336 个包，下载 0。peer 检查通过 |
+| 工程检查 | 12 个技能、治理 2 项、交付 3 项及准入索引检查通过。锁文件完整性条目 372 |
+| 前端 | ESLint、Prettier、类型、正式及验证构建通过。Vitest 15 项通过。Chrome 146.0.7680.165 完成 11 组，记录错误 0。验证构建仍有大分块警告 |
+| 后端 | Maven clean verify 成功，26 项通过，失败、错误、跳过均为 0。Spotless 75 文件。JAR 探针隔离通过 |
+| 联通与恢复 | JAR、PostgreSQL 和 Vite 代理 UP。健康摘要及匿名拒绝探针通过。无网络容器 PostgreSQL 18.7 逻辑恢复通过，保留 UNKNOWN |
+| 交付 | JAR 131 个库、前端 336 个组件，均提取到许可声明。复查包内逐文件摘要、HEAD 及检出源码指纹均一致 |
+
+本机忽略目录 `output/delivery/wp00-a28fcad/` 留存 ci.log、result.json、sbom.json、验证包和 SHA256SUMS。验证包 SHA-256 为 `7d93688253f966f79f697d4b56640104b210317b21fe887ca4b0dc6e824c8d2c`。会话恢复后原进程退出码无法取回，依据日志末尾的封包结果、独立摘要核验及干净状态复核各步骤。证据仅对应上述提交，不含后续文档。EGV-01 补齐同机干净检出证据，独立节点、出口禁网及正式环境仍待验证。见[准出报告](wp00-review.md)。
+
 ## 2026-12-19 第七批项目 Skills 与 AI 研发约束
 
 基于第六批提交 `e7067fa` 和本地 ENG-08 工作树，按用户授权实施。参阅[准出复核](wp00-review.md)、[准入清单](../09-development/admission.md)和[复跑说明](../09-development/README.md#项目-skills-与审查)。
