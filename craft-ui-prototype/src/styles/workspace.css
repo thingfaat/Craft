@@ -18,10 +18,10 @@ button:disabled {
 }
 .workspace-main {
   min-width: 0;
-  min-height: calc(100svh - 16px);
+  min-height: 100svh;
   background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
   overflow: clip;
 }
@@ -89,6 +89,10 @@ button:disabled {
   font-weight: 600;
 }
 .workspace-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-shrink: 0;
   height: 48px;
   padding: 0 14px;
   background: var(--header);
@@ -540,13 +544,7 @@ button:disabled {
   padding: 10px 16px;
   border-top: 1px solid var(--border);
 }
-/* 64px 的固定侧栏占位与 8px 的 inset 外距共同组成 72px 可见区域。 */
 @media (min-width: 768px) {
-  [data-collapsible='icon'] .craft-sidebar {
-    width: calc(var(--sidebar-width-icon) + 16px);
-    padding-left: 8px;
-    padding-right: 0;
-  }
   [data-collapsible='icon'] .sidebar-header,
   [data-collapsible='icon'] .sidebar-content,
   [data-collapsible='icon'] .sidebar-footer {
@@ -579,12 +577,6 @@ button:disabled {
 @media (max-width: 1050px) {
   .dashboard-page {
     padding: 16px;
-  }
-}
-@media (max-width: 767px) {
-  .workspace-main {
-    margin: 6px;
-    min-height: calc(100svh - 12px);
   }
 }
 @media (max-width: 640px) {

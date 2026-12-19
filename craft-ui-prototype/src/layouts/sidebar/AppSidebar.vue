@@ -103,7 +103,7 @@ function navigate(id: MenuId) {
 }
 </script>
 <template>
-  <Sidebar variant="inset" collapsible="icon" class="craft-sidebar">
+  <Sidebar collapsible="icon" class="craft-sidebar">
     <SidebarHeader class="sidebar-header">
       <SidebarMenu>
         <SidebarMenuItem>

@@ -6,6 +6,7 @@ import WorkspaceTopbar from './WorkspaceTopbar.vue'
 import WorkspaceSearch from './WorkspaceSearch.vue'
 import DashboardPage from '@/features/dashboard/DashboardPage.vue'
 import ModulePreviewPage from '@/features/module-preview/ModulePreviewPage.vue'
+import RequirementWorkspace from '@/features/requirements/RequirementWorkspace.vue'
 import { useWorkspace } from '@/composables/useWorkspace'
 
 const { activeId, space, settings, navigate, changeSpace, returnToWorkspace } = useWorkspace()
@@ -38,8 +39,13 @@ watch(dark, (value) => document.documentElement.classList.toggle('dark', value),
         @toggle-theme="dark = !dark"
       />
       <DashboardPage v-show="activeId === 'M01'" :space="space" @navigate="navigate" />
+      <div v-show="activeId === 'M02-01'">
+        <KeepAlive :max="4">
+          <RequirementWorkspace :key="space.id" :space="space" />
+        </KeepAlive>
+      </div>
       <ModulePreviewPage
-        v-if="activeId !== 'M01'"
+        v-if="activeId !== 'M01' && activeId !== 'M02-01'"
         :menu-id="activeId"
         :key="`${space.id}-${activeId}`"
         @navigate="navigate"
