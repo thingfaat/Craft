@@ -6,6 +6,8 @@
 
 [WP-00 干净检出复验](../10-testing/README.md) · [WP-19 审计追溯准入准备](wp19-admission.md)
 
+[SYS-AUD-003 逐项确认表](wp19-sys-aud-003-review.md) · [G2 实施合同准备稿](wp19-sys-aud-003-g2.md) · [验收准备与复核](../10-testing/wp19-sys-aud-003.md)
+
 ## 项目 Skills 与审查
 
 [项目技能目录](../../skills/README.md)提供 AD-09 的 11 个任务技能及既有工程检查。按任务读取对应文件，遵守根目录及目标子目录 AGENTS.md。先核对用户授权、基线、允许操作和工作包，查看 `git status -sbuall`、`git diff` 和 `git diff --cached`。逐个检查新增文件，禁止按模型建议直接扩大范围。
