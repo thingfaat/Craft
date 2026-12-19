@@ -1,90 +1,215 @@
 <script setup lang="ts">
-import { CalendarDays, ArrowUpRight, Activity, MessageSquare, Send } from '@lucide/vue'
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import {
+  ArrowUpRight,
+  CalendarDays,
+  CircleAlert,
+  LayoutGrid,
+  ShieldAlert,
+  SlidersHorizontal,
+} from '@lucide/vue'
 import type { MenuId } from '@/shared/menus'
+import type { Workspace } from '@/shared/workspaces'
 import WorkspaceBreadcrumb from '@/components/craft/WorkspaceBreadcrumb.vue'
-import MetricCards from './components/MetricCards.vue'
-import DeliveryTrend from './components/DeliveryTrend.vue'
-import TeamOverview from './components/TeamOverview.vue'
-import CraftWorkItemsTable from '@/components/craft/CraftWorkItemsTable.vue'
-import { workItems } from '@/shared/demo-work-items'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import TodayActions from './components/TodayActions.vue'
+import WorkbenchWidget from './components/WorkbenchWidget.vue'
+import WorkbenchFocus from './components/WorkbenchFocus.vue'
+import {
+  quickLinks,
+  sections,
+  todayActions,
+  widgets,
+  type WidgetTarget,
+  type WorkbenchView,
+} from './fixtures'
+import './workbench.css'
+
+const props = defineProps<{ space: Workspace }>()
 const emit = defineEmits<{ navigate: [id: MenuId] }>()
-const note = ref('')
-const notes = ref(['欢迎使用 Craft UI 原型。这里是工作台的本地交互演示。'])
-function addNote() {
-  const message = note.value.trim()
-  if (!message) return
-  notes.value.push(message)
-  note.value = ''
+const view = ref<WorkbenchView>('overview')
+const preferencesOpen = ref(false)
+const hiddenBySpace = ref<Record<string, string[]>>({})
+const templates = {
+  personal: '个人工作台',
+  system: '系统负责人工作台',
+  team: '团队工作台',
+  mixed: '多系统工作台',
+}
+const availableWidgets = computed(() =>
+  widgets.filter((item) => item.templates.includes(props.space.template)),
+)
+const hidden = computed(() => hiddenBySpace.value[props.space.id] ?? [])
+const visibleWidgets = computed(() =>
+  availableWidgets.value.filter((item) => !hidden.value.includes(item.id)),
+)
+const groups = computed(() =>
+  sections
+    .map((title) => ({
+      title,
+      widgets: visibleWidgets.value.filter((item) => item.section === title),
+    }))
+    .filter((group) => group.widgets.length > 0),
+)
+const todays = computed(() => todayActions[props.space.template])
+const links = computed(() => quickLinks[props.space.template])
+watch(
+  () => props.space.id,
+  () => {
+    view.value = 'overview'
+    preferencesOpen.value = false
+  },
+)
+
+function navigate(target: WidgetTarget) {
+  if (target === 'risk' || target === 'attention') {
+    view.value = target
+    return
+  }
+  emit('navigate', target)
+}
+function toggleWidget(id: string) {
+  if (id === 'WBC-032') return
+  hiddenBySpace.value[props.space.id] = hidden.value.includes(id)
+    ? hidden.value.filter((item) => item !== id)
+    : [...hidden.value, id]
+}
+function resetPreferences() {
+  hiddenBySpace.value[props.space.id] = []
 }
 </script>
 
 <template>
-  <section class="dashboard-page">
-    <header class="page-heading">
+  <WorkbenchFocus
+    v-if="view !== 'overview'"
+    :space="space"
+    :view="view"
+    @back="view = 'overview'"
+    @navigate="emit('navigate', $event)"
+  />
+  <section v-else class="dashboard-page workbench-page">
+    <header class="page-heading workbench-heading">
       <div>
         <WorkspaceBreadcrumb :items="['工作空间', '概览']" />
-        <h1>研发工作台</h1>
-        <p>查看交付进度、团队协作和近期事项。</p>
+        <div class="wb-title-row">
+          <h1>{{ templates[space.template] }}</h1>
+          <span class="wb-role">{{ space.role }}</span>
+        </div>
+        <p>{{ space.description }}</p>
       </div>
       <div class="page-heading-actions">
-        <span class="date-label"><CalendarDays :size="17" /> 2026 年 12 月</span
-        ><button class="primary-button" type="button" @click="emit('navigate', 'M03-01')">
-          查看任务 <ArrowUpRight :size="16" />
+        <span class="date-label"><CalendarDays :size="16" />2026 年 12 月 19 日</span>
+        <button class="secondary-button" type="button" @click="preferencesOpen = true">
+          <SlidersHorizontal :size="16" />工作台配置
         </button>
       </div>
     </header>
-    <MetricCards />
-    <div class="dashboard-two-column">
-      <DeliveryTrend /><TeamOverview @navigate="emit('navigate', 'M04-01')" />
+    <div class="wb-scope">
+      <span class="wb-scope-dot"></span> 当前空间 · {{ space.name }}
+      <span class="wb-scope-separator"></span> 本地模拟数据
+      <span class="wb-scope-time">快照 2026-12-19 09:00 · 真实时效待核验</span>
     </div>
-    <div class="dashboard-two-column lower-grid">
-      <CraftWorkItemsTable :items="workItems" />
-      <div class="dashboard-stack">
-        <article class="surface activity-card">
-          <header class="panel-heading">
-            <div>
-              <h2>质量概况</h2>
-              <p>模拟检查结果</p>
-            </div>
-            <Activity :size="20" class="muted-icon" />
-          </header>
-          <div class="quality-progress">
-            <strong>96.8<span>%</span></strong>
-            <div class="progress-track"><i style="width: 96.8%"></i></div>
-            <div class="progress-footer"><span>121 项通过</span><span>4 项待核验</span></div>
+    <div class="wb-priority-grid">
+      <TodayActions :actions="todays" @navigate="emit('navigate', $event)" />
+      <article class="surface wb-quick-links" data-widget="WBC-007">
+        <header class="panel-heading workbench-panel-heading">
+          <div>
+            <h2>关注及快捷入口</h2>
+            <p>当前职责常用工作</p>
           </div>
-          <button
-            type="button"
-            class="secondary-button full-width"
-            @click="emit('navigate', 'M05-02')"
-          >
-            查看门禁 <ArrowUpRight :size="15" />
+          <LayoutGrid class="muted-icon" :size="18" />
+        </header>
+        <div class="wb-focus-links">
+          <button type="button" class="wb-focus-link" @click="view = 'risk'">
+            <ShieldAlert :size="19" /><span
+              ><strong>风险中心</strong><small>风险根因与影响范围</small></span
+            ><ArrowUpRight :size="15" />
           </button>
-        </article>
-        <article class="surface note-card">
-          <header class="panel-heading">
-            <div>
-              <h2>协作便签</h2>
-              <p>本地临时记录</p>
-            </div>
-            <MessageSquare :size="20" class="muted-icon" />
-          </header>
-          <div class="note-messages" aria-live="polite">
-            <p v-for="(message, index) in notes" :key="index">{{ message }}</p>
-          </div>
-          <form class="note-form" @submit.prevent="addNote">
-            <input v-model="note" placeholder="写下新的便签" aria-label="便签内容" /><button
-              type="submit"
-              class="primary-button"
-              aria-label="添加便签"
-              :disabled="!note.trim()"
-            >
-              <Send :size="16" />
-            </button>
-          </form>
-        </article>
-      </div>
+          <button
+            v-if="space.template === 'system' || space.template === 'mixed'"
+            type="button"
+            class="wb-focus-link"
+            @click="view = 'attention'"
+          >
+            <CircleAlert :size="19" /><span
+              ><strong>管理关注事项</strong><small>决定、行动及跟踪</small></span
+            ><ArrowUpRight :size="15" />
+          </button>
+        </div>
+        <div class="wb-shortcuts">
+          <button
+            v-for="link in links"
+            :key="link.target"
+            type="button"
+            class="secondary-button"
+            @click="emit('navigate', link.target)"
+          >
+            {{ link.title }}<ArrowUpRight :size="14" />
+          </button>
+        </div>
+      </article>
     </div>
+    <section
+      v-for="group in groups"
+      :key="group.title"
+      class="wb-section"
+      :aria-label="group.title"
+    >
+      <header class="wb-section-header">
+        <h2>{{ group.title }}</h2>
+        <span>{{ group.widgets.length }} 个组件</span>
+      </header>
+      <div class="wb-widget-grid">
+        <WorkbenchWidget
+          v-for="widget in group.widgets"
+          :key="widget.id"
+          :widget="widget"
+          @navigate="navigate"
+        />
+      </div>
+    </section>
+    <Sheet v-model:open="preferencesOpen">
+      <SheetContent side="right" class="wb-preferences">
+        <SheetHeader
+          ><SheetTitle>工作台配置</SheetTitle
+          ><SheetDescription
+            >{{ templates[space.template] }} · 当前空间本地展示偏好</SheetDescription
+          ></SheetHeader
+        >
+        <div class="wb-preference-list">
+          <div class="wb-preference-row">
+            <span><strong>今日重点</strong><small>示例固定组件</small></span
+            ><span class="muted-tag">固定</span>
+          </div>
+          <div class="wb-preference-row">
+            <span><strong>关注及快捷入口</strong><small>示例固定组件</small></span
+            ><span class="muted-tag">固定</span>
+          </div>
+          <label v-for="widget in availableWidgets" :key="widget.id" class="wb-preference-row"
+            ><span
+              ><strong>{{ widget.title }}</strong
+              ><small>{{ widget.section }}</small></span
+            ><span v-if="widget.id === 'WBC-032'" class="muted-tag">固定</span
+            ><input
+              v-else
+              type="checkbox"
+              :checked="!hidden.includes(widget.id)"
+              @change="toggleWidget(widget.id)"
+          /></label>
+        </div>
+        <div class="wb-preference-footer">
+          <button class="secondary-button" type="button" @click="resetPreferences">恢复默认</button
+          ><button class="primary-button" type="button" @click="preferencesOpen = false">
+            完成
+          </button>
+        </div>
+      </SheetContent>
+    </Sheet>
   </section>
 </template>

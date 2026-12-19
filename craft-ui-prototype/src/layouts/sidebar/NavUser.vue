@@ -25,7 +25,7 @@ const { isMobile, state } = useSidebar()
     ><SidebarMenuItem
       ><DropdownMenu
         ><DropdownMenuTrigger as-child
-          ><SidebarMenuButton size="lg" tooltip="个人设置"
+          ><SidebarMenuButton size="lg" tooltip="个人设置" aria-label="个人设置"
             ><Avatar class="size-8 rounded-lg"
               ><AvatarFallback class="user-avatar rounded-lg">林</AvatarFallback></Avatar
             >

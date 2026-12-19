@@ -11,3 +11,9 @@ pnpm check
 目录继承 Craft 的前端分层：`app` 负责启动，`layouts` 负责工作空间与导航，`features` 负责原型页面及其模拟数据，`components/ui` 保存 shadcn-vue 基础控件，`components/craft` 保存 Craft 公共展示组件，`composables` 保存本地交互状态，`shared` 与 `styles` 保存共用目录和样式。
 
 侧栏来源为 shadcn-vue 官方开源 [sidebar-07](https://www.shadcn-vue.com/blocks/sidebar)。组合块从兼容 Tailwind CSS 4 的官方 `new-york-v4` registry 安装，基础控件使用 `reka-nova` 样式。菜单对应 Craft 的候选菜单，模块页面只供 UI 探索，所有数据均为模拟数据。
+
+## 第一批页面设计
+
+依据 PD-02、PD-04、DD-08.5-B 和 DD-08.5-D，将系统设置入口固定于侧栏底部并使用独立导航空间。工作台按四种示例空间和职责匹配模板，承接 32 项候选组件的本地展示，包含今日重点、风险中心、管理关注事项及可配置组件。原型仍使用此前确认的「概览」显示名称与单页面导航。
+
+设置菜单及其他业务入口仍沿用通用模块原型；后续按各自页面契约逐项设计。模拟投影与正式审批、授权、统计和业务执行无关联。

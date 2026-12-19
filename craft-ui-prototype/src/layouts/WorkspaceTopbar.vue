@@ -12,10 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { MenuId } from '@/shared/menus'
-defineProps<{ space: string; dark: boolean }>()
+import type { Workspace, WorkspaceId } from '@/shared/workspaces'
+defineProps<{ space: Workspace; settings: boolean; dark: boolean }>()
 const emit = defineEmits<{
   navigate: [id: MenuId]
-  changeSpace: [space: string]
+  changeSpace: [space: WorkspaceId]
   toggleTheme: []
 }>()
 const unread = ref(true)
@@ -24,7 +25,11 @@ const unread = ref(true)
   <header class="workspace-topbar">
     <div class="topbar-left">
       <SidebarTrigger class="sidebar-toggle" />
-      <WorkspaceSwitcher :space="space" @change-space="emit('changeSpace', $event)" />
+      <WorkspaceSwitcher
+        :space="space"
+        :settings="settings"
+        @change-space="emit('changeSpace', $event)"
+      />
     </div>
     <div class="topbar-actions">
       <button

@@ -14,9 +14,17 @@ import {
   ServerCog,
   ChartNoAxesCombined,
   Settings,
-  Kanban,
-  CalendarDays,
+  ArrowLeft,
+  Building2,
+  KeyRound,
+  Workflow,
+  BookOpen,
+  Database,
+  Bot,
+  Files,
   Bell,
+  Plug,
+  ClipboardCheck,
 } from '@lucide/vue'
 import {
   Sidebar,
@@ -30,13 +38,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { menus, type MenuId } from '@/shared/menus'
+import type { WorkspaceId } from '@/shared/workspaces'
 import NavMain from './NavMain.vue'
-import NavProjects from './NavProjects.vue'
 import NavUser from './NavUser.vue'
-defineProps<{ activeId: MenuId; dark: boolean }>()
+defineProps<{ activeId: MenuId; dark: boolean; settings: boolean; spaceId: WorkspaceId }>()
 const emit = defineEmits<{
   navigate: [id: MenuId]
   search: []
+  returnToWorkspace: []
   toggleTheme: []
 }>()
 const { isMobile, setOpenMobile } = useSidebar()
@@ -52,26 +61,42 @@ const parentIcons = {
   系统设置: Settings,
 }
 const groups = computed(() =>
-  [...new Set(menus.filter((item) => item.id !== 'M01').map((item) => item.group))].map(
-    (group) => ({
-      title: group,
-      items: [
-        ...new Set(menus.filter((item) => item.group === group).map((item) => item.parent)),
-      ].map((parent) => ({
-        title: parent,
-        icon: parentIcons[parent as keyof typeof parentIcons] ?? Settings,
-        items: menus
-          .filter((item) => item.group === group && item.parent === parent)
-          .map((item) => ({ id: item.id, title: item.name })),
-      })),
-    }),
-  ),
+  [
+    ...new Set(
+      menus
+        .filter((item) => item.id !== 'M01' && item.group !== '独立设置')
+        .map((item) => item.group),
+    ),
+  ].map((group) => ({
+    title: group,
+    items: [
+      ...new Set(menus.filter((item) => item.group === group).map((item) => item.parent)),
+    ].map((parent) => ({
+      title: parent,
+      icon: parentIcons[parent as keyof typeof parentIcons] ?? Settings,
+      items: menus
+        .filter((item) => item.group === group && item.parent === parent)
+        .map((item) => ({ id: item.id, title: item.name })),
+    })),
+  })),
 )
-const projects = [
-  { id: 'M03-02', name: '研发看板', icon: Kanban },
-  { id: 'M07-02', name: '投产日历', icon: CalendarDays },
-  { id: 'M10-08', name: '通知配置', icon: Bell },
-] as const
+const settingsMenus = menus.filter((item) => item.group === '独立设置')
+const settingsIcons = [
+  Building2,
+  KeyRound,
+  Workflow,
+  BookOpen,
+  Database,
+  Bot,
+  Files,
+  Bell,
+  Plug,
+  ClipboardCheck,
+]
+function returnToWorkspace() {
+  emit('returnToWorkspace')
+  if (isMobile.value) setOpenMobile(false)
+}
 function navigate(id: MenuId) {
   emit('navigate', id)
   if (isMobile.value) setOpenMobile(false)
@@ -82,7 +107,13 @@ function navigate(id: MenuId) {
     <SidebarHeader class="sidebar-header">
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton class="brand-link" size="lg" tooltip="Craft" @click="navigate('M01')">
+          <SidebarMenuButton
+            class="brand-link"
+            size="lg"
+            tooltip="Craft"
+            aria-label="Craft"
+            @click="navigate('M01')"
+          >
             <span class="brand-mark"><Blocks :size="21" /></span>
             <span class="brand-name">Craft</span>
           </SidebarMenuButton>
@@ -103,30 +134,70 @@ function navigate(id: MenuId) {
       </SidebarMenu>
     </SidebarHeader>
     <SidebarContent class="sidebar-content">
-      <SidebarGroup
-        ><SidebarMenu
-          ><SidebarMenuItem
-            ><SidebarMenuButton
-              tooltip="概览"
-              :is-active="activeId === 'M01'"
-              @click="navigate('M01')"
-              ><ChartPie /><span>概览</span></SidebarMenuButton
-            ></SidebarMenuItem
-          ></SidebarMenu
-        ></SidebarGroup
-      >
-      <NavMain
-        v-for="group in groups"
-        :key="group.title"
-        :label="group.title"
-        :items="group.items"
-        :active-id="activeId"
-        @navigate="navigate"
-      />
-      <NavProjects :projects="projects" :active-id="activeId" @navigate="navigate" />
+      <template v-if="settings">
+        <SidebarGroup>
+          <SidebarGroupLabel>系统设置</SidebarGroupLabel>
+          <SidebarMenu>
+            <SidebarMenuItem v-for="(menu, index) in settingsMenus" :key="menu.id">
+              <SidebarMenuButton
+                :tooltip="menu.name"
+                :aria-label="menu.name"
+                :is-active="activeId === menu.id"
+                @click="navigate(menu.id)"
+              >
+                <component :is="settingsIcons[index]" /><span>{{ menu.name }}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroup>
+      </template>
+      <div v-show="!settings">
+        <SidebarGroup>
+          <SidebarMenu
+            ><SidebarMenuItem
+              ><SidebarMenuButton
+                tooltip="概览"
+                aria-label="概览"
+                :is-active="activeId === 'M01'"
+                @click="navigate('M01')"
+                ><ChartPie /><span>概览</span></SidebarMenuButton
+              ></SidebarMenuItem
+            ></SidebarMenu
+          >
+        </SidebarGroup>
+        <NavMain
+          v-for="group in groups"
+          :key="group.title"
+          :space-id="spaceId"
+          :label="group.title"
+          :items="group.items"
+          :active-id="activeId"
+          @navigate="navigate"
+        />
+      </div>
     </SidebarContent>
-    <SidebarFooter class="sidebar-footer"
-      ><NavUser :dark="dark" @toggle-theme="emit('toggleTheme')" @navigate="navigate"
-    /></SidebarFooter>
+    <SidebarFooter class="sidebar-footer">
+      <SidebarMenu
+        ><SidebarMenuItem>
+          <SidebarMenuButton
+            v-if="settings"
+            tooltip="返回工作空间"
+            aria-label="返回工作空间"
+            @click="returnToWorkspace"
+            ><ArrowLeft /><span class="sidebar-settings-label"
+              >返回工作空间</span
+            ></SidebarMenuButton
+          >
+          <SidebarMenuButton
+            v-else
+            tooltip="系统设置"
+            aria-label="系统设置"
+            @click="navigate('M10-01')"
+            ><Settings /><span class="sidebar-settings-label">系统设置</span></SidebarMenuButton
+          >
+        </SidebarMenuItem></SidebarMenu
+      >
+      <NavUser :dark="dark" @toggle-theme="emit('toggleTheme')" @navigate="navigate" />
+    </SidebarFooter>
   </Sidebar>
 </template>
