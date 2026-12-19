@@ -4,6 +4,20 @@
 
 [工程交付、四环境、离线 CI、制品及恢复演练](delivery.md)
 
+## 项目 Skills 与审查
+
+[项目技能目录](../../skills/README.md)提供 AD-09 的 11 个任务技能及既有工程检查。按任务读取对应文件，遵守根目录及目标子目录 AGENTS.md。先核对用户授权、基线、允许操作和工作包，查看 `git status -sbuall`、`git diff` 和 `git diff --cached`。逐个检查新增文件，禁止按模型建议直接扩大范围。
+
+```sh
+python3 scripts/governance/check.py
+python3 scripts/governance/test_check.py
+python3 scripts/governance/admission.py
+# 本次 ENG-08 专用，从第六批基线比较提交、暂存、工作区和未忽略新增文件
+python3 scripts/governance/check.py --eng08-base e7067fa
+```
+
+前三项已接入全量检查。最后一项仅检查本批允许路径，不能识别同一路径内越权内容或推断用户授权。人工评审需逐项核对任务范围、源域责任、调用方法、负例、真实运行证据及风险。若改动涉及检查规则本身，对照原规则独立复核，保留失败与重跑记录。涉及新业务时使用[准入清单](admission.md)及[准出报告](../10-testing/wp00-review.md)。
+
 ## 环境与配置
 
 使用 JDK 21、Maven Wrapper 3.9.10、Node 22.23.1、pnpm 11.11.0。首次构建需访问依赖仓库。浏览器回归需要本机安装 Google Chrome。本地复用 middleware 的 PostgreSQL 18 服务，地址为 `127.0.0.1:5432/craft`，本地用户为 `root`。数据目录由 middleware 管理。

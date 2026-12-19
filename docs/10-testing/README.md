@@ -1,4 +1,19 @@
 # WP-00 工程验证
+## 2026-12-19 第七批项目 Skills 与 AI 研发约束
+
+基于第六批提交 `e7067fa` 和本地 ENG-08 工作树，按用户授权实施。参阅[准出复核](wp00-review.md)、[准入清单](../09-development/admission.md)和[复跑说明](../09-development/README.md#项目-skills-与审查)。
+
+四步分别运行 `scripts/delivery/build.sh`，每步均通过前端 15 项测试、类型检查和正式构建，后端 6 项环境与架构测试、JAR 打包和组件清单生成。重复回归不累计。日志位于本机 output/delivery/eng08-1.log 至 eng08-4.log。
+
+| 步骤 | 额外核验 |
+|---|---|
+| 协作规范 | 根目录、backend、frontend、docs 四层规范存在，差异检查通过 |
+| 项目技能 | AD-09 规划 11 项及已有工程检查共 12 项通过 skill-creator 的 quick_validate.py 和本机引用检查 |
+| 授权与评审 | 使用本轮基线运行路径核查。两项治理单测覆盖路径负例、差异层合并、无效基线与非祖先失败。自动规则不判断用户授权真伪 |
+| 全面复核 | 20 包逐包比对 FR、NFR、HTTP 数量，113 条依赖对照 DD-08.2-D，605 个接口 ID、模块和阻断状态对照 DD-08.5-F。内存副本分别改写 HTTP 阻断、依赖提供方和测试未执行状态，三项均拒绝，原表未改 |
+
+在个人 Mac 使用 JDK 21.0.13、Maven 3.9.10、Node 22.23.1、pnpm 11.11.0、Chrome 和 PostgreSQL 18.7。全量 `CRAFT_OFFLINE=1 CRAFT_RECOVERY=1 scripts/check.sh` 退出码 0。治理 2 项、交付 3 项、Vitest 15 项、Chrome 11 组、后端 26 项通过，后端失败、错误和跳过均为 0。Spotless 检查 75 个文件。健康与代理、SBOM、隔离恢复和包核验通过。全量日志为本机 output/delivery/eng08-full.log。文档同步后重新封装，最终包以同目录 SHA256SUMS 为准。
+
 ## 2026-12-19 第六批工程交付与综合验证
 
 依据用户授权在第五批提交 `f94c98e` 上开展 DD09-ENG-07。个人 Mac 使用 JDK 21、Maven Wrapper 3.9.10、Node 22.23.1、pnpm 11.11.0、Python 3.9.6、Chrome 146.0.7680.165 和 PostgreSQL 18.7。见[操作说明](../09-development/delivery.md)。每步均构建后端 JAR 和正式前端，测试范围重叠，数量不累加。

@@ -3,6 +3,9 @@ set -eu
 cd "$(dirname "$0")/.."
 umask 077
 python3 scripts/delivery/preflight.py
+python3 scripts/governance/check.py
+python3 scripts/governance/test_check.py
+python3 scripts/governance/admission.py
 python3 scripts/delivery/test_checks.py
 offline=''
 if [ "${CRAFT_OFFLINE:-0}" = 1 ]; then
