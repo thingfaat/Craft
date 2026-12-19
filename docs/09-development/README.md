@@ -6,7 +6,9 @@
 
 [WP-00 干净检出复验](../10-testing/README.md) · [WP-19 审计追溯准入准备](wp19-admission.md)
 
-SYS-AUD-003 [最终 G2 准入评审](../10-testing/wp19-sys-aud-003-g2-review.md)未通过。三份正式补充设计分别见[同次授权](wp19-sys-aud-003-authorization.md)、[根回执](wp19-sys-aud-003-receipt.md)、[基线与源事务](wp19-sys-aud-003-transaction.md)。
+SYS-AUD-003 [提供方合同](wp19-sys-aud-003-providers.md) · [正式设计变更清单](wp19-sys-aud-003-changes.md) · [依赖兼容性复核与 G2 再评审](../10-testing/wp19-sys-aud-003-reassessment.md)（未通过）
+
+SYS-AUD-003 [上轮 G2 准入评审](../10-testing/wp19-sys-aud-003-g2-review.md)未通过。三份正式补充设计分别见[同次授权](wp19-sys-aud-003-authorization.md)、[根回执](wp19-sys-aud-003-receipt.md)、[基线与源事务](wp19-sys-aud-003-transaction.md)。
 
 [SYS-AUD-003 阻断事项专项复核](wp19-sys-aud-003-blockers.md) · [八项方案确认记录](wp19-sys-aud-003-review.md) · [G2 实施合同正式评审稿](wp19-sys-aud-003-g2.md) · [验收证据清单与复核](../10-testing/wp19-sys-aud-003.md)
 
