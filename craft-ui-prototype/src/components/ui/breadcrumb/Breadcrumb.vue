@@ -1,0 +1,15 @@
+<script lang="ts" setup>
+defineOptions({ name: 'UiBreadcrumb' })
+import type { HTMLAttributes } from 'vue'
+import { cn } from 'cn'
+
+const props = defineProps<{
+  class?: HTMLAttributes['class']
+}>()
+</script>
+
+<template>
+  <nav aria-label="breadcrumb" data-slot="breadcrumb" :class="cn('', props.class)">
+    <slot />
+  </nav>
+</template>
