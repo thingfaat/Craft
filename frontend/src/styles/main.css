@@ -1,11 +1,30 @@
 @import 'tailwindcss';
 @import 'element-plus/theme-chalk/base.css';
 @import 'element-plus/theme-chalk/el-button.css';
-
-:root {
-  --el-color-primary: #115e59;
-  --el-color-primary-light-3: #14776e;
-  font-family: system-ui, sans-serif;
-  background: #f6f8f8;
-  color: #172c32;
+@import './tokens.css';
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+.muted {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
 }

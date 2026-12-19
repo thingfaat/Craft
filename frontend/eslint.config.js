@@ -4,7 +4,7 @@ import ts from 'typescript-eslint'
 import vueParser from 'vue-eslint-parser'
 
 export default [
-  { ignores: ['dist/**', 'coverage/**'] },
+  { ignores: ['dist/**', 'dist-verify/**', 'coverage/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...vue.configs['flat/essential'],
@@ -12,6 +12,17 @@ export default [
     files: ['**/*.vue'],
     languageOptions: {
       parser: vueParser,
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        HTMLElement: 'readonly',
+        BeforeUnloadEvent: 'readonly',
+        ResizeObserver: 'readonly',
+        requestAnimationFrame: 'readonly',
+        HTMLDivElement: 'readonly',
+        HTMLInputElement: 'readonly',
+        Event: 'readonly',
+      },
       parserOptions: { parser: ts.parser, sourceType: 'module' },
     },
   },

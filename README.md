@@ -21,6 +21,6 @@
 
 一期覆盖流程与质量门禁、需求、任务与人力、AI 代码审查、版本投产、生产治理、工作台以及公共能力。正式立项、外部审批及生产执行由行内授权渠道负责。AI 提供审查建议，不能代替审批人作出决定。
 
-[总体架构](docs/07-architecture/03-系统总体架构.md)规划由 Vue Web、Spring Boot 业务应用和 PostgreSQL 承载。当前已初始化前后端工程，提供本地连接检查。工程授权与验证结论以项目状态为准。
+[总体架构](docs/07-architecture/03-系统总体架构.md)规划由 Vue Web、Spring Boot 业务应用和 PostgreSQL 承载。当前工程提供后端公共设施、[前端模拟工作台与本地连接检查](docs/09-development/README.md#前端公共基础能力)。[全量验证记录](docs/10-testing/README.md)列明测试范围和待核对事项。工程授权与验证结论以项目状态为准。
 
 维护文档前请阅读 [AI 协作规范](AGENTS.md) 和 [文档维护规范](docs/99-management/文档维护规范.md)。

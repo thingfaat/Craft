@@ -19,3 +19,5 @@ frontend/dist/
 .pnpm-store/
 
 /build/generated-spring-modulith/
+frontend/dist-verify/
+/output/playwright/

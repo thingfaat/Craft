@@ -1,10 +1,10 @@
 # 工程底座 · DD09-WP-00
 
-2026-12-17 获准在本地初始化和验证工程。当前只有技术骨架和连接检查页，业务实施需另行授权。参阅[项目状态](../99-management/PROJECT-STATUS.md)与[验证记录](../10-testing/README.md)。
+2026-12-17 获准在本地初始化和验证工程。工程底座已包含后端公共设施与前端模拟工作台，业务实施需另行授权。参阅[项目状态](../99-management/PROJECT-STATUS.md)与[验证记录](../10-testing/README.md)。
 
 ## 环境与配置
 
-使用 JDK 21、Maven Wrapper 3.9.10、Node 22.23.1、pnpm 11.11.0。首次构建需访问依赖仓库。本地复用 middleware 的 PostgreSQL 18 服务，地址为 `127.0.0.1:5432/craft`，本地用户为 `root`。数据目录由 middleware 管理。
+使用 JDK 21、Maven Wrapper 3.9.10、Node 22.23.1、pnpm 11.11.0。首次构建需访问依赖仓库。浏览器回归需要本机安装 Google Chrome。本地复用 middleware 的 PostgreSQL 18 服务，地址为 `127.0.0.1:5432/craft`，本地用户为 `root`。数据目录由 middleware 管理。
 
 如数据库未启动，在 middleware 目录运行 `docker compose --profile craft up -d --wait postgres`。后端脚本默认从 `backend/.env` 读取单行未加引号的 POSTGRES_PASSWORD。路径不同时设置 CRAFT_MIDDLEWARE_ENV 指向该文件。请勿将密码写入仓库。应用默认不自动迁移。
 
@@ -22,11 +22,12 @@
 scripts/check.sh
 ```
 
-脚本输出工具版本，按顺序运行前端锁定安装及检查、后端 clean verify、JAR 探针隔离检查、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
+脚本输出工具版本，按顺序运行前端锁定安装及检查、模拟构建及 Chrome 回归、后端 clean verify、JAR 探针隔离检查、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
 
 | 命令（仓库根目录） | 作用 |
 |---|---|
 | `(cd frontend && pnpm install --frozen-lockfile && pnpm check)` | ESLint 零警告、Prettier、Vitest、vue-tsc 和 Vite 生产构建 |
+| `(cd frontend && pnpm e2e)` | 构建 dist-verify，使用临时端口运行 [Playwright 回归](../../frontend/tests/browser.mjs)，覆盖本机 output/playwright 同名证据 |
 | `(cd backend && ./mvnw -Dtest=ModulesTest,ArchitectureTest test)` | 仅架构测试，无需数据库。保留同级 docs 目录，IDE 单测工作目录设为 backend |
 | `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
 | `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
@@ -92,9 +93,22 @@ scripts/backend.sh -Dtest=SessionSecurityTest,LocalInfrastructureTest,PostgresTe
 - [ArchitectureTest](../../backend/src/test/java/io/craft/ArchitectureTest.java) 依据 [DD-08.2-E](../08-detailed-design/09-领域模型及模块依赖/DD-08.2-E-Java包结构及公共复用.md) 检查生产字节码。业务代码按 api、domain、application、infrastructure、interfaces 分层。跨域只引用允许的公开 API，组合层不能引用业务内部实现，业务不能依赖组合或启动实现，shared 不能依赖业务。Mapper 限本域基础设施使用。测试样例单独放在 [fixtures](../../backend/src/test/java/fixtures)。
 - 对照 [MG-01～08](../07-architecture/04-领域模块及依赖关系.md)，静态检查覆盖循环、模块边界和部分数据访问及技术依赖。逐方法白名单、动态 SQL、外部调用占用事务、配置绕行、事件替代授权等仍需审查与专项验证。人工和 AI 生成的代码执行相同检查。参见 [AI 工程检查流程](../../skills/craft-engineering-check/SKILL.md)。
 
+## 前端公共基础能力
+
+DD09-ENG-06 按[产品 R05](../06-product/03-全局交互及页面规范.md)、CR-UI-001 和 [DD-08.5-E](../08-detailed-design/12-前端及业务控制/DD-08.5-E-Vue工程架构及状态管理.md)实施。保留仓库同级 docs，菜单测试会直接读取 PD-02 和 DD-08.5-B 原表。
+
+1. [启动与路由](../../frontend/src/app/router.ts)分离连接检查和开发入口。[目录测试](../../frontend/tests/catalog.test.ts)逐行对照 49 项菜单名称、分组、顺序与候选路径。
+2. [统一请求](../../frontend/src/services/http.ts)限定同源路径，写命令要求 CSRF 和幂等键。查询按主体、代次、空间、用途和快照隔离。401/403 清理缓存并丢弃旧代次响应。结果不明时先核对，禁止自动重发写请求。
+3. [语义变量](../../frontend/src/styles/tokens.css)统一 Element Plus 与 Craft 的主题和密度。Tailwind 负责布局。用户菜单的外观抽屉可切换紧凑模式、青绿色主题和菜单手风琴。
+4. [空间外壳](../../frontend/src/layouts/WorkspaceShell.vue)从个人工作台进入，切换混合空间、模拟应用与底部系统设置。菜单在本空间复用标签，详情在原标签返回。标签、筛选和选择由 Pinia 管理，服务端投影由 Vue Query 管理。
+5. [模拟页面](../../frontend/src/features/preview)以需求列表为例，切换加载状态和权限，检查筛选、分页、选择、详情返回、弹窗校验和撤权清理。模拟权限仅用于展示，正式授权需服务端独立判定。
+6. 专业视图按需加载。研发交付、研发排期、任务列表、流程与审批、审查任务分别演示图表、甘特展示、虚拟列表、流程画布和只读差异。所有记录均为模拟数据，未实现业务办理。
+
+在 frontend 运行 `pnpm dev` 可单独查看模拟界面。默认打开 `/w/personal/m/M01`，可直达 `/w/personal/m/M02-01` 或 `/settings/m/M10-01`。只有 `/health` 需要后端。普通 `pnpm build` 输出 dist，首页转到连接检查。专用 `pnpm build:verify` 输出 dist-verify，仅供本机验证，禁止发布。
+
 ## 本地开发
 
-在两个终端分别运行以下命令，打开 [Craft 本机连接检查](http://127.0.0.1:5173/)。
+在两个终端分别运行以下命令，打开[模拟工作台](http://127.0.0.1:5173/)或[本机连接检查](http://127.0.0.1:5173/health)。
 
 ```sh
 scripts/backend.sh run-jar

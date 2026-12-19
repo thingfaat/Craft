@@ -1,0 +1,48 @@
+html:root {
+  --canvas: #f3f6fa;
+  --panel: #fff;
+  --ink: #192b42;
+  --muted: #586b82;
+  --edge: #dfe6ee;
+  --rail: #192a40;
+  --accent: #195fc8;
+  --accent-soft: #eaf2ff;
+  --success: #08745b;
+  --warning: #995006;
+  --danger: #b63746;
+  --focus: #2776db;
+  --gap: 20px;
+  --row: 48px;
+  --radius: 10px;
+  --nav-width: 220px;
+  --layer-header: 20;
+  --layer-nav: 50;
+  --el-color-primary: var(--accent);
+  --el-color-success: var(--success);
+  --el-color-danger: var(--danger);
+  --el-color-warning: var(--warning);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink);
+  --el-border-color: var(--edge);
+  --el-color-primary-light-9: var(--accent-soft);
+  --el-border-radius-base: 6px;
+  --el-font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  font: 14px/1.55 var(--el-font-family);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme='teal'] {
+  --accent: #087568;
+  --accent-soft: #e2f5f1;
+  --focus: #00877a;
+  --rail: #153334;
+}
+:root[data-density='compact'] {
+  --gap: 12px;
+  --row: 36px;
+}
+html:root {
+  --el-color-primary-light-3: color-mix(in srgb, var(--accent) 85%, white);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--accent) 84%, black);
+}

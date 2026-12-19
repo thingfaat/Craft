@@ -1,13 +1,13 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { VueQueryPlugin } from '@tanstack/vue-query'
-import { createRouter, createWebHistory, RouterView } from 'vue-router'
+import AppRoot from './app/AppRoot.vue'
 import './styles/main.css'
-import StatusPage from './app/StatusPage.vue'
+import { router } from './app/router'
+import { queries } from './app/query'
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes: [{ path: '/', component: StatusPage }],
-})
-
-createApp(RouterView).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')
+createApp(AppRoot)
+  .use(createPinia())
+  .use(router)
+  .use(VueQueryPlugin, { queryClient: queries })
+  .mount('#app')

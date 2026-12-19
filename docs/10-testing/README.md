@@ -1,5 +1,43 @@
 # WP-00 工程验证
 
+## 2026-12-19 第五批前端公共基础能力
+
+第四批提交 `d0327d4` 后，按用户授权分六步验证 DD09-ENG-06。个人 Mac 使用 Node 22.23.1、pnpm 11.11.0、Google Chrome 146.0.7680.165 和本机 PostgreSQL。[复跑方法及入口](../09-development/README.md#前端公共基础能力)和[工程检查脚本](../../scripts/check.sh)可重现检查。各步运行 pnpm check，含规范、单测、类型及正式构建，数量包含前一步回归。
+
+| 步骤 | Vitest 通过 | 构建与检查重点 |
+|---|---:|---|
+| 启动和目录 | 3 | PD-02 和 DD-08.5-B 的 49 项候选逐行一致 |
+| HTTP 与会话 | 14 | 错误分类、202、超时、写请求保护、缓存隔离及过期响应 |
+| 样式和组件配置 | 14 | 中文配置、Token、Element Plus 按需样式及 Tailwind 构建 |
+| 空间与导航 | 15 | 增加专用验证构建，检查分空间标签及原标签返回 |
+| 通用组件 | 15 | 双构建，模拟表格、表单、异常和权限投影 |
+| 专业组件 | 15 | 双构建及 Chrome 操作，覆盖五类按需视图 |
+
+全量 scripts/check.sh 通过。前端 15 项，Chrome 11 组操作，脚本记录错误 0 项。后端 clean verify 24 项，失败、错误、跳过均为 0，Spotless 检查 73 个 Java 文件，JAR 探针隔离及 PostgreSQL、Vite 代理冒烟通过。另在无 node_modules 的临时副本中使用本机已预热的 pnpm store，离线锁定安装、pnpm check 和验证构建均通过。沙箱独立空缓存缺少 icons-vue，首次离线使用前需准备完整缓存。
+
+### 浏览器证据与限制
+
+[浏览器脚本](../../frontend/tests/browser.mjs)覆盖宽度 1440、1000 和 390 像素。验证菜单折叠、空间隔离、列表返回、单标签面包屑、抽屉、输入保留与焦点返回、失败重试、只读和撤权后切换标签，以及主题与组件主色一致。ECharts 自动改写无障碍描述，改为定位图表容器。Element Plus 开关的隐藏输入无法点击，改为操作可见开关。两处均已复测。截图、轨迹和采样保存在本机 output/playwright 的 PNG 与 result.json，复跑会覆盖同名文件。
+
+| 模拟场景 | DOM 节点 | JS 堆采样（MiB） |
+|---|---:|---:|
+| M09-01 ECharts 图表 | 611 | 20.7 |
+| M03-03 ECharts 甘特展示 | 608 | 33.5 |
+| M03-01 万行虚拟列表 | 630 | 48.0 |
+| M10-03 Vue Flow 画布 | 571 | 63.0 |
+| M06-03 Monaco 只读 Diff | 704 | 30.6 |
+
+以上为同一页面连续切换、伸缩时的单次采样，受缓存及垃圾回收影响，不能作为性能验收。dist 共 5 个文件，原始 220.0 kB，逐文件 gzip 合计 73.5 kB。dist-verify 共 19 个文件，原始 4801.9 kB，逐文件 gzip 合计 1299.2 kB。验证构建的 DiffView JS 约 2789 kB，gzip 约 715 kB，触发 Vite 体积警告。已按需加载，普通构建未包含模拟外壳和专业视图。
+
+### 依赖及后续核对
+
+本机依赖来自 npm 镜像 registry.npmmirror.com，版本及完整性见[锁文件](../../frontend/pnpm-lock.yaml)，本次 SHA-256 为 `548c321d4d88328f5909fcd3a998484e9f366319e29581f64aa60996dee99af9`。在 frontend 运行 `pnpm list --depth Infinity --json` 可重建本机 dependencies.json。以下仅摘录直接依赖的包声明，传递依赖、许可及供应链仍需专项审查。
+
+- MIT · `@element-plus/icons-vue@2.3.2`、`@tanstack/vue-query@5.108.7`、`@vue-flow/core@1.48.2`、`element-plus@2.14.9`、`monaco-editor@0.58.0`、`pinia@3.0.4`、`vue@3.5.47`、`vue-router@5.7.1`、`@eslint/js@9.39.5`、`@tailwindcss/vite@4.3.5`、`@types/node@22.20.8`、`@vitejs/plugin-vue@6.1.1`、`eslint@9.39.4`、`eslint-plugin-vue@10.13.0`、`prettier@3.10.3`、`tailwindcss@4.3.5`、`typescript-eslint@8.76.0`、`vite@8.4.4`、`vitest@4.1.12`、`vue-eslint-parser@10.5.1`、`vue-tsc@3.4.1`
+- Apache-2.0 · `echarts@6.1.0`、`playwright@1.66.0`、`typescript@5.9.3`
+
+当前 @vue-flow/core 有弃用提示，替代包 @xyflow/vue 拉取时连接重置，本次保留锁定版本验证，后续需确认维护路线并复测。甘特仅验证展示，流程和差异视图未验证业务编辑。未接入真实身份、业务授权、业务数据或写接口。138 项工作空间契约未逐项验收，605 项 HTTP 继续阻断，DD-Q-296～311 仍待确认。本次工程回归不计入 716 项候选验收，未关闭 CR-UI-001 专项遗留或 G1。
+
 ## 2026-12-19 第四批流程引擎及后台任务
 
 用户授权第三批提交后分批实施 DD09-ENG-05。基于 `74b3194` 及本地未提交改动，使用个人 Mac 与本机 PostgreSQL 18.7 验证。各步均单独完成 Maven verify 和 JAR 打包。[复跑命令与组件边界](../09-development/README.md)列明各步所选测试。各步有重叠，不累计为全量用例数。

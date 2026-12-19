@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton } from 'element-plus'
 import { useQuery } from '@tanstack/vue-query'
-import { checkHealth } from '../services/health'
+import { checkHealth } from '../../services/health'
 
 const { data, isFetching, isError, refetch } = useQuery({
   queryKey: ['health'],
@@ -22,7 +22,13 @@ const { data, isFetching, isError, refetch } = useQuery({
       <p role="status" class="flex items-center gap-3">
         <span
           class="size-3 rounded-full"
-          :class="isFetching ? 'bg-slate-400' : data && !isError ? 'bg-teal-600' : 'bg-amber-600'"
+          :class="
+            isFetching
+              ? 'bg-slate-400'
+              : data && !isError
+                ? 'bg-[var(--success)]'
+                : 'bg-[var(--warning)]'
+          "
         />
         {{
           isFetching ? '正在检查' : data && !isError ? '服务已就绪' : '服务未就绪，请检查本地后端'

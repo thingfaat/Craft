@@ -1,0 +1,227 @@
+.content {
+  --padding: var(--gap);
+}
+.content h2 {
+  font-weight: 650;
+  font-size: 16px;
+}
+.heading,
+.content section.panel > header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.heading {
+  margin: 2px 0 var(--gap);
+}
+.heading .muted {
+  font-size: 12px;
+}
+.content section.panel > header {
+  padding: 16px var(--gap);
+  border-bottom: 1px solid var(--edge);
+}
+.content .link {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+.content .link svg,
+.work-row > svg {
+  width: 14px;
+  height: 14px;
+}
+.content header > svg {
+  width: 18px;
+  color: var(--muted);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: var(--gap) 0;
+  margin-bottom: var(--gap);
+}
+.metrics button {
+  padding: 0 8%;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+}
+.metrics button + button {
+  border-left: 1px solid var(--edge);
+}
+.metrics button svg:first-child {
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.metrics button:nth-child(2) svg:first-child {
+  background: #fff1dd;
+  color: #bc690e;
+}
+.metrics button:nth-child(3) svg:first-child {
+  background: #e1f6ee;
+  color: #168468;
+}
+.metrics button:nth-child(4) svg:first-child {
+  background: #f0ebff;
+  color: #7350c8;
+}
+.metrics button svg:last-child {
+  margin-left: auto;
+  color: #8ea2bc;
+  width: 15px;
+}
+.metrics b {
+  font-size: 25px;
+  display: block;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.side-stack {
+  display: grid;
+  gap: var(--gap);
+}
+.work-row {
+  padding: calc(var(--gap) * 0.72) var(--gap);
+  width: 100%;
+  font-weight: 500;
+}
+.work-row + .work-row {
+  border-top: 1px solid #edf0f6;
+}
+.work-row small {
+  font-weight: 400;
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.work-row:hover,
+.quick button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.work-row > svg {
+  color: #8595a9;
+}
+.task-icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  background: var(--canvas);
+  color: var(--accent);
+  padding: 8px;
+  margin-right: 4px;
+}
+.quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 12px;
+}
+.quick button {
+  flex-direction: column;
+  font-size: 13px;
+  padding: 13px 0;
+  border-radius: 6px;
+}
+.quick button svg {
+  color: var(--accent);
+  width: 21px;
+  height: 21px;
+}
+.listing {
+  overflow: hidden;
+}
+.toolbar,
+.demo-controls,
+.detail-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: var(--gap);
+}
+.toolbar .el-button + .el-button {
+  margin: 0;
+}
+.demo-controls {
+  color: var(--muted);
+  font-size: 13px;
+  justify-content: flex-end;
+  padding-right: 0;
+}
+.demo-controls .el-select {
+  width: 115px;
+}
+.detail {
+  padding: var(--gap);
+}
+.detail .heading {
+  margin: 22px 0 6px;
+}
+.detail-tabs {
+  padding: 0;
+  gap: 24px;
+  margin: 18px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.detail-tabs button {
+  padding: 12px 0;
+}
+.detail-tabs .chosen {
+  color: var(--accent);
+  box-shadow: inset 0 -2px;
+}
+.detail dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+}
+.detail dt {
+  color: var(--muted);
+}
+.listing .el-table th.el-table__cell {
+  background: var(--canvas);
+}
+.listing .el-table .el-table__cell {
+  height: var(--row);
+}
+@media (max-width: 1050px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+  .metrics button svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .metrics button:nth-child(3) {
+    border: 0;
+  }
+  .work-row .task-icon {
+    display: none;
+  }
+  .toolbar .el-input {
+    flex-basis: 100%;
+  }
+}

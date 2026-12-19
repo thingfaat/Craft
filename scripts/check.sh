@@ -10,6 +10,8 @@ echo '== 工具版本 =='
   echo '== 前端锁定安装、规范、测试与生产构建 =='
   pnpm install --frozen-lockfile
   pnpm check
+  echo '== 模拟环境构建及浏览器回归 =='
+  pnpm e2e
 )
 echo '== 后端架构、本机数据库、打包与格式检查 =='
 scripts/backend.sh clean verify
