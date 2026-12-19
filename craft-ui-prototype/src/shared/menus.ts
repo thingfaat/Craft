@@ -1,6 +1,6 @@
 // 原型菜单取自 frontend/src/shared/menus.ts，与 PD-02 和 DD-08.5-B 对照。仅用于本地界面探索。
 export const menus = [
-  { id: 'M01', group: '工作空间', parent: '工作台', name: '工作台', path: '/w/:spaceKey/m/M01' },
+  { id: 'M01', group: '工作空间', parent: '概览', name: '概览', path: '/w/:spaceKey/m/M01' },
   {
     id: 'M02-01',
     group: '研发管理',

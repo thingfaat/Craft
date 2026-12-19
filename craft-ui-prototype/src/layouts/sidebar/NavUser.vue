@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/sidebar'
 defineProps<{ dark: boolean }>()
 const emit = defineEmits<{ navigate: [id: MenuId]; toggleTheme: [] }>()
-const { isMobile } = useSidebar()
+const { isMobile, state } = useSidebar()
 </script>
 <template>
   <SidebarMenu
@@ -29,15 +29,16 @@ const { isMobile } = useSidebar()
             ><Avatar class="size-8 rounded-lg"
               ><AvatarFallback class="user-avatar rounded-lg">林</AvatarFallback></Avatar
             >
-            <div class="grid flex-1 text-left leading-tight">
+            <div class="sidebar-user-info grid flex-1 text-left leading-tight">
               <span class="truncate font-medium">林晓</span
               ><span class="truncate text-xs text-muted-foreground">原型体验用户</span>
             </div>
-            <ChevronsUpDown class="ml-auto size-4" /></SidebarMenuButton></DropdownMenuTrigger
+            <ChevronsUpDown
+              class="sidebar-user-chevron ml-auto size-4" /></SidebarMenuButton></DropdownMenuTrigger
         ><DropdownMenuContent
           class="min-w-56"
-          :side="isMobile ? 'bottom' : 'right'"
-          align="end"
+          :side="isMobile || state === 'expanded' ? 'top' : 'right'"
+          :align="isMobile || state === 'expanded' ? 'start' : 'end'"
           :side-offset="6"
           ><DropdownMenuLabel>个人偏好</DropdownMenuLabel><DropdownMenuSeparator /><DropdownMenuItem
             @select="emit('toggleTheme')"

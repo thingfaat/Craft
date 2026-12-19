@@ -57,7 +57,7 @@ function openSidebar(title: string) {
               @click="openSidebar(item.title)"
               ><component :is="item.icon" /><span>{{ item.title }}</span
               ><ChevronRight
-                class="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" /></SidebarMenuButton
+                class="sidebar-parent-chevron ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" /></SidebarMenuButton
           ></CollapsibleTrigger>
           <CollapsibleContent
             ><SidebarMenuSub

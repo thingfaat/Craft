@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  House,
+  Blocks,
+  Search,
+  Command,
+  ChartPie,
   ClipboardList,
   ListChecks,
   UsersRound,
@@ -20,7 +23,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
@@ -31,11 +33,10 @@ import { menus, type MenuId } from '@/shared/menus'
 import NavMain from './NavMain.vue'
 import NavProjects from './NavProjects.vue'
 import NavUser from './NavUser.vue'
-import TeamSwitcher from './TeamSwitcher.vue'
-const props = defineProps<{ activeId: MenuId; space: string; dark: boolean }>()
+defineProps<{ activeId: MenuId; dark: boolean }>()
 const emit = defineEmits<{
   navigate: [id: MenuId]
-  changeSpace: [space: string]
+  search: []
   toggleTheme: []
 }>()
 const { isMobile, setOpenMobile } = useSidebar()
@@ -77,19 +78,39 @@ function navigate(id: MenuId) {
 }
 </script>
 <template>
-  <Sidebar collapsible="icon" class="craft-sidebar">
-    <SidebarHeader class="sidebar-header"
-      ><TeamSwitcher :space="props.space" @change-space="emit('changeSpace', $event)"
-    /></SidebarHeader>
+  <Sidebar variant="inset" collapsible="icon" class="craft-sidebar">
+    <SidebarHeader class="sidebar-header">
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton class="brand-link" size="lg" tooltip="Craft" @click="navigate('M01')">
+            <span class="brand-mark"><Blocks :size="21" /></span>
+            <span class="brand-name">Craft</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            class="sidebar-search"
+            variant="outline"
+            tooltip="搜索菜单"
+            aria-label="全局搜索"
+            @click="emit('search')"
+          >
+            <Search :size="16" />
+            <span class="sidebar-search-label">搜索...</span>
+            <kbd><Command :size="11" /> K</kbd>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarHeader>
     <SidebarContent class="sidebar-content">
       <SidebarGroup
         ><SidebarMenu
           ><SidebarMenuItem
             ><SidebarMenuButton
-              tooltip="工作台"
+              tooltip="概览"
               :is-active="activeId === 'M01'"
               @click="navigate('M01')"
-              ><House /><span>工作台</span></SidebarMenuButton
+              ><ChartPie /><span>概览</span></SidebarMenuButton
             ></SidebarMenuItem
           ></SidebarMenu
         ></SidebarGroup
@@ -107,6 +128,5 @@ function navigate(id: MenuId) {
     <SidebarFooter class="sidebar-footer"
       ><NavUser :dark="dark" @toggle-theme="emit('toggleTheme')" @navigate="navigate"
     /></SidebarFooter>
-    <SidebarRail />
   </Sidebar>
 </template>

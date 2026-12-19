@@ -2,6 +2,7 @@
 import { CalendarDays, ArrowUpRight, Activity, MessageSquare, Send } from '@lucide/vue'
 import { ref } from 'vue'
 import type { MenuId } from '@/shared/menus'
+import WorkspaceBreadcrumb from '@/components/craft/WorkspaceBreadcrumb.vue'
 import MetricCards from './components/MetricCards.vue'
 import DeliveryTrend from './components/DeliveryTrend.vue'
 import TeamOverview from './components/TeamOverview.vue'
@@ -22,7 +23,7 @@ function addNote() {
   <section class="dashboard-page">
     <header class="page-heading">
       <div>
-        <p class="page-eyebrow">工作空间 / 工作台</p>
+        <WorkspaceBreadcrumb :items="['工作空间', '概览']" />
         <h1>研发工作台</h1>
         <p>查看交付进度、团队协作和近期事项。</p>
       </div>

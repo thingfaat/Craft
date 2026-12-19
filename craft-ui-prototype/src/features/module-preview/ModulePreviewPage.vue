@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { menus, type MenuId } from '@/shared/menus'
 import { workItems } from '@/shared/demo-work-items'
 import CraftWorkItemsTable from '@/components/craft/CraftWorkItemsTable.vue'
+import WorkspaceBreadcrumb from '@/components/craft/WorkspaceBreadcrumb.vue'
 import { Layers3, ChevronRight } from '@lucide/vue'
 const props = defineProps<{ menuId: MenuId }>()
 const emit = defineEmits<{ navigate: [id: MenuId] }>()
@@ -16,7 +17,7 @@ const items = computed(() => workItems.filter((item) => item.category === menu.v
   <section class="dashboard-page">
     <header class="page-heading">
       <div>
-        <p class="page-eyebrow">{{ menu.group }} / {{ menu.parent }}</p>
+        <WorkspaceBreadcrumb :items="[menu.group, menu.parent, menu.name]" />
         <h1>{{ menu.name }}</h1>
         <p>独立的模块原型入口，使用本地模拟数据。</p>
       </div>
