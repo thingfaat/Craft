@@ -19,6 +19,7 @@ for i in $(seq 1 40); do
   if curl -fs http://127.0.0.1:8080/actuator/health | grep -q '"UP"'; then
     curl -fs http://127.0.0.1:5173/ | grep -q 'Craft'
     curl -fs http://127.0.0.1:5173/actuator/health | grep -q '"UP"'
+    python3 scripts/delivery/monitor.py
     echo 'Craft JAR + PostgreSQL + Vite proxy: UP'
     exit 0
   fi

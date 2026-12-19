@@ -21,3 +21,5 @@ frontend/dist/
 /build/generated-spring-modulith/
 frontend/dist-verify/
 /output/playwright/
+/output/delivery/
+/scripts/delivery/__pycache__/

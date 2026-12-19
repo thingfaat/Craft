@@ -2,6 +2,8 @@
 
 2026-12-17 获准在本地初始化和验证工程。工程底座已包含后端公共设施与前端模拟工作台，业务实施需另行授权。参阅[项目状态](../99-management/PROJECT-STATUS.md)与[验证记录](../10-testing/README.md)。
 
+[工程交付、四环境、离线 CI、制品及恢复演练](delivery.md)
+
 ## 环境与配置
 
 使用 JDK 21、Maven Wrapper 3.9.10、Node 22.23.1、pnpm 11.11.0。首次构建需访问依赖仓库。浏览器回归需要本机安装 Google Chrome。本地复用 middleware 的 PostgreSQL 18 服务，地址为 `127.0.0.1:5432/craft`，本地用户为 `root`。数据目录由 middleware 管理。
@@ -22,7 +24,7 @@
 scripts/check.sh
 ```
 
-脚本输出工具版本，按顺序运行前端锁定安装及检查、模拟构建及 Chrome 回归、后端 clean verify、JAR 探针隔离检查、JAR 和 Vite 代理冒烟，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
+脚本先做秘密和依赖完整性预检，输出工具版本，按顺序运行前端锁定安装及检查、模拟构建及 Chrome 回归、后端 clean verify、JAR 探针隔离检查、JAR 和 Vite 代理冒烟、监控、SBOM 与验证包核验，任一步失败即停止。clean 会重建 backend/target。检查不会自动改写源码。可单独复查失败步骤。
 
 | 命令（仓库根目录） | 作用 |
 |---|---|
