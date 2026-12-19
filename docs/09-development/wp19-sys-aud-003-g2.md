@@ -1,6 +1,6 @@
 # SYS-AUD-003 必要成功审计追加 · G2 实施合同正式评审稿
 
-三项补充方案已确认。后续以[提供方合同](wp19-sys-aud-003-providers.md)、[正式设计变更清单](wp19-sys-aud-003-changes.md)及[依赖兼容性复核与 G2 再评审](../10-testing/wp19-sys-aud-003-reassessment.md)为准。以下保留首轮合同与评审记录。
+当前采用[SYS-AUD-003 首切片正式设计版本 1](../08-detailed-design/15-研发交接及工作包/SYS-AUD-003-正式设计基线.md)。准入状态见[三批复核与 G2 结论](../10-testing/wp19-sys-aud-003-baseline-review.md)。以下保留首轮合同与评审记录。
 
 2026-12-19 · [最终 G2 准入评审](../10-testing/wp19-sys-aud-003-g2-review.md)不通过。正式补充设计见[同次授权](wp19-sys-aud-003-authorization.md)、[根回执](wp19-sys-aud-003-receipt.md)、[基线与源事务](wp19-sys-aud-003-transaction.md)。下文拟 V2 的固定内容在补充设计中记为 P，正式生效记录记为 V2。新增承载和调用资格均待核准。
 

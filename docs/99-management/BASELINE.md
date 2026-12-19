@@ -12,6 +12,7 @@
 | 详细设计 | [DD-Q-001～295](../08-detailed-design/详细设计决策记录.md) · [确认依据](evidence/详细设计确认.md) | 至 DD-08.5 方向确认，字段、物理 DDL、精确锁计划、动态权限、真实组件和出站协议尚未冻结 |
 | 一致性 | [DD086-V1.0-HANDOVER-WITH-OPEN-ITEMS](reports/DD-08.6-CHECKPOINT.md) | 带遗留收尾，保留 16 项待确认决策 |
 | 研发交接 | [DD09-P-001～005 确认原文](evidence/DD-09-CONFIRMATION.md) · [DD-09-A](../08-detailed-design/15-研发交接及工作包/DD-09-A-详细设计准出及实施约束.md) | 交接版本 DD09-V1.0-HANDOVER-PENDING-SYNC。新准出条件获确认，REC-GAP-012 原文缺口保留 |
+| SYS-AUD-003 详细设计 | [SYS-AUD-003 首切片正式设计版本 1](../08-detailed-design/15-研发交接及工作包/SYS-AUD-003-正式设计基线.md) · 2026-12-19 | 用户确认分批落地，仅覆盖 374 的指定合并分支。新增切片专用设计与历史统计分别管理，业务实施另行授权 |
 
 ## 远端记录的适用范围
 

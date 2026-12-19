@@ -1,5 +1,7 @@
 # SYS-AUD-003 跨模块提供方合同
 
+2026-12-19 · 本轮已按用户确认落实到[SYS-AUD-003 首切片正式设计版本 1](../08-detailed-design/15-研发交接及工作包/SYS-AUD-003-正式设计基线.md)。以下保留变更前送审记录。后续以正式基线及[三批复核与 G2 结论](../10-testing/wp19-sys-aud-003-baseline-review.md)为准。
+
 2026-12-19 · 首版 · 基线 `ee52061`。用户确认[同次授权](wp19-sys-aud-003-authorization.md)、[根回执](wp19-sys-aud-003-receipt.md)、[基线与源事务](wp19-sys-aud-003-transaction.md)三项方案。本文约束 REQ-CHG-006 最后必要同意合并实际生效，承接[实施合同](wp19-sys-aud-003-g2.md)。下列内部字段、存储与装配细化属于[正式变更清单](wp19-sys-aud-003-changes.md)的送审内容。未编号操作只描述职责，不赋予调用资格。
 
 ## 根入口与稳定输入

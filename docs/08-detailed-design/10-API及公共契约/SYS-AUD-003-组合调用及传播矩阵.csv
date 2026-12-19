@@ -1,0 +1,22 @@
+﻿入口,用例,环节,调用方,提供方,原方法编号,契约,签名,事务传播,资格约束
+DD083-API-374,DD082-UC-22,定位,orchestration,workflow,切片专用,AssignmentFactsQuery.resolveBinding,"AssignmentBinding resolveBinding(AssignmentRef assignment, long generation, AuthorizedScope scope)",SUPPORTS/只读,只返回最小固定绑定，L300 后复核，回放按原代次
+DD083-API-374,DD082-UC-22,申领,orchestration,execution,DD083-J-103,CommandReceiptService.claim,"CommandClaimResult claim(CommandIntentKey key, CanonicalRequestDigest digest)",MANDATORY,L030 唯一申领，已完成转只读分流，未知转对账
+DD083-API-374,DD082-UC-22,核组,orchestration,workflow,DD083-J-049,WorkflowFactsQuery.getApprovalFacts,"ApprovalFacts getApprovalFacts(ApprovalRef approval, BasisExpectation expected)",SUPPORTS/只读,以真实审批引用重读，禁止以办理项替代
+DD083-API-374,DD082-UC-03,重读,orchestration,requirement,切片专用,ChangeFactsQuery.getApprovedScope,"ChangeScopeFacts getApprovedScope(ChangeRef change, ApprovalRef approval, BasisExpectation expected, AuthorizedScope scope)",SUPPORTS/只读,仅审批中固定材料及受保护原始快照，不推定已经批准
+DD083-API-374,DD082-UC-22,办理授权,orchestration,access,DD083-J-075,AuthorizationService.requireAllowed,void requireAllowed( AuthorizationRequest request ),SUPPORTS/只读,仅一次输出，拒绝即结束
+DD083-API-374,DD082-UC-22,办理留证,orchestration,access,切片专用,AuthorizationEvidenceService.persistAllowed,"AuthorizationEvidenceRef persistAllowed(AllowedEvidence evidence, CommandClaimRef claim)",MANDATORY,同一事务及用途，单次消费，不重新判定
+DD083-API-374,DD082-UC-03,生效授权,orchestration,access,DD083-J-075,AuthorizationService.requireAllowed,void requireAllowed( AuthorizationRequest request ),SUPPORTS/只读,仅一次输出，拒绝即结束
+DD083-API-374,DD082-UC-03,生效留证,orchestration,access,切片专用,AuthorizationEvidenceService.persistAllowed,"AuthorizationEvidenceRef persistAllowed(AllowedEvidence evidence, CommandClaimRef claim)",MANDATORY,同一事务及用途，单次消费，不重新判定
+DD083-API-374,DD082-UC-22,决定,orchestration,workflow,DD083-J-047,WorkflowCommandService.recordDecision,ApprovalEffect recordDecision(ApprovalDecisionCommand command),MANDATORY,仅一次，前序与最终分流
+DD083-API-374,DD082-UC-22,有效性,orchestration,baseline,DD083-J-056,BaselineService.evaluateValidity,BasisValidity evaluateValidity( BasisValidityRequest request ),SUPPORTS/只读,最终分支固定依据
+DD083-API-374,DD082-UC-22,门禁,orchestration,quality,DD083-J-051,QualityGateService.evaluateForTransition,GateEvaluation evaluateForTransition( GateEvaluationRequest request ),MANDATORY,最终分支正式评估
+DD083-API-374,DD082-UC-03,基线,orchestration,baseline,DD083-J-057,BaselineService.applyChange,BaselineChangeResult applyChange( BaselineChangeCommand command ),MANDATORY,仅固定组成，无未来版本依赖
+DD083-API-374,DD082-UC-03,切换,orchestration,requirement,DD083-J-004,RequirementCommandService.applyApprovedChange,RequirementChangeResult applyApprovedChange(ApprovedRequirementChangeCommand command),MANDATORY,输出真实源效果，返回前完成必要审计
+DD083-API-374,DD082-UC-22,推进,orchestration,workflow,DD083-J-045,WorkflowCommandService.advance,WorkflowAdvanceResult advance(AdvanceWorkflowCommand command),MANDATORY,按实际活动，最终分支必须有源效果
+DD083-API-374,DD082-UC-22,完成,orchestration,execution,DD083-J-104,CommandReceiptService.complete,"CommandReceiptRef complete(CommandClaimRef claim, SourceEffectRef effect)",MANDATORY,仅新申领，最后一次完成，根引用为决定
+DD083-API-374,DD082-UC-03,审计,requirement,audit,DD083-J-112,AuditAppendService.recordBusiness,AuditEventRef recordBusiness(BusinessAuditFact fact),MANDATORY,仅在 004 内追加本域生效事实
+DD083-API-374,DD082-UC-22,决定审计,workflow,audit,DD083-J-112,AuditAppendService.recordBusiness,AuditEventRef recordBusiness(BusinessAuditFact fact),MANDATORY,仅本次实际审批决定，不追加需求效果
+DD083-API-374,DD082-UC-22,恢复,orchestration,execution,切片专用,ApprovalRecoveryQuery.inspect,"RecoveryFact inspect(CommandIntentKey target, AuthorizedScope scope)",SUPPORTS/只读,仅对账，独立授权，按本域返回最小事实或未知
+DD083-API-374,DD082-UC-22,恢复,orchestration,workflow,切片专用,ApprovalRecoveryQuery.inspect,"RecoveryFact inspect(DecisionRef target, AuthorizedScope scope)",SUPPORTS/只读,仅对账，独立授权，按本域返回最小事实或未知
+DD083-API-374,DD082-UC-22,恢复,orchestration,requirement,切片专用,ApprovalRecoveryQuery.inspect,"RecoveryFact inspect(DecisionRef target, AuthorizedScope scope)",SUPPORTS/只读,仅对账，独立授权，按本域返回最小事实或未知
+DD083-API-374,DD082-UC-22,恢复,orchestration,audit,切片专用,ApprovalRecoveryQuery.inspect,"RecoveryFact inspect(SourceEffectRef target, AuthorizedScope scope)",SUPPORTS/只读,仅对账，独立授权，按本域返回最小事实或未知

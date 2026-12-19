@@ -2,6 +2,8 @@
 
 ## WP-19 首切片
 
+[三批复核与 G2 结论](wp19-sys-aud-003-baseline-review.md) · [联合验收设计](../08-detailed-design/14-测试设计/SYS-AUD-003-联合验收.md)。本轮 G2 未通过，业务场景均未执行。
+
 [依赖兼容性复核与 G2 再评审](wp19-sys-aud-003-reassessment.md)已完成，维持阻断。
 
 [上轮 G2 准入评审](wp19-sys-aud-003-g2-review.md)已完成三项设计的跨模块复核，结论为 G2 不通过，G3 未授权。
