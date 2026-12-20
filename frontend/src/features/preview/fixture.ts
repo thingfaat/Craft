@@ -1,4 +1,4 @@
-import type { MenuId } from '../../shared/menus'
+import type { MenuId } from '../../router/verificationMenus'
 import type { Space } from '../../stores/workspace'
 export const profiles: Record<Space, string> = {
   personal: '个人工作台',

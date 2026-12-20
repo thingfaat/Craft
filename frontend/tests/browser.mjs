@@ -60,7 +60,7 @@ try {
     errors.push('Unexpected request ' + url)
     return route.abort()
   })
-  await page.goto(base)
+  await page.goto(base + '/w/personal/m/M01')
   await shown(text('个人工作台'))
   await snap('workspace')
   const nav = page.getByRole('navigation')

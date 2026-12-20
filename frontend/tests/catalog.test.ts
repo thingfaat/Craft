@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { menus } from '../src/shared/menus'
+import { menus } from '../src/router/verificationMenus'
 it('菜单名称、层次、顺序与候选路径均来自 PD-02 和 DD-08.5-B', () => {
   const product = readFileSync('../docs/06-product/02-产品信息架构及菜单.md', 'utf8')
     .split('\n')

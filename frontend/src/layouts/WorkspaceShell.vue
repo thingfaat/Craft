@@ -32,8 +32,8 @@ import {
   Collection,
   UploadFilled,
 } from '@element-plus/icons-vue'
-import CraftBrand from '../components/ui/CraftBrand.vue'
-import { menus, menuById, type MenuId } from '../shared/menus'
+import CraftBrand from '@/features/preview/components/CraftBrand.vue'
+import { menus, menuById, type MenuId } from '../router/verificationMenus'
 import { useWorkspace, spaceById, spaces, target, type Space } from '../stores/workspace'
 import { usePreferences } from '../stores/preferences'
 import { queries } from '../app/query'

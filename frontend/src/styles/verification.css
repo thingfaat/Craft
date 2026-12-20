@@ -1,0 +1,21 @@
+@import 'element-plus/theme-chalk/base.css';
+@import 'element-plus/theme-chalk/el-button.css';
+@import './tokens.css';
+html[data-verification] button:not(:disabled) {
+  cursor: pointer;
+}
+html[data-verification] button:disabled {
+  cursor: not-allowed;
+}
+html[data-verification] :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+html[data-verification] .panel {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+html[data-verification] .muted {
+  color: var(--muted);
+}

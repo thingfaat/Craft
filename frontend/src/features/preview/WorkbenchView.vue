@@ -12,9 +12,9 @@ import {
   DataAnalysis,
   User,
 } from '@element-plus/icons-vue'
-import StateBadge from '../../components/ui/StateBadge.vue'
-import type { MenuId } from '../../shared/menus'
-import { menuById } from '../../shared/menus'
+import StateBadge from './components/StateBadge.vue'
+import type { MenuId } from '../../router/verificationMenus'
+import { menuById } from '../../router/verificationMenus'
 import { profiles, type samples } from './fixture'
 import { useWorkspace } from '../../stores/workspace'
 const nav = useWorkspace()

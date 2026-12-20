@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { menuById, type MenuId } from '../shared/menus'
+import { menuById, type MenuId } from '../router/verificationMenus'
 
 export const spaces = [
   { id: 'personal', name: '个人空间', home: 'M01' },

@@ -10,7 +10,8 @@
 
 - [BASELINE](BASELINE.md)
 - [CHANGELOG](CHANGELOG.md)
-- [CR-UI-001 前端选型与工程启动检查](CR-UI-001.md)
+- [当前前端 UI 方案与原型整合](UI-原型整合.md)
+- [CR-UI-001 前端选型与工程启动检查（历史）](CR-UI-001.md)
 - [DECISION-INDEX](DECISION-INDEX.md)
 - [OPEN-ISSUES](OPEN-ISSUES.md)
 - [PROJECT-STATUS](PROJECT-STATUS.md)

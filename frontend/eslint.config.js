@@ -22,6 +22,7 @@ export default [
         HTMLDivElement: 'readonly',
         HTMLInputElement: 'readonly',
         Event: 'readonly',
+        KeyboardEvent: 'readonly',
       },
       parserOptions: { parser: ts.parser, sourceType: 'module' },
     },

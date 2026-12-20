@@ -53,7 +53,7 @@ scripts/check.sh
 | 命令（仓库根目录） | 作用 |
 |---|---|
 | `(cd frontend && pnpm install --frozen-lockfile && pnpm check)` | ESLint 零警告、Prettier、Vitest、vue-tsc 和 Vite 生产构建 |
-| `(cd frontend && pnpm e2e)` | 构建 dist-verify，使用临时端口运行 [Playwright 回归](../../frontend/tests/browser.mjs)，覆盖本机 output/playwright 同名证据 |
+| `(cd frontend && pnpm e2e)` | 构建普通制品及 dist-verify，使用临时端口运行[既有 Playwright 回归](../../frontend/tests/browser.mjs)与[原型入口回归](../../frontend/tests/prototype-browser.mjs)，旧回归覆盖本机 output/playwright 同名证据 |
 | `(cd backend && ./mvnw -Dtest=ModulesTest,ArchitectureTest test)` | 仅架构测试，无需数据库。保留同级 docs 目录，IDE 单测工作目录设为 backend |
 | `scripts/backend.sh clean verify` | 包含架构、本地库及 HTTP 探针、打包和 Spotless 检查。报告在 backend/target/surefire-reports |
 | `scripts/smoke.sh` | 启动已打包服务和 Vite，检查首页、直连和代理健康，退出时停止临时进程。后端日志在 backend/target/smoke.log |
@@ -123,14 +123,14 @@ scripts/backend.sh -Dtest=SessionSecurityTest,LocalInfrastructureTest,PostgresTe
 
 DD09-ENG-06 按[产品 R05](../06-product/03-全局交互及页面规范.md)、CR-UI-001 和 [DD-08.5-E](../08-detailed-design/12-前端及业务控制/DD-08.5-E-Vue工程架构及状态管理.md)实施。保留仓库同级 docs，菜单测试会直接读取 PD-02 和 DD-08.5-B 原表。
 
-1. [启动与路由](../../frontend/src/app/router.ts)分离连接检查和开发入口。[目录测试](../../frontend/tests/catalog.test.ts)逐行对照 49 项菜单名称、分组、顺序与候选路径。
+1. [启动与路由](../../frontend/src/router/index.ts)分离连接检查和开发入口。[目录测试](../../frontend/tests/catalog.test.ts)逐行对照 49 项菜单名称、分组、顺序与候选路径。
 2. [统一请求](../../frontend/src/services/http.ts)限定同源路径，写命令要求 CSRF 和幂等键。查询按主体、代次、空间、用途和快照隔离。401/403 清理缓存并丢弃旧代次响应。结果不明时先核对，禁止自动重发写请求。
 3. [语义变量](../../frontend/src/styles/tokens.css)统一 Element Plus 与 Craft 的主题和密度。Tailwind 负责布局。用户菜单的外观抽屉可切换紧凑模式、青绿色主题和菜单手风琴。
 4. [空间外壳](../../frontend/src/layouts/WorkspaceShell.vue)从个人工作台进入，切换混合空间、模拟应用与底部系统设置。菜单在本空间复用标签，详情在原标签返回。标签、筛选和选择由 Pinia 管理，服务端投影由 Vue Query 管理。
 5. [模拟页面](../../frontend/src/features/preview)以需求列表为例，切换加载状态和权限，检查筛选、分页、选择、详情返回、弹窗校验和撤权清理。模拟权限仅用于展示，正式授权需服务端独立判定。
 6. 专业视图按需加载。研发交付、研发排期、任务列表、流程与审批、审查任务分别演示图表、甘特展示、虚拟列表、流程画布和只读差异。所有记录均为模拟数据，未实现业务办理。
 
-在 frontend 运行 `pnpm dev` 可单独查看模拟界面。默认打开 `/w/personal/m/M01`，可直达 `/w/personal/m/M02-01` 或 `/settings/m/M10-01`。只有 `/health` 需要后端。普通 `pnpm build` 输出 dist，首页转到连接检查。专用 `pnpm build:verify` 输出 dist-verify，仅供本机验证，禁止发布。
+2026-12-20 [原型整合](../99-management/UI-原型整合.md) 后，在 frontend 运行 `pnpm dev` 默认打开新生命周期工作台；旧工程验证可直达 `/w/personal/m/M01`、`/w/personal/m/M02-01` 或 `/settings/m/M10-01`。只有 `/health` 需要后端。普通 `pnpm build` 输出 dist，首页转到连接检查。专用 `pnpm build:verify` 输出 dist-verify，仅供本机验证，禁止发布。
 
 ## 本地开发
 
@@ -145,6 +145,6 @@ cd frontend
 pnpm dev
 ```
 
-后端源码有修改时重新构建或改用 `scripts/backend.sh spring-boot:run`。后端仅开放健康检查，其他请求默认拒绝。前端采用 Vue 3、Pinia、TanStack Vue Query、Element Plus 和 Tailwind CSS，专业组件按需启用。
+后端源码有修改时重新构建或改用 `scripts/backend.sh spring-boot:run`。后端仅开放健康检查，其他请求默认拒绝。前端采用 Vue 3、Pinia、TanStack Vue Query、shadcn-vue（Reka UI）和 Tailwind CSS；Element Plus 仅用于既有工程验证，专业组件按需启用。
 
 [工程规划](../08-detailed-design/15-研发交接及工作包/DD-09-D-工程初始化及项目结构规划.md) · [文档目录](../README.md)

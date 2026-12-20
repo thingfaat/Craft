@@ -1,4 +1,4 @@
-html:root {
+html[data-verification] {
   --canvas: #f3f6fa;
   --panel: #fff;
   --ink: #192b42;
@@ -32,17 +32,17 @@ html:root {
   font: 14px/1.55 var(--el-font-family);
   font-variant-numeric: tabular-nums;
 }
-:root[data-theme='teal'] {
+html[data-verification][data-theme='teal'] {
   --accent: #087568;
   --accent-soft: #e2f5f1;
   --focus: #00877a;
   --rail: #153334;
 }
-:root[data-density='compact'] {
+html[data-verification][data-density='compact'] {
   --gap: 12px;
   --row: 36px;
 }
-html:root {
+html[data-verification] {
   --el-color-primary-light-3: color-mix(in srgb, var(--accent) 85%, white);
   --el-color-primary-dark-2: color-mix(in srgb, var(--accent) 84%, black);
 }

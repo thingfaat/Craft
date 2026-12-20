@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ElButton } from 'element-plus'
+import { Button } from '@/components/ui/button'
 import { useQuery } from '@tanstack/vue-query'
 import { checkHealth } from '../../services/health'
 
@@ -23,18 +23,14 @@ const { data, isFetching, isError, refetch } = useQuery({
         <span
           class="size-3 rounded-full"
           :class="
-            isFetching
-              ? 'bg-slate-400'
-              : data && !isError
-                ? 'bg-[var(--success)]'
-                : 'bg-[var(--warning)]'
+            isFetching ? 'bg-slate-400' : data && !isError ? 'bg-emerald-600' : 'bg-amber-600'
           "
         />
         {{
           isFetching ? '正在检查' : data && !isError ? '服务已就绪' : '服务未就绪，请检查本地后端'
         }}
       </p>
-      <ElButton type="primary" :loading="isFetching" @click="refetch()">重新检查</ElButton>
+      <Button :disabled="isFetching" @click="refetch()">重新检查</Button>
     </section>
   </main>
 </template>

@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import type { Space } from '../../stores/workspace'
-import type { MenuId } from '../../shared/menus'
+import type { MenuId } from '../../router/verificationMenus'
 
 // 仅供本机验收的场景选择，不作为正式身份或会话凭据。
 const modes = reactive(new Map<string, string>())
