@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -202,11 +203,12 @@ const upcoming = computed(() => store.versions.slice().sort((a, b) => a.window.l
     </div>
 
     <Dialog v-model:open="previewOpen">
-      <DialogContent class="max-w-lg">
+      <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>计划调整预览（不生效）</DialogTitle>
           <DialogDescription>移动日期仅构建计划调整预览并提示影响；正式调整须在源版本走审批，不会覆盖历史计划。</DialogDescription>
         </DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div v-if="previewTarget" class="flex flex-col gap-3 text-sm">
           <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">对象</div>{{ previewTarget.versionId }} · {{ previewTarget.title }}（{{ previewTarget.kind === 'window' ? '投产窗口' : '节点' }}）</div>
           <div class="grid gap-1.5"><Label>原日期 → 预览日期</Label><div class="flex items-center gap-2"><Badge variant="outline">{{ previewTarget.date }}</Badge><span>→</span><Input v-model="previewDate" type="date" class="h-9" /></div></div>
@@ -216,6 +218,7 @@ const upcoming = computed(() => store.versions.slice().sort((a, b) => a.window.l
             窗口/节点日期变化将影响：定版与 ITSM 授权期限、执行窗口、独立验证安排、相关需求计划与资源占用；实际变更必须提交源版本审批并重新核验，日历仅作预览。
           </div>
         </div>
+        </ScrollArea>
         <DialogFooter class="flex flex-wrap gap-2">
           <Button variant="outline" @click="previewOpen = false">取消</Button>
           <Button variant="outline" @click="confirmPreview">记录预演（不改正式日期）</Button>

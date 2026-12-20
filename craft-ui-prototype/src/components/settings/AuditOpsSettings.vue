@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
@@ -82,7 +83,7 @@ const aiAuditCount = computed(() => store.aiTasks.length)
             <Input v-model="auditQuery" class="h-8 max-w-xs text-xs" placeholder="搜索操作人、动作、详情" />
             <Button v-for="f in [{ v: 'all', l: '全部' }, { v: 'ai', l: 'AI 任务' }, { v: 'permission', l: '权限拒绝' }, { v: 'correction', l: '更正记录' }]" :key="f.v" size="sm" :variant="auditFilter === f.v ? 'default' : 'outline'" class="h-8 text-xs" @click="auditFilter = f.v">{{ f.l }}</Button>
           </div>
-          <div class="max-h-[340px] overflow-y-auto rounded-md border">
+          <ScrollArea class="h-[340px] rounded-md border">
             <Table>
               <TableHeader><TableRow><TableHead>时间</TableHead><TableHead>操作人</TableHead><TableHead>动作</TableHead><TableHead>详情</TableHead><TableHead class="text-right">更正</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -96,7 +97,7 @@ const aiAuditCount = computed(() => store.aiTasks.length)
               </TableBody>
             </Table>
             <div v-if="!filteredAudit.length" class="p-4 text-center text-xs text-muted-foreground">没有匹配的审计记录</div>
-          </div>
+          </ScrollArea>
           <div class="text-xs text-muted-foreground">已记录 {{ store.auditLog.length }} 条审计（含 AI 任务 {{ aiAuditCount }} 条工作记录关联）；更正生成新记录，不删除原记录。</div>
         </CardContent>
       </Card>
@@ -175,9 +176,11 @@ const aiAuditCount = computed(() => store.aiTasks.length)
     <ConfigHistorySheet :item="selected" @close="selected = null" />
 
     <Dialog v-model:open="correctOpen">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader><DialogTitle>审计授权更正</DialogTitle><DialogDescription>不覆盖原审计记录：针对 {{ correctTarget?.at }} · {{ correctTarget?.actor }} · {{ correctTarget?.action }} 新增更正记录，需填写授权依据。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-1.5"><Label>更正原因与授权依据</Label><Textarea v-model="correctReason" rows="3" placeholder="例如：原记录对象编号笔误，经平台管理员授权更正说明" /></div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="correctOpen = false">取消</Button><Button :disabled="!store.can('audit.view')" @click="submitCorrect">提交更正记录</Button></DialogFooter>
       </DialogContent>
     </Dialog>

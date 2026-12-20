@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
@@ -128,7 +129,9 @@ const execGate = computed(() => store.gates.find((g) => g.objectId === focus.val
               </div>
               <div class="rounded-md border p-3">
                 <div class="mb-2 font-medium">维护脚本（合成示例，不可执行）</div>
-                <pre class="max-h-40 overflow-auto rounded bg-muted p-3 text-xs whitespace-pre-wrap">{{ focus.script }}</pre>
+                <ScrollArea orientation="both" class="h-40 rounded bg-muted">
+                  <pre class="w-max min-w-full p-3 text-xs whitespace-pre-wrap">{{ focus.script }}</pre>
+                </ScrollArea>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs"><Badge variant="outline">脚本版本 {{ focus.scriptVersion }}</Badge><span>独立复核人：{{ focus.reviewedBy ? store.userName(focus.reviewedBy) : '未复核' }}</span><StatusBadge :status="focus.reviewValid ? '通过' : '失效'" /></div>
               </div>
             </div>
@@ -203,8 +206,9 @@ const execGate = computed(() => store.gates.find((g) => g.objectId === focus.val
     </div>
 
     <Dialog v-model:open="applyOpen">
-      <DialogContent class="max-w-lg">
+      <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
         <DialogHeader><DialogTitle>新建维护申请（合成示例）</DialogTitle><DialogDescription>普通/紧急/参数/数据维护均须独立复核与正式授权；脚本内容仅合成示例、不可执行。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="grid gap-1.5 sm:col-span-2"><Label>维护标题</Label><Input v-model="applyForm.title" placeholder="例如 对账参数临时调整（模拟）" /></div>
           <div class="grid gap-1.5 sm:col-span-2"><Label>对象范围</Label><Input v-model="applyForm.scope" /></div>
@@ -214,6 +218,7 @@ const execGate = computed(() => store.gates.find((g) => g.objectId === focus.val
           <div class="grid gap-1.5"><Label>原因</Label><Input v-model="applyForm.reason" placeholder="申请原因与影响" /></div>
           <div class="grid gap-1.5 sm:col-span-2"><Label>脚本（合成示例）</Label><Textarea v-model="applyForm.script" rows="3" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="applyOpen = false">取消</Button><Button :disabled="!store.can('maintenance.apply')" @click="submitApply">提交申请</Button></DialogFooter>
       </DialogContent>
     </Dialog>

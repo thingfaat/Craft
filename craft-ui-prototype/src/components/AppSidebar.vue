@@ -27,6 +27,7 @@ import {
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -247,20 +248,22 @@ function reset() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">切换模拟角色（授权仍由系统模拟校验）</DropdownMenuLabel>
-              <DropdownMenuGroup class="max-h-64 overflow-y-auto">
-                <DropdownMenuItem
-                  v-for="u in store.users"
-                  :key="u.id"
-                  class="gap-2"
-                  @select="switchActor(u.id)"
-                >
-                  <Avatar class="size-6 rounded-md"><AvatarFallback class="rounded-md text-[10px]">{{ u.initials }}</AvatarFallback></Avatar>
-                  <div class="min-w-0 flex-1">
-                    <div class="truncate text-sm">{{ u.name }} <span class="text-muted-foreground">· {{ u.roleLabel }}</span></div>
-                  </div>
-                  <Check v-if="u.id === store.actorId" class="size-4" />
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
+              <ScrollArea orientation="vertical" class="h-64">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    v-for="u in store.users"
+                    :key="u.id"
+                    class="gap-2"
+                    @select="switchActor(u.id)"
+                  >
+                    <Avatar class="size-6 rounded-md"><AvatarFallback class="rounded-md text-[10px]">{{ u.initials }}</AvatarFallback></Avatar>
+                    <div class="min-w-0 flex-1">
+                      <div class="truncate text-sm">{{ u.name }} <span class="text-muted-foreground">· {{ u.roleLabel }}</span></div>
+                    </div>
+                    <Check v-if="u.id === store.actorId" class="size-4" />
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </ScrollArea>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuItem @select="ui.toggleTheme()">

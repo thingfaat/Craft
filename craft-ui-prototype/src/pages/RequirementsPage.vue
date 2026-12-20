@@ -8,9 +8,11 @@ import EmptyState from '@/components/craft/EmptyState.vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -367,7 +369,7 @@ const boardStages = STAGES
       </div>
 
       <!-- 看板 -->
-      <div v-else-if="view === 'kanban'" class="overflow-x-auto pb-2">
+      <ScrollArea v-else-if="view === 'kanban'" orientation="horizontal" class="w-full pb-2">
         <div class="flex min-w-max gap-3">
           <div v-for="s in boardStages" :key="s.key" class="w-64 shrink-0 rounded-lg border bg-muted/30">
             <div class="flex items-center justify-between border-b px-3 py-2 text-sm font-medium">
@@ -390,10 +392,10 @@ const boardStages = STAGES
             </div>
           </div>
         </div>
-      </div>
+      </ScrollArea>
 
       <!-- 时间线 -->
-      <div v-else class="overflow-x-auto rounded-lg border">
+      <ScrollArea v-else orientation="horizontal" class="w-full rounded-lg border">
         <div class="min-w-[1000px]">
           <div class="grid grid-cols-[240px_repeat(11,minmax(56px,1fr))] border-b bg-muted/40 text-xs">
             <div class="px-3 py-2 font-medium">需求</div>
@@ -420,7 +422,7 @@ const boardStages = STAGES
           </div>
           <EmptyState v-if="!filtered.length" class="m-4" title="没有符合条件的需求" />
         </div>
-      </div>
+      </ScrollArea>
     </div>
 
     <!-- 保存视图 -->
@@ -443,11 +445,12 @@ const boardStages = STAGES
 
     <!-- 导入需求 -->
     <Dialog v-model:open="importOpen">
-      <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent class="flex max-h-[90vh] max-w-2xl flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>导入需求（模拟原始材料）</DialogTitle>
           <DialogDescription>支持手工登记或模拟上传 Excel/Word/纪要；解析结果先预览，由人工确认后创建草稿。请勿填写真实资料。</DialogDescription>
         </DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div v-if="importStep === 1" class="flex flex-col gap-3">
           <div class="flex items-center justify-between rounded-md border border-dashed p-3 text-sm">
             <div class="flex items-center gap-2"><Upload class="size-4 text-muted-foreground" /><span>上传合成原始材料（模拟）</span></div>
@@ -493,10 +496,6 @@ const boardStages = STAGES
               <Textarea v-model="form.excerpt" rows="4" placeholder="粘贴合成材料原文；AI 解析仅作候选，不自动写入。" />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" @click="importOpen = false">取消</Button>
-            <Button @click="toPreview">AI 解析并预览</Button>
-          </DialogFooter>
         </div>
         <div v-else class="flex flex-col gap-3">
           <div class="rounded-md border p-3 text-sm">
@@ -519,15 +518,20 @@ const boardStages = STAGES
           <div v-else class="flex flex-col gap-2 rounded-md border p-3 text-xs text-muted-foreground">
             <div>{{ duplicateHint }}</div>
             <label class="flex items-start gap-2 text-foreground">
-              <input v-model="dupConfirmed" type="checkbox" class="mt-0.5" />
+              <Checkbox v-model="dupConfirmed" class="mt-0.5" />
               <span>已人工确认：不与相似需求自动合并；创建草稿后由责任人接收并决定是否人工关联（重复待处理不自动合并）。</span>
             </label>
           </div>
-          <DialogFooter>
-            <Button variant="outline" @click="importStep = 1">返回修改（编辑提取字段）</Button>
-            <Button :disabled="!!missingFields.length || !dupConfirmed" @click="confirmImport">确认创建草稿</Button>
-          </DialogFooter>
         </div>
+        </ScrollArea>
+        <DialogFooter v-if="importStep === 1">
+          <Button variant="outline" @click="importOpen = false">取消</Button>
+          <Button @click="toPreview">AI 解析并预览</Button>
+        </DialogFooter>
+        <DialogFooter v-else>
+          <Button variant="outline" @click="importStep = 1">返回修改（编辑提取字段）</Button>
+          <Button :disabled="!!missingFields.length || !dupConfirmed" @click="confirmImport">确认创建草稿</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   </div>

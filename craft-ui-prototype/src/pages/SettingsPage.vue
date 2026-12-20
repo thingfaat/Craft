@@ -5,6 +5,7 @@ import { Settings } from '@lucide/vue'
 import PageHeader from '@/components/craft/PageHeader.vue'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import OrgSettings from '@/components/settings/OrgSettings.vue'
 import PermissionSettings from '@/components/settings/PermissionSettings.vue'
 import WorkflowSettings from '@/components/settings/WorkflowSettings.vue'
@@ -56,11 +57,13 @@ const activePanel = computed(() => panels[activeKey.value])
       <template #actions><Badge variant="outline">模拟配置空间</Badge><Badge variant="secondary">需平台管理员维护（方舟）</Badge></template>
     </PageHeader>
     <div class="grid gap-4 p-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:p-6">
-      <nav class="flex flex-row gap-1 overflow-x-auto rounded-lg border p-2 lg:flex-col">
+      <ScrollArea orientation="horizontal" class="w-full self-start rounded-lg border lg:w-auto">
+      <nav class="flex min-w-max flex-row gap-1 p-2 lg:min-w-0 lg:flex-col">
         <button v-for="s in sections" :key="s.key" class="flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors" :class="activeKey === s.key ? 'bg-accent font-medium' : 'hover:bg-accent/60'" @click="router.push(`/settings/${s.key}`)">
           <Settings class="size-3.5 text-muted-foreground" /><span class="whitespace-nowrap">{{ s.label }}</span>
         </button>
       </nav>
+      </ScrollArea>
       <div class="flex min-w-0 flex-col gap-4">
         <Card>
           <CardHeader class="pb-3">

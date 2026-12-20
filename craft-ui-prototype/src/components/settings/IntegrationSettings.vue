@@ -44,7 +44,7 @@ function mappingRows(i: SettingItem) {
             <div class="rounded-md border p-2"><div class="text-muted-foreground">允许能力（最小权限）</div>{{ i.data?.capabilities }}</div>
             <div class="rounded-md border p-2 md:col-span-2"><div class="text-muted-foreground">字段级权威来源</div>{{ i.data?.authoritative }}</div>
           </div>
-          <div class="overflow-x-auto rounded-md border">
+          <div class="rounded-md border">
             <Table>
               <TableHeader><TableRow><TableHead>外部对象/字段</TableHead><TableHead>映射到 Craft</TableHead></TableRow></TableHeader>
               <TableBody><TableRow v-for="(m, idx) in mappingRows(i)" :key="idx"><TableCell class="font-mono text-xs">{{ m.external }}</TableCell><TableCell class="font-mono text-xs">{{ m.craft }}</TableCell></TableRow></TableBody>

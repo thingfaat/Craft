@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -121,8 +122,9 @@ function revokeTemp(i: SettingItem) {
     <ConfigHistorySheet :item="selected" @close="selected = null" />
 
     <Dialog v-model:open="addTempOpen">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader><DialogTitle>创建临时授权（待审批）</DialogTitle><DialogDescription>临时授权需审批发布，明确范围与到期时间；不改变正式角色。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3 text-sm">
           <Select v-model="tempForm.userId"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem v-for="u in store.users" :key="u.id" :value="u.id">{{ u.name }} · {{ u.roleLabel }}</SelectItem></SelectContent></Select>
           <div class="grid gap-1.5"><Label>授权范围</Label><Input v-model="tempForm.scope" placeholder="例如：应用系统 B 需求只读" /></div>
@@ -130,6 +132,7 @@ function revokeTemp(i: SettingItem) {
           <div class="grid gap-1.5"><Label>到期时间</Label><Input v-model="tempForm.expires" /></div>
           <div class="rounded-md border border-dashed p-2 text-xs text-muted-foreground">代理审批需单独记录授权人与期限；临时授权到期自动失效。</div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="addTempOpen = false">取消</Button><Button :disabled="!store.can('settings.manage')" @click="applyTemp">提交审批</Button></DialogFooter>
       </DialogContent>
     </Dialog>

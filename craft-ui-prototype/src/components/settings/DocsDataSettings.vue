@@ -71,7 +71,7 @@ function runMigration() {
         <CardHeader class="pb-3"><CardTitle class="flex items-center gap-2 text-sm"><FileSpreadsheet class="size-4" /> Excel 导入映射、预览与冲突</CardTitle><CardDescription>映射 → 预检 → 冲突人工处理 → 正式批次 → 统计核验；不自动合并重复</CardDescription></CardHeader>
         <CardContent v-if="importItem" class="flex flex-col gap-3 text-sm">
           <div class="rounded-md border p-3 text-xs"><div class="font-medium text-foreground">{{ importItem.name }} · {{ importItem.version }}</div><div class="mt-1 text-muted-foreground">字段映射：{{ importItem.data?.columns }}</div></div>
-          <div class="overflow-x-auto rounded-md border">
+          <div class="rounded-md border">
             <Table>
               <TableHeader><TableRow><TableHead>行</TableHead><TableHead>需求标题</TableHead><TableHead>上游编号</TableHead><TableHead>系统</TableHead><TableHead>预检冲突</TableHead></TableRow></TableHeader>
               <TableBody>

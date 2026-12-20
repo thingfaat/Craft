@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -239,12 +240,14 @@ const diffLines = [
             <Card>
               <CardHeader class="pb-2"><CardTitle class="text-sm">代码差异与证据</CardTitle><CardDescription>{{ selectedIssue.file }}:{{ selectedIssue.line }} · Commit {{ selectedIssue.commitId }}（合成代码，不执行）</CardDescription></CardHeader>
               <CardContent class="flex flex-col gap-3">
-                <div class="overflow-x-auto rounded-md border font-mono text-xs">
-                  <div v-for="line in diffLines" :key="`${line.no}-${line.text}`" class="flex" :class="line.type === 'add' ? 'bg-primary/10' : line.type === 'del' ? 'bg-destructive/10' : ''">
-                    <span class="w-10 shrink-0 select-none border-r px-2 text-right text-muted-foreground">{{ line.no }}</span>
-                    <span class="whitespace-pre px-2 py-0.5">{{ line.text }}</span>
+                <ScrollArea orientation="horizontal" class="w-full rounded-md border font-mono text-xs">
+                  <div class="min-w-max">
+                    <div v-for="line in diffLines" :key="`${line.no}-${line.text}`" class="flex" :class="line.type === 'add' ? 'bg-primary/10' : line.type === 'del' ? 'bg-destructive/10' : ''">
+                      <span class="w-10 shrink-0 select-none border-r px-2 text-right text-muted-foreground">{{ line.no }}</span>
+                      <span class="whitespace-pre px-2 py-0.5">{{ line.text }}</span>
+                    </div>
                   </div>
-                </div>
+                </ScrollArea>
                 <div class="rounded-md border p-3 text-sm"><div class="text-xs text-muted-foreground">问题描述</div>{{ selectedIssue.description }}</div>
                 <div class="rounded-md border border-dashed p-3 text-xs">
                   <div class="mb-1 flex items-center gap-2 font-medium text-foreground"><Sparkles class="size-3.5" /> AI 复核候选（仅建议）</div>
@@ -292,7 +295,7 @@ const diffLines = [
             <Select v-model="issueFilter"><SelectTrigger class="h-9 w-[150px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">全部问题</SelectItem><SelectItem value="open">未关闭/待复核</SelectItem><SelectItem value="verified">已关闭</SelectItem></SelectContent></Select>
             <span class="ml-auto text-xs text-muted-foreground">问题列表为实际发现结果，重复/复发需归并识别</span>
           </div>
-          <div class="overflow-x-auto rounded-lg border">
+          <div class="rounded-lg border">
             <Table>
               <TableHeader><TableRow><TableHead>需求 / 问题</TableHead><TableHead>问题</TableHead><TableHead>严重度</TableHead><TableHead>文件</TableHead><TableHead>任务 / Commit</TableHead><TableHead>状态</TableHead><TableHead class="text-right">操作</TableHead></TableRow></TableHeader>
               <TableBody>

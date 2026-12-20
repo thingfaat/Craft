@@ -70,7 +70,7 @@ function aiRoute(t: { targetType: string; targetId: string }) {
             <div class="grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-11">
               <button v-for="s in stageCounts" :key="s.key" class="rounded-md border p-2 text-left hover:bg-accent" @click="router.push({ path: '/requirements', query: { stage: s.key } })"><div class="truncate text-[11px] text-muted-foreground">{{ s.label }}</div><div class="text-lg font-semibold tabular-nums">{{ s.count }}</div></button>
             </div>
-            <div class="overflow-x-auto rounded-md border">
+            <div class="rounded-md border">
               <Table>
                 <TableHeader><TableRow><TableHead>需求</TableHead><TableHead>当前阶段</TableHead><TableHead>计划完成</TableHead><TableHead>候选版本</TableHead><TableHead>交付</TableHead><TableHead>质量</TableHead><TableHead>明细下钻</TableHead></TableRow></TableHeader>
                 <TableBody>
@@ -100,7 +100,7 @@ function aiRoute(t: { targetType: string; targetId: string }) {
         </div>
         <Card>
           <CardHeader class="pb-3"><CardTitle class="text-sm">团队投入与容量（估算与实际分列）</CardTitle><CardDescription>{{ audit('资源调度 / 任务实际投入').source }} · {{ audit('资源调度 / 任务实际投入').denominator }}</CardDescription></CardHeader>
-          <CardContent class="overflow-x-auto">
+          <CardContent>
             <Table>
               <TableHeader><TableRow><TableHead>人员</TableHead><TableHead>角色</TableHead><TableHead>可用容量</TableHead><TableHead>已分配</TableHead><TableHead>剩余/缺口</TableHead><TableHead>实际投入</TableHead><TableHead>任务数</TableHead><TableHead>下钻</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -128,7 +128,7 @@ function aiRoute(t: { targetType: string; targetId: string }) {
         </div>
         <Card>
           <CardHeader class="pb-3"><CardTitle class="text-sm">质量门禁明细</CardTitle><CardDescription>{{ audit('质量中心').source }} · {{ audit('质量中心').denominator }} · {{ audit('质量中心').integrity }}</CardDescription></CardHeader>
-          <CardContent class="overflow-x-auto">
+          <CardContent>
             <Table>
               <TableHeader><TableRow><TableHead>门禁</TableHead><TableHead>对象</TableHead><TableHead>规则</TableHead><TableHead>状态</TableHead><TableHead>阻断原因/证据</TableHead><TableHead>下钻</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -147,7 +147,7 @@ function aiRoute(t: { targetType: string; targetId: string }) {
         <div class="rounded-md border p-3 text-xs text-muted-foreground">版本考核区分：原规则事实、正式认定与预测（各自独立）；预测不冒充正式认定，定版后变更保留历史考核记录。</div>
         <Card>
           <CardHeader class="pb-3"><CardTitle class="text-sm">版本就绪事实与预测</CardTitle><CardDescription>{{ audit('版本管理').source }} · {{ audit('版本管理').time }} · {{ audit('版本管理').denominator }}</CardDescription></CardHeader>
-          <CardContent class="overflow-x-auto">
+          <CardContent>
             <Table>
               <TableHeader><TableRow><TableHead>版本</TableHead><TableHead>窗口 / 方式</TableHead><TableHead>正式范围</TableHead><TableHead>就绪事实</TableHead><TableHead>阻断项</TableHead><TableHead>预测（非正式认定）</TableHead><TableHead>下钻</TableHead></TableRow></TableHeader>
               <TableBody>
@@ -201,7 +201,7 @@ function aiRoute(t: { targetType: string; targetId: string }) {
         </div>
         <Card>
           <CardHeader class="pb-3"><CardTitle class="text-sm">AI 工作记录与采纳情况（同场景任务时间/重复输入缺测，不伪造数据）</CardTitle><CardDescription>{{ audit('AI 工作记录').source }} · 缺证：任务耗时与重复输入减少量尚未测量，不显示为 0；AI 效果不自动用于绩效排名。</CardDescription></CardHeader>
-          <CardContent class="overflow-x-auto">
+          <CardContent>
             <Table>
               <TableHeader><TableRow><TableHead>任务</TableHead><TableHead>场景</TableHead><TableHead>对象</TableHead><TableHead>输入版本</TableHead><TableHead>状态</TableHead><TableHead>人工确认</TableHead><TableHead>下钻</TableHead></TableRow></TableHeader>
               <TableBody>

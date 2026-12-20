@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -180,8 +181,9 @@ function adoptHypothesis(text: string) {
     </div>
 
     <Dialog v-model:open="createOpen">
-      <DialogContent class="max-w-lg">
+      <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
         <DialogHeader><DialogTitle>登记生产事件（合成示例）</DialogTitle><DialogDescription>登记后状态为「已登记」；响应/恢复/关闭分别留痕，不自动认定根因或金额。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="grid gap-1.5 sm:col-span-2"><Label>事件标题</Label><Input v-model="form.title" placeholder="例如 对账批量任务失败（模拟）" /></div>
           <div class="grid gap-1.5"><Label>应用系统</Label><Select v-model="form.systemId"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem v-for="s in store.systems" :key="s.id" :value="s.id">{{ s.name }}</SelectItem></SelectContent></Select></div>
@@ -191,6 +193,7 @@ function adoptHypothesis(text: string) {
           <div class="grid gap-1.5 sm:col-span-2"><Label>实际影响</Label><Textarea v-model="form.impact" rows="2" placeholder="已确认的影响范围与时长（合成）" /></div>
           <div class="grid gap-1.5 sm:col-span-2"><Label>潜在影响（可选，标注缺证）</Label><Textarea v-model="form.potentialImpact" rows="2" placeholder="潜在影响未确证，不作为正式结论" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="createOpen = false">取消</Button><Button :disabled="!store.can('incident.manage')" @click="createIncident">登记事件</Button></DialogFooter>
       </DialogContent>
     </Dialog>

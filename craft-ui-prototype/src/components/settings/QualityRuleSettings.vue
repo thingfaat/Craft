@@ -4,6 +4,7 @@ import { Check, Layers, Plus, ShieldAlert } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import SettingItemsTable from './SettingItemsTable.vue'
 import ConfigCreateDialog from './ConfigCreateDialog.vue'
@@ -72,10 +73,12 @@ function invalidate(item: SettingItem) {
 
     <Card>
       <CardHeader class="pb-3"><CardTitle class="text-sm">规则版本与当前门禁引用</CardTitle></CardHeader>
-      <CardContent class="overflow-x-auto rounded-md border">
-        <table class="w-full text-sm"><thead><tr class="border-b bg-muted/40 text-left text-xs"><th class="px-3 py-2">门禁</th><th class="px-3 py-2">规则</th><th class="px-3 py-2">对象</th><th class="px-3 py-2">当前结论</th><th class="px-3 py-2">核验历史</th></tr></thead><tbody>
+      <CardContent>
+        <ScrollArea orientation="horizontal" class="w-full rounded-md border">
+        <table class="w-max min-w-full text-sm"><thead><tr class="border-b bg-muted/40 text-left text-xs"><th class="px-3 py-2">门禁</th><th class="px-3 py-2">规则</th><th class="px-3 py-2">对象</th><th class="px-3 py-2">当前结论</th><th class="px-3 py-2">核验历史</th></tr></thead><tbody>
           <tr v-for="r in ruleHistory" :key="r.id" class="border-b last:border-b-0"><td class="px-3 py-2 font-mono text-xs">{{ r.id }}</td><td class="px-3 py-2 text-sm">{{ r.rule }}</td><td class="px-3 py-2 text-xs">{{ r.object }}</td><td class="px-3 py-2"><StatusBadge :status="r.status" /></td><td class="px-3 py-2 text-xs">{{ r.history }} 次</td></tr>
         </tbody></table>
+        </ScrollArea>
       </CardContent>
     </Card>
 

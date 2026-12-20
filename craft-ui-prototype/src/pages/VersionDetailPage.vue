@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -146,12 +147,14 @@ function scopePending(unitId: string) {
 
       <!-- 节点导航 -->
       <div class="rounded-lg border p-2">
-        <div class="flex gap-1 overflow-x-auto pb-1">
-          <button v-for="(n, idx) in v.nodes" :key="n.key" class="flex min-w-[96px] flex-1 flex-col items-start gap-1 rounded-md border px-2.5 py-2 text-left text-xs transition-colors" :class="selectedNode === n.key ? 'border-primary bg-accent' : 'hover:bg-accent'" @click="selectNode(n.key)">
-            <div class="flex w-full items-center gap-1.5"><span class="text-muted-foreground">{{ idx + 1 }}</span><span class="truncate font-medium">{{ n.label }}</span><span v-if="n.status === 'approved' || n.status === 'done'" class="ml-auto size-2 rounded-full bg-primary" /><span v-else-if="n.status === 'blocked' || n.status === 'invalid'" class="ml-auto size-2 rounded-full bg-destructive" /></div>
-            <span class="text-[11px] text-muted-foreground">{{ n.date }}</span>
-          </button>
-        </div>
+        <ScrollArea orientation="horizontal" class="w-full pb-1">
+          <div class="flex min-w-max gap-1">
+            <button v-for="(n, idx) in v.nodes" :key="n.key" class="flex min-w-[96px] flex-1 flex-col items-start gap-1 rounded-md border px-2.5 py-2 text-left text-xs transition-colors" :class="selectedNode === n.key ? 'border-primary bg-accent' : 'hover:bg-accent'" @click="selectNode(n.key)">
+              <div class="flex w-full items-center gap-1.5"><span class="text-muted-foreground">{{ idx + 1 }}</span><span class="truncate font-medium">{{ n.label }}</span><span v-if="n.status === 'approved' || n.status === 'done'" class="ml-auto size-2 rounded-full bg-primary" /><span v-else-if="n.status === 'blocked' || n.status === 'invalid'" class="ml-auto size-2 rounded-full bg-destructive" /></div>
+              <span class="text-[11px] text-muted-foreground">{{ n.date }}</span>
+            </button>
+          </div>
+        </ScrollArea>
       </div>
 
       <Tabs v-model="tab">
@@ -184,7 +187,7 @@ function scopePending(unitId: string) {
             <template v-if="selectedNode === 'plan'">
               <div class="rounded-md border p-3 text-sm">
                 <div class="flex flex-wrap items-center gap-2"><span class="font-medium">正式范围（{{ formalUnits.length }}）</span><Badge v-if="v.scopeLocked" variant="default">已批准锁定</Badge><Badge v-else variant="outline">未锁定</Badge></div>
-                <div class="mt-2 overflow-x-auto">
+                <div class="mt-2">
                   <Table>
                     <TableHeader><TableRow><TableHead>交付单元</TableHead><TableHead>需求</TableHead><TableHead>需求阶段 / 质量</TableHead><TableHead>SIT / UAT</TableHead><TableHead>操作</TableHead></TableRow></TableHeader>
                     <TableBody>
@@ -276,11 +279,13 @@ function scopePending(unitId: string) {
               </div>
               <div class="rounded-md border p-3 text-sm">
                 <div class="mb-2 font-medium">Runbook 与材料内容（合成示例）</div>
-                <pre class="overflow-x-auto rounded bg-muted p-3 text-xs leading-relaxed">1. 停止批量任务调度（窗口 02:00）
+                <ScrollArea orientation="horizontal" class="w-full rounded bg-muted">
+                <pre class="min-w-max p-3 text-xs leading-relaxed">1. 停止批量任务调度（窗口 02:00）
 2. 部署应用系统 A 程序制品 V1.2.0（程序基线 {{ baseline }}）
 3. 执行配置脚本 config-v1.0（顺序：参数 → 校验 → 启停）
 4. 启动批量任务并验证积压处理
 回退：恢复上一程序版本并回滚配置；验证责任：沈岚（技术）/ 顾敏（业务）</pre>
+                </ScrollArea>
               </div>
               <div class="rounded-md border border-dashed p-3">
                 <div class="mb-2 text-sm font-medium">修改材料 / 脚本（模拟变更，使独立复核与材料定版失效）</div>
@@ -296,7 +301,7 @@ function scopePending(unitId: string) {
 
             <!-- 测试定版 -->
             <template v-else-if="selectedNode === 'test'">
-              <div class="overflow-x-auto rounded-md border">
+              <div class="rounded-md border">
                 <Table>
                   <TableHeader><TableRow><TableHead>交付单元</TableHead><TableHead>需求</TableHead><TableHead>SIT 结果</TableHead><TableHead>UAT 结果</TableHead><TableHead>报告/版本</TableHead></TableRow></TableHeader>
                   <TableBody>
@@ -497,15 +502,17 @@ function scopePending(unitId: string) {
     </div>
 
     <Dialog :open="!!removingUnitId" @update:open="(val) => { if (!val) removingUnitId = null }">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>移出交付范围：{{ removingUnitId }}</DialogTitle>
           <DialogDescription>移除交付范围前需要核验实际程序制品、代码残留及范围差异；仅台账移出不代表实际代码已移除。</DialogDescription>
         </DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-2">
           <label class="text-xs text-muted-foreground">实际程序制品与残留代码核验说明（必填，记录到版本历史）</label>
           <Textarea v-model="residualNote" rows="3" placeholder="例如：已核验该单元相关提交 C-0x 不包含在当前程序制品中，并确认脚本/配置无残留引用" />
         </div>
+        </ScrollArea>
         <DialogFooter>
           <Button variant="outline" @click="removingUnitId = null">取消</Button>
           <Button :disabled="!store.can('version.scope') || !residualNote.trim()" @click="confirmRemove">核验并移出范围</Button>

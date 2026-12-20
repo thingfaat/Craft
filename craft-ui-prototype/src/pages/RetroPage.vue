@@ -59,7 +59,7 @@ function setEditField(id: string, gaps: string[], effect: string, key: 'gaps' | 
               </div>
               <div>
                 <div class="mb-2 font-medium">行动事项与候选（{{ r.actions.length }}）</div>
-                <div class="overflow-x-auto rounded-md border">
+                <div class="rounded-md border">
                   <Table>
                     <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>类别</TableHead><TableHead>候选行动</TableHead><TableHead>责任 / 期限</TableHead><TableHead>状态</TableHead><TableHead class="text-right">办理</TableHead></TableRow></TableHeader>
                     <TableBody>

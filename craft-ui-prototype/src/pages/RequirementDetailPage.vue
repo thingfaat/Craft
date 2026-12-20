@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -355,7 +356,8 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
 
       <!-- 生命周期导航 -->
       <div class="rounded-lg border p-2">
-        <div class="flex gap-1 overflow-x-auto pb-1">
+        <ScrollArea orientation="horizontal" class="w-full pb-1">
+        <div class="flex min-w-max gap-1">
           <button
             v-for="(s, idx) in STAGES"
             :key="s.key"
@@ -374,6 +376,7 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
             <span v-if="idx === currentIndex && blockers.length" class="size-1.5 rounded-full bg-destructive" title="当前阶段存在阻断" />
           </button>
         </div>
+        </ScrollArea>
       </div>
 
       <Tabs v-model="tab">
@@ -449,7 +452,7 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
             <CardTitle class="text-sm">规格双向追溯矩阵</CardTitle>
             <CardDescription>同一需求实体：规格 → 验收标准 → 设计 → 任务 → 代码提交 → 测试用例 → 交付/生产。缺失关系独立标识。</CardDescription>
           </CardHeader>
-          <CardContent class="overflow-x-auto">
+          <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -591,7 +594,7 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
                       </div>
                     </div>
                     <div class="mb-2 flex flex-wrap gap-1"><Badge v-for="r in analysis.rules" :key="r" variant="secondary">{{ r }}</Badge><span v-if="!analysis.rules.length" class="text-xs text-muted-foreground">暂无规则</span></div>
-                    <div class="overflow-x-auto rounded-md border">
+                    <div class="rounded-md border">
                       <Table>
                         <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>规格标题</TableHead><TableHead>规格描述</TableHead><TableHead>版本</TableHead><TableHead>原文定位</TableHead></TableRow></TableHeader>
                         <TableBody>
@@ -901,7 +904,7 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
                     <div class="text-sm font-medium">用例与预期 / 实际结果（{{ sit.cases.length }}）</div>
                     <div class="flex flex-wrap gap-1"><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('test-cases')"><Sparkles class="size-4" /> AI 生成测试用例候选</Button><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('sit-regression')"><Sparkles class="size-4" /> AI 回归范围建议</Button></div>
                   </div>
-                  <div class="overflow-x-auto rounded-md border">
+                  <div class="rounded-md border">
                     <Table>
                       <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>用例</TableHead><TableHead>类型/规格</TableHead><TableHead>预期</TableHead><TableHead>实际结果 / 证据（执行人显式录入）</TableHead><TableHead>状态</TableHead><TableHead>操作</TableHead></TableRow></TableHeader>
                       <TableBody>
@@ -1030,7 +1033,7 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
                     <p class="mt-1 text-xs text-muted-foreground">技术验证与业务验证分别记录身份、结果及证据；验证范围对应当前版本实际执行范围；投产执行与独立验证在版本工作区办理，结果同步回需求。第一期完成验证、第二期未验证时需求保持「部分交付」。</p>
                     <div class="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('verify-analyze')"><Sparkles class="size-4" /> AI 验证差异与缺口分析</Button></div>
                   </div>
-                  <div class="overflow-x-auto rounded-md border">
+                  <div class="rounded-md border">
                     <Table>
                       <TableHeader><TableRow><TableHead>交付单元</TableHead><TableHead>技术验证（身份/结果）</TableHead><TableHead>业务验证（身份/结果）</TableHead><TableHead>证据</TableHead><TableHead>验证人 / 时间</TableHead></TableRow></TableHeader>
                       <TableBody>
@@ -1160,12 +1163,14 @@ function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
     </div>
 
     <Dialog v-model:open="srsOpen">
-      <DialogContent class="max-h-[88vh] max-w-3xl overflow-y-auto">
+      <DialogContent class="flex max-h-[88vh] max-w-3xl flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>需求规格说明书（模拟文档生成）</DialogTitle>
           <DialogDescription>基于当前结构化规格、验收标准、业务规则与疑问确认结果生成；确认后形成版本记录并保留历史版本，不替代正式评审。</DialogDescription>
         </DialogHeader>
-        <pre class="max-h-[52vh] overflow-auto whitespace-pre-wrap rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed">{{ srsDraft }}</pre>
+        <ScrollArea orientation="both" class="max-h-[52vh] min-h-0 flex-1 rounded-md border bg-muted/30">
+          <pre class="w-max min-w-full whitespace-pre-wrap p-3 font-mono text-xs leading-relaxed">{{ srsDraft }}</pre>
+        </ScrollArea>
         <DialogFooter>
           <Button variant="outline" @click="srsOpen = false">取消</Button>
           <Button :disabled="!store.can('req.edit')" @click="confirmSrs">确认生成版本</Button>

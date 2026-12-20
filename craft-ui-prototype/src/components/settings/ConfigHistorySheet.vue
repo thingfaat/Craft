@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import { useCraftStore } from '@/stores/craft'
 import { report } from '@/lib/feedback'
@@ -17,12 +18,13 @@ const dataEntries = computed(() => Object.entries(props.item?.data ?? {}).filter
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent class="w-full overflow-y-auto sm:max-w-lg">
+    <SheetContent class="flex h-full w-full flex-col overflow-hidden sm:max-w-lg">
       <template v-if="props.item">
         <SheetHeader>
           <SheetTitle>{{ props.item.name }}</SheetTitle>
           <SheetDescription>{{ props.item.code }} · {{ props.item.version }} · 责任人 {{ store.userName(props.item.ownerId) }} · 更新 {{ props.item.updatedAt }}</SheetDescription>
         </SheetHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="mt-4 flex flex-col gap-4 text-sm">
           <div class="flex flex-wrap items-center gap-2"><StatusBadge :status="props.item.status" /><Badge v-if="props.item.kind" variant="outline">{{ props.item.kind }}</Badge></div>
           <p class="text-xs text-muted-foreground">{{ props.item.note }}</p>
@@ -44,6 +46,7 @@ const dataEntries = computed(() => Object.entries(props.item?.data ?? {}).filter
             <Button size="sm" variant="ghost" @click="emit('close')">关闭</Button>
           </div>
         </div>
+        </ScrollArea>
       </template>
     </SheetContent>
   </Sheet>

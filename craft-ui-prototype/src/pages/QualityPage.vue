@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -152,12 +153,13 @@ function openWaiver(g: Gate) {
 
     <!-- 门禁详情 -->
     <Dialog :open="!!focusGate" @update:open="(val) => { if (!val) closeGate() }">
-      <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent class="flex max-h-[90vh] max-w-2xl flex-col overflow-hidden">
         <template v-if="focusGate">
           <DialogHeader>
             <DialogTitle class="flex items-center gap-2"><ShieldCheck class="size-4" /> {{ focusGate.id }} · {{ focusGate.rule }}</DialogTitle>
             <DialogDescription>{{ focusGate.objectId }} · {{ focusGate.stage }} · 责任 {{ store.userName(focusGate.ownerId) }} · 期限 {{ focusGate.due }}</DialogDescription>
           </DialogHeader>
+          <ScrollArea class="min-h-0 flex-1 pr-2">
           <div class="flex flex-col gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2"><StatusBadge :status="focusGate.status" /><Badge variant="outline">{{ typeLabels[focusGate.objectType] }}</Badge><Badge variant="secondary">依据 {{ focusGate.basis }}</Badge></div>
             <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">当前证据与结论</div><div class="mt-1">{{ focusGate.evidence }}</div><div v-if="focusGate.reason" class="mt-1 text-xs text-destructive">阻断/异常原因：{{ focusGate.reason }}</div></div>
@@ -175,19 +177,22 @@ function openWaiver(g: Gate) {
             </div>
             <p class="text-xs text-muted-foreground">重新核验/豁免需质量相关角色（QA/PM/RM）；无权限操作会被模拟权限阻止。风险接受不改变规则通过状态。</p>
           </div>
+          </ScrollArea>
         </template>
       </DialogContent>
     </Dialog>
 
     <Dialog :open="!!waiverOpen" @update:open="(val) => { if (!val) waiverOpen = null }">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader><DialogTitle>风险接受申请</DialogTitle><DialogDescription>风险接受需明确范围、补偿措施、期限与独立授权，不显示为修复或通过。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3">
           <div class="grid gap-1.5"><Label>批准范围</Label><Input v-model="waiverForm.scope" placeholder="例如：仅限非阻断提示项" /></div>
           <div class="grid gap-1.5"><Label>风险接受理由（必填）</Label><Textarea v-model="waiverForm.reason" rows="2" placeholder="说明接受风险的理由与独立授权依据" /></div>
           <div class="grid gap-1.5"><Label>补偿措施</Label><Textarea v-model="waiverForm.compensation" rows="2" placeholder="补偿控制措施" /></div>
           <div class="grid gap-1.5"><Label>期限</Label><Input v-model="waiverForm.due" type="date" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="waiverOpen = null">取消</Button><Button @click="submitWaiver">提交风险接受</Button></DialogFooter>
       </DialogContent>
     </Dialog>

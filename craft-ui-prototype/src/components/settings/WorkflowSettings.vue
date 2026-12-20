@@ -4,6 +4,7 @@ import { ArrowRight, Check, GitBranch, Plus, Play } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import SettingItemsTable from './SettingItemsTable.vue'
@@ -78,17 +79,19 @@ const instances = computed(() => store.approvals.map((a) => ({ ...a, templateCod
         <CardDescription>受控可视化编排：阶段、人工/自动节点、必要角色、条件、分支、并行汇聚与适用性；仅登记合法处理器，不连接真实流程引擎。</CardDescription>
       </CardHeader>
       <CardContent v-if="template" class="flex flex-col gap-4">
-        <div class="flex gap-2 overflow-x-auto rounded-md border bg-muted/30 p-4">
-          <template v-for="(n, i) in canvasNodes" :key="i">
-            <div class="flex min-w-[150px] items-center gap-2">
-              <div class="flex-1 rounded-md border bg-card p-3 text-sm shadow-xs" :class="n.type === '人工' ? '' : 'border-dashed'">
-                <div class="font-medium">{{ n.name }}</div>
-                <div class="mt-1 flex flex-wrap items-center gap-1 text-xs"><Badge :variant="n.type === '人工' ? 'default' : 'secondary'">{{ n.type }}节点</Badge><Badge variant="outline">{{ n.role }}</Badge><Badge v-if="n.required" variant="outline">必要角色</Badge></div>
+        <ScrollArea orientation="horizontal" class="w-full rounded-md border bg-muted/30">
+          <div class="flex min-w-max gap-2 p-4">
+            <template v-for="(n, i) in canvasNodes" :key="i">
+              <div class="flex min-w-[150px] items-center gap-2">
+                <div class="flex-1 rounded-md border bg-card p-3 text-sm shadow-xs" :class="n.type === '人工' ? '' : 'border-dashed'">
+                  <div class="font-medium">{{ n.name }}</div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1 text-xs"><Badge :variant="n.type === '人工' ? 'default' : 'secondary'">{{ n.type }}节点</Badge><Badge variant="outline">{{ n.role }}</Badge><Badge v-if="n.required" variant="outline">必要角色</Badge></div>
+                </div>
+                <ArrowRight v-if="Number(i) < canvasNodes.length - 1" class="size-4 shrink-0 text-muted-foreground" />
               </div>
-              <ArrowRight v-if="Number(i) < canvasNodes.length - 1" class="size-4 shrink-0 text-muted-foreground" />
-            </div>
-          </template>
-        </div>
+            </template>
+          </div>
+        </ScrollArea>
         <div class="grid gap-3 text-sm md:grid-cols-2">
           <div class="rounded-md border p-3 text-xs"><div class="text-muted-foreground">条件与适用性</div>{{ template.data?.condition }}</div>
           <div class="rounded-md border p-3 text-xs"><div class="text-muted-foreground">分支 / 驳回 / 重定版</div>{{ template.data?.branch }}</div>
@@ -108,9 +111,9 @@ const instances = computed(() => store.approvals.map((a) => ({ ...a, templateCod
     <Card>
       <CardHeader class="pb-3"><CardTitle class="text-sm">流程实例及迁移（来自源审批）</CardTitle><CardDescription>显示运行中/已结束实例；不替代源对象审批办理</CardDescription></CardHeader>
       <CardContent>
-        <div class="overflow-x-auto rounded-md border"><table class="w-full text-sm"><thead><tr class="border-b bg-muted/40 text-left text-xs"><th class="px-3 py-2">实例</th><th class="px-3 py-2">流程模板</th><th class="px-3 py-2">源对象</th><th class="px-3 py-2">状态</th><th class="px-3 py-2">当前节点 / 办理人</th></tr></thead><tbody>
+        <ScrollArea orientation="horizontal" class="w-full rounded-md border"><table class="w-max min-w-full text-sm"><thead><tr class="border-b bg-muted/40 text-left text-xs"><th class="px-3 py-2">实例</th><th class="px-3 py-2">流程模板</th><th class="px-3 py-2">源对象</th><th class="px-3 py-2">状态</th><th class="px-3 py-2">当前节点 / 办理人</th></tr></thead><tbody>
           <tr v-for="i in instances" :key="i.id" class="border-b last:border-b-0"><td class="px-3 py-2 font-mono text-xs">{{ i.id }}</td><td class="px-3 py-2 text-xs">{{ i.templateCode }}</td><td class="px-3 py-2 text-xs">{{ i.objectLabel }}</td><td class="px-3 py-2"><Badge variant="outline">{{ i.status === 'pending' ? '运行中' : i.status === 'approved' ? '已完成' : '已终止' }}</Badge></td><td class="px-3 py-2 text-xs">{{ i.status === 'pending' ? `等待 ${i.requiredRole} 办理` : `${i.decidedBy ?? '—'} · ${i.comment ?? ''}` }}</td></tr>
-        </tbody></table></div>
+        </tbody></table></ScrollArea>
       </CardContent>
     </Card>
 

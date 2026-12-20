@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -132,7 +133,7 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
       </div>
 
       <!-- 甘特 -->
-      <div v-if="view === 'gantt'" class="overflow-x-auto rounded-lg border">
+      <ScrollArea v-if="view === 'gantt'" orientation="horizontal" class="w-full rounded-lg border">
         <div class="min-w-[980px]">
           <div class="grid grid-cols-[320px_1fr] border-b bg-muted/40 text-xs">
             <div class="px-3 py-2 font-medium">WBS 任务（唯一主责 / 工量 / 状态）</div>
@@ -156,7 +157,7 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
           </div>
           <EmptyState v-if="!filtered.length" class="m-4" title="没有符合条件的任务" />
         </div>
-      </div>
+      </ScrollArea>
 
       <!-- 列表 -->
       <div v-else-if="view === 'list'" class="rounded-lg border">
@@ -200,8 +201,9 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
 
     <!-- 新增任务 -->
     <Dialog v-model:open="addOpen">
-      <DialogContent class="max-w-lg">
+      <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
         <DialogHeader><DialogTitle>新增任务</DialogTitle><DialogDescription>新增任务会立即反映到需求、计划与资源调度；若责任人容量不足将触发冲突提示。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="grid gap-1.5 sm:col-span-2"><Label>任务标题</Label><Input v-model="form.title" placeholder="例如 校验结果回归验证" /></div>
           <div class="grid gap-1.5"><Label>关联需求</Label><Select v-model="form.requirementId"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem v-for="r in store.requirements" :key="r.id" :value="r.id">{{ r.id }} {{ r.title }}</SelectItem></SelectContent></Select></div>
@@ -210,18 +212,20 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
           <div class="grid gap-1.5"><Label>阶段</Label><Select v-model="form.stage"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem v-for="s in STAGES" :key="s.key" :value="s.key">{{ s.label }}</SelectItem></SelectContent></Select></div>
           <div class="grid gap-1.5 sm:col-span-2"><Label>完成标准</Label><Input v-model="form.acceptance" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="addOpen = false">取消</Button><Button @click="addTask">创建任务</Button></DialogFooter>
       </DialogContent>
     </Dialog>
 
     <!-- 任务详情 -->
     <Sheet :open="!!selectedTask" @update:open="(val) => { if (!val) closeTask() }">
-      <SheetContent class="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent class="flex h-full w-full flex-col overflow-hidden sm:max-w-lg">
         <template v-if="selectedTask">
           <SheetHeader>
             <SheetTitle>{{ selectedTask.id }} · {{ selectedTask.title }}</SheetTitle>
             <SheetDescription>{{ selectedTask.source }} · 唯一主责 {{ store.userName(selectedTask.ownerId) }}</SheetDescription>
           </SheetHeader>
+          <ScrollArea class="min-h-0 flex-1 pr-2">
           <div class="mt-4 flex flex-col gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2"><StatusBadge :status="selectedTask.status" /><Badge variant="outline">{{ store.stageLabel(selectedTask.stage) }}</Badge><Badge v-if="selectedTask.versionId" variant="secondary">{{ selectedTask.versionId }}</Badge><span class="text-xs text-muted-foreground">{{ selectedTask.start }} ~ {{ selectedTask.end }}</span></div>
             <div class="grid grid-cols-4 gap-2 text-center text-xs">
@@ -283,6 +287,7 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
               <div v-if="!taskAudit.length" class="text-xs text-muted-foreground">暂无操作记录</div>
             </div>
           </div>
+          </ScrollArea>
         </template>
       </SheetContent>
     </Sheet>

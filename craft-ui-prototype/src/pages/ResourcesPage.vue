@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCraftStore } from '@/stores/craft'
 import { report } from '@/lib/feedback'
@@ -105,7 +106,7 @@ const previewNewOwner = (taskId: string, currentOwner: string) => {
       </div>
 
       <!-- 周容量表 -->
-      <div v-if="view === 'week'" class="overflow-x-auto rounded-lg border">
+      <ScrollArea v-if="view === 'week'" orientation="horizontal" class="w-full rounded-lg border">
         <div class="min-w-[860px]">
           <div class="grid grid-cols-[180px_repeat(5,minmax(90px,1fr))_120px] border-b bg-muted/40 text-xs">
             <div class="px-3 py-2 font-medium">人员</div>
@@ -126,10 +127,10 @@ const previewNewOwner = (taskId: string, currentOwner: string) => {
             <div class="border-l px-3 py-2.5"><StatusBadge :status="r.cap.conflict > 0 ? '阻断' : '待检查'" /><div v-if="r.cap.conflict > 0" class="mt-1 text-[11px] text-destructive">缺口 {{ r.cap.conflict }}h</div></div>
           </div>
         </div>
-      </div>
+      </ScrollArea>
 
       <!-- 热力图 -->
-      <div v-else class="overflow-x-auto rounded-lg border">
+      <ScrollArea v-else orientation="horizontal" class="w-full rounded-lg border">
         <div class="min-w-[760px]">
           <div class="grid grid-cols-[180px_repeat(5,minmax(110px,1fr))] border-b bg-muted/40 text-xs">
             <div class="px-3 py-2 font-medium">人员 / 日期</div>
@@ -143,7 +144,7 @@ const previewNewOwner = (taskId: string, currentOwner: string) => {
           </div>
           <div class="flex items-center gap-3 p-3 text-xs text-muted-foreground"><span>图例：</span><span class="inline-block size-3 rounded-sm bg-primary/20" />正常占用<span class="inline-block size-3 rounded-sm bg-destructive/30" />超出可用容量</div>
         </div>
-      </div>
+      </ScrollArea>
 
       <!-- 冲突与预演 -->
       <div class="flex flex-col gap-3">

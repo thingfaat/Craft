@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -130,24 +131,28 @@ const facts = computed(() => {
     </div>
 
     <Dialog v-model:open="createOpen">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader><DialogTitle>新建管理报告</DialogTitle><DialogDescription>新报告为草稿，基于固定授权输入生成；不会自动发布。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3">
           <div class="grid gap-1.5"><Label>模板</Label><Select v-model="form.template"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="日报">日报</SelectItem><SelectItem value="周报">周报</SelectItem><SelectItem value="月报">月报</SelectItem><SelectItem value="专项">专项</SelectItem></SelectContent></Select></div>
           <div class="grid gap-1.5"><Label>范围</Label><Input v-model="form.scope" /></div>
           <div class="grid gap-1.5"><Label>期间</Label><Input v-model="form.period" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="createOpen = false">取消</Button><Button @click="create">创建草稿</Button></DialogFooter>
       </DialogContent>
     </Dialog>
 
     <Dialog :open="!!correctOpen" @update:open="(val) => { if (!val) correctOpen = null }">
-      <DialogContent class="max-w-lg">
+      <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
         <DialogHeader><DialogTitle>报告授权更正</DialogTitle><DialogDescription>更正将生成新版本并保留原版本与来源快照；必须填写更正原因与授权依据。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3">
           <div class="grid gap-1.5"><Label>更正原因与授权依据</Label><Textarea v-model="correctForm.reason" rows="2" placeholder="例如：事实快照补充新验证证据，经研发负责人授权更正" /></div>
           <div class="grid gap-1.5"><Label>更正后的摘要</Label><Textarea v-model="correctForm.summary" rows="4" /></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="correctOpen = null">取消</Button><Button @click="submitCorrect">确认更正</Button></DialogFooter>
       </DialogContent>
     </Dialog>

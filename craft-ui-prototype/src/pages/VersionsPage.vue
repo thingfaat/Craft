@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -112,14 +113,16 @@ function create() {
     </div>
 
     <Dialog v-model:open="createOpen">
-      <DialogContent class="max-w-md">
+      <DialogContent class="flex max-h-[90vh] max-w-md flex-col overflow-hidden">
         <DialogHeader><DialogTitle>新建候选版本</DialogTitle><DialogDescription>候选版本仅用于计划与资源视图，正式范围须经范围审批与锁定。</DialogDescription></DialogHeader>
+        <ScrollArea class="min-h-0 flex-1 pr-2">
         <div class="grid gap-3">
           <div class="grid gap-1.5"><Label>版本号</Label><Input v-model="form.name" placeholder="例如 V1.4.0" /></div>
           <div class="grid gap-1.5"><Label>应用系统</Label><Select v-model="form.systemId"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem v-for="s in store.systems" :key="s.id" :value="s.id">{{ s.name }}</SelectItem></SelectContent></Select></div>
           <div class="grid gap-1.5"><Label>投产窗口</Label><Input v-model="form.window" type="date" /></div>
           <div class="grid gap-1.5"><Label>投产方式</Label><Select v-model="form.method"><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="正常">正常</SelectItem><SelectItem value="特殊">特殊</SelectItem><SelectItem value="紧急">紧急</SelectItem></SelectContent></Select></div>
         </div>
+        </ScrollArea>
         <DialogFooter><Button variant="outline" @click="createOpen = false">取消</Button><Button @click="create">创建候选版本</Button></DialogFooter>
       </DialogContent>
     </Dialog>

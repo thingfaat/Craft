@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Textarea } from '@/components/ui/textarea'
 import { useCraftStore } from '@/stores/craft'
 import { report } from '@/lib/feedback'
@@ -44,8 +45,9 @@ function f2arr(key: string, value: string) {
 
 <template>
   <Dialog :open="props.open" @update:open="(v) => emit('update:open', v)">
-    <DialogContent class="max-h-[90vh] max-w-lg overflow-y-auto">
+    <DialogContent class="flex max-h-[90vh] max-w-lg flex-col overflow-hidden">
       <DialogHeader><DialogTitle>{{ props.title }}</DialogTitle><DialogDescription>{{ props.description }}</DialogDescription></DialogHeader>
+      <ScrollArea class="min-h-0 flex-1 pr-2">
       <div class="grid gap-3">
         <div class="grid gap-1.5"><Label>名称</Label><Input v-model="form.name" placeholder="配置项名称" /></div>
         <div class="grid gap-1.5"><Label>编码</Label><Input v-model="form.code" :placeholder="props.codePlaceholder" /></div>
@@ -56,6 +58,7 @@ function f2arr(key: string, value: string) {
           <Input v-else v-model="form.extra[f.key]" :placeholder="f.placeholder" />
         </div>
       </div>
+      </ScrollArea>
       <DialogFooter><Button variant="outline" @click="emit('update:open', false)">取消</Button><Button :disabled="!store.can('settings.manage')" @click="submit">保存草稿</Button></DialogFooter>
     </DialogContent>
   </Dialog>

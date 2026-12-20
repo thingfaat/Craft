@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -101,7 +102,7 @@ function addGrowthEvidence() {
         <EmptyState v-if="!filtered.length" class="m-4" title="未找到成员" />
       </div>
 
-      <div v-else class="overflow-x-auto rounded-lg border">
+      <ScrollArea v-else orientation="horizontal" class="w-full rounded-lg border">
         <div class="min-w-[900px]">
           <div class="grid border-b bg-muted/40 text-xs" :style="{ gridTemplateColumns: `200px repeat(${skillCols.length}, minmax(96px, 1fr)) 90px` }">
             <div class="px-3 py-2 font-medium">成员</div>
@@ -117,7 +118,7 @@ function addGrowthEvidence() {
           </div>
           <EmptyState v-if="!filtered.length" class="m-4" title="未找到成员" />
         </div>
-      </div>
+      </ScrollArea>
       <p class="text-xs text-muted-foreground">能力矩阵由同一成员档案聚合，不复制能力记录；点击成员查看档案、证据、容量日历与任务。</p>
 
       <Card>
@@ -127,12 +128,13 @@ function addGrowthEvidence() {
     </div>
 
     <Sheet :open="!!focusUser" @update:open="(val) => { if (!val) closeUser() }">
-      <SheetContent class="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent class="flex h-full w-full flex-col overflow-hidden sm:max-w-lg">
         <template v-if="focusUser">
           <SheetHeader>
             <SheetTitle class="flex items-center gap-2"><Users class="size-4" /> {{ focusUser.name }} · {{ focusUser.roleLabel }}</SheetTitle>
             <SheetDescription>{{ focusUser.title }} · 模拟人员档案与稳定身份引用</SheetDescription>
           </SheetHeader>
+          <ScrollArea class="min-h-0 flex-1 pr-2">
           <div class="mt-4 flex flex-col gap-4 text-sm">
             <div class="grid gap-2 sm:grid-cols-2">
               <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">系统 / 团队</div>{{ focusUser.systems.map((s) => store.systemName(s)).join('、') }} · 研发一组</div>
@@ -186,6 +188,7 @@ function addGrowthEvidence() {
               </div>
             </div>
           </div>
+          </ScrollArea>
         </template>
       </SheetContent>
     </Sheet>
