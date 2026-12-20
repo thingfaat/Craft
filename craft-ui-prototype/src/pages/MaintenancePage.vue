@@ -6,6 +6,7 @@ import PageHeader from '@/components/craft/PageHeader.vue'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import ApprovalInline from '@/components/craft/ApprovalInline.vue'
 import ConfirmButton from '@/components/craft/ConfirmButton.vue'
+import AiWorkbench from '@/components/craft/AiWorkbench.vue'
 import EmptyState from '@/components/craft/EmptyState.vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -39,7 +40,7 @@ function recheck() {
   if (!focus.value) return
   report(store.recheckMaintenanceReview(focus.value.id))
 }
-function execute(outcome: '执行成功' | '部分成功') {
+function execute(outcome: '执行成功' | '部分成功' | '执行失败') {
   if (!focus.value) return
   report(store.executeMaintenance(focus.value.id, outcome, execNote.value))
 }
@@ -155,16 +156,17 @@ const execGate = computed(() => store.gates.find((g) => g.objectId === focus.val
                 <div class="mt-2 flex flex-wrap gap-2">
                   <Button size="sm" :disabled="!store.can('maintenance.execute') || focus.closed" @click="execute('执行成功')">登记执行成功</Button>
                   <Button size="sm" variant="outline" :disabled="!store.can('maintenance.execute') || focus.closed" @click="execute('部分成功')">登记部分成功</Button>
+                  <Button size="sm" variant="outline" :disabled="!store.can('maintenance.execute') || focus.closed" @click="execute('执行失败')">登记执行失败</Button>
                 </div>
-                <div v-if="focus.execution.status !== '未执行'" class="mt-2 text-xs"><Badge variant="secondary">{{ focus.execution.status }}</Badge> {{ focus.execution.note }}（{{ focus.execution.at }}）</div>
-                <div v-if="focus.execution.status === '部分成功'" class="mt-2 rounded-md border border-destructive/40 p-2 text-xs">
-                  <div class="mb-1 font-medium text-destructive">执行异常：部分成功状态不可验证或关闭</div>
+                <div v-if="focus.execution.status !== '未执行'" class="mt-2 text-xs"><Badge variant="secondary">{{ focus.execution.status }}</Badge> {{ focus.execution.note }}（{{ focus.execution.at }}）· 尝试 {{ focus.execution.attempts ?? 1 }} 次 · 范围 {{ focus.scope }} · 脚本 {{ focus.scriptVersion }}</div>
+                <div v-if="focus.execution.status === '部分成功' || focus.execution.status === '执行失败'" class="mt-2 rounded-md border border-destructive/40 p-2 text-xs">
+                  <div class="mb-1 font-medium text-destructive">执行异常：{{ focus.execution.status }} 状态不可验证或关闭</div>
                   <Textarea v-model="rollbackNote" rows="2" />
                   <ConfirmButton button-class="mt-1" title="确认登记回退/补偿？" :description="`将 ${focus.id} 标记为已回退并记录回退补偿说明；当前验证结果清空，重新执行需有效授权，恢复验证完成前不可关闭。`" confirm-label="登记回退/补偿" :disabled="!store.can('maintenance.execute')" @confirm="rollback">登记回退/补偿（模拟）</ConfirmButton>
                 </div>
                 <div v-if="focus.rollbackNote" class="mt-2 text-xs text-muted-foreground">回退/补偿记录：{{ focus.rollbackNote }}</div>
                 <div v-if="execGate" class="mt-2 text-xs"><StatusBadge :status="execGate.status" /> 执行异常门禁：{{ execGate.reason || execGate.evidence }}</div>
-                <p class="mt-1 text-xs text-muted-foreground">执行需运维人员（韩立）且授权与复核有效；部分成功后须回退/补偿并重新授权执行，不伪造成功。</p>
+                <p class="mt-1 text-xs text-muted-foreground">执行需运维人员（韩立）且授权与复核有效；部分成功/失败后须回退/补偿并重新授权执行，实际执行记录对应维护范围与脚本版本，不伪造成功。</p>
               </div>
             </div>
 
@@ -182,10 +184,19 @@ const execGate = computed(() => store.gates.find((g) => g.objectId === focus.val
               </div>
             </div>
 
+            <div v-if="focus.aiDraft" class="rounded-md border border-dashed p-3 text-xs"><div class="mb-1 font-medium text-foreground">已采纳 AI 维护方案/回退草稿（不改变当前脚本、复核与授权）</div>{{ focus.aiDraft }}</div>
+
             <div>
               <div class="mb-2 font-medium">维护历史</div>
               <div v-for="(h, i) in focus.history" :key="i" class="border-l-2 pl-3 py-1 text-xs"><span class="font-medium">{{ h.action }}</span> · {{ h.actor }} · {{ h.at }}<div class="text-muted-foreground">{{ h.detail }}</div></div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader class="pb-3"><CardTitle class="text-sm">AI 维护方案、回退与验证候选（模拟）</CardTitle><CardDescription>基于当前维护申请、脚本与参数生成候选；采纳仅进入草稿，不自动修改正式脚本或授权。</CardDescription></CardHeader>
+          <CardContent>
+            <AiWorkbench target-type="production" :target-id="focus.id" :quick-types="[{ type: 'maintenance-plan', label: '生成维护方案与回退验证候选' }]" />
           </CardContent>
         </Card>
       </div>

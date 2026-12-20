@@ -25,8 +25,9 @@ function select(id: string) {
 function confirmHypo(pid: string, idx: number) {
   report(store.confirmHypothesis(pid, idx))
 }
+const fixTargetVersion = ref('V1.3.0')
 function createFix(pid: string) {
-  const res = store.createFixRequirement(pid)
+  const res = store.createFixRequirement(pid, fixTargetVersion.value)
   if (report(res)) {
     const p = store.problems.find((x) => x.id === pid)
     if (p?.fixReqId) router.push(`/requirements/${p.fixReqId}`)
@@ -42,6 +43,11 @@ function addHypo(pid: string) {
     hypText.value = ''
     hypCounter.value = ''
   }
+}
+const incidentTarget = ref('')
+function addIncident() {
+  if (!focus.value || !incidentTarget.value) return
+  if (report(store.addProblemIncident(focus.value.id, incidentTarget.value))) incidentTarget.value = ''
 }
 const fixReq = computed(() => store.requirements.find((r) => r.id === focus.value?.fixReqId) ?? null)
 const fixVersion = computed(() => store.versions.find((v) => v.id === focus.value?.fixVersionId) ?? null)
@@ -109,14 +115,15 @@ const fixDelivered = computed(() => Boolean(fixVersion.value?.verification?.clos
                   <Badge v-else variant="outline">实际交付与验证未完成</Badge>
                 </div>
               </div>
-              <div class="mt-2 flex flex-wrap gap-2">
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <Select v-if="!focus.fixReqId" v-model="fixTargetVersion"><SelectTrigger class="h-8 w-[230px] text-xs"><SelectValue placeholder="计划修复版本" /></SelectTrigger><SelectContent><SelectItem v-for="ver in store.versions.filter((x) => x.status !== '已关闭')" :key="ver.id" :value="ver.id">{{ ver.id }}（{{ ver.status }}）</SelectItem></SelectContent></Select>
                 <Button size="sm" :disabled="(!store.can('req.import') && !store.can('production.rootcause')) || focus.rootCauseStatus !== '根因已确认' || !!focus.fixReqId" @click="createFix(focus.id)"><Plus class="size-4" /> 创建修复需求候选</Button>
                 <Button size="sm" variant="outline" :disabled="(!store.can('version.verify') && !store.can('review.verify')) || focus.effectVerified || focus.closed" @click="verifyEffect(focus.id)">验证永久修复效果</Button>
                 <Button size="sm" variant="outline" :disabled="(!store.can('version.verify') && !store.can('review.verify')) || !focus.effectVerified || focus.independentReviewed || focus.closed" @click="report(store.reviewProblemIndependent(focus.id))">独立复核</Button>
                 <ConfirmButton v-if="!focus.closed" title="确认关闭生产问题？" :description="`将关闭 ${focus.id}，固定根因、修复版本、效果验证与独立复核记录；关闭后仍可在复盘与改进中跟踪复发与效果。`" confirm-label="确认关闭问题" :disabled="(!store.can('version.verify') && !store.can('review.verify')) || !focus.effectVerified || !focus.independentReviewed" @confirm="report(store.closeProblem(focus.id))"><Check class="size-4" /> 关闭问题</ConfirmButton>
                 <Badge v-if="focus.fixReqId" variant="secondary">已形成修复需求 {{ focus.fixReqId }}</Badge>
               </div>
-              <p class="mt-2 text-xs text-muted-foreground">效果验证要求关联修复版本已完成实际投产执行与独立验证（可在版本工作区完成）；独立复核人与问题责任人分离。关闭需效果验证与独立复核均完成。</p>
+              <p class="mt-2 text-xs text-muted-foreground">修复需求创建时关联计划修复版本的候选交付单元，可在需求与版本中追踪完整永久修复链路。关联修复版本时，所选版本必须包含该修复需求或交付单元，否则拒绝（无实际修复关系的历史版本不能认定为修复版本）。效果验证要求该版本正式范围包含修复交付单元，并完成实际投产执行与独立技术/业务验证；关闭还需独立复核（复核人与责任人分离）。</p>
               <div v-if="focus.closed" class="mt-1 text-xs">关闭时间：{{ focus.closedAt }}；根因、修复版本与效果证据归档。</div>
             </div>
             <div>
@@ -128,6 +135,11 @@ const fixDelivered = computed(() => Boolean(fixVersion.value?.verification?.clos
         <aside class="flex flex-col gap-4">
           <Card><CardHeader class="pb-3"><CardTitle class="text-sm">关联对象</CardTitle></CardHeader><CardContent class="flex flex-col gap-2 text-sm">
             <button v-for="iid in focus.incidentIds" :key="iid" class="flex items-center justify-between rounded-md border p-2 hover:bg-accent" @click="router.push({ path: '/production/incidents', query: { focus: iid } })"><span>{{ iid }} · 事件</span><ExternalLink class="size-3.5" /></button>
+            <div class="flex flex-col gap-2 rounded-md border border-dashed p-2">
+              <span class="text-xs text-muted-foreground">关联更多生产事件（一个问题可关联多个事件）</span>
+              <Select v-model="incidentTarget"><SelectTrigger class="h-8 text-xs"><SelectValue placeholder="选择事件" /></SelectTrigger><SelectContent><SelectItem v-for="i in store.incidents.filter((x) => !focus.incidentIds.includes(x.id))" :key="i.id" :value="i.id">{{ i.id }} {{ i.title }}</SelectItem></SelectContent></Select>
+              <Button size="sm" variant="outline" class="h-7 text-xs" :disabled="!incidentTarget || !store.can('production.rootcause') || focus.closed" @click="addIncident">关联事件</Button>
+            </div>
             <button v-if="focus.fixReqId" class="flex items-center justify-between rounded-md border p-2 hover:bg-accent" @click="router.push(`/requirements/${focus.fixReqId}`)"><span>{{ focus.fixReqId }} · 修复需求</span><ExternalLink class="size-3.5" /></button>
             <button v-if="fixVersion" class="flex items-center justify-between rounded-md border p-2 hover:bg-accent" @click="router.push(`/versions/${fixVersion.id}`)"><span>{{ fixVersion.id }} · 修复版本</span><ExternalLink class="size-3.5" /></button>
             <Button size="sm" variant="outline" @click="router.push('/production/retro')">前往复盘与改进</Button>

@@ -20,6 +20,7 @@ import type {
   StageKey,
   Task,
   TestCase,
+  UatData,
   User,
   Version,
 } from '@/data/types'
@@ -50,7 +51,7 @@ function loadState(): MockState {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as MockState
-      if (parsed.schema === 2 && Array.isArray(parsed.requirements)) return parsed
+      if (parsed.schema === 5 && Array.isArray(parsed.requirements)) return parsed
     }
   } catch {
     // ignore invalid persisted state
@@ -95,9 +96,22 @@ export const useCraftStore = defineStore('craft', {
         const standard = user?.standardHours ?? 40
         const unavailable = user?.unavailableHours ?? 0
         const reserve = user?.opsReserveHours ?? 0
-        const allocated = this.tasks.filter((t) => t.ownerId === userId && t.week === week && t.status !== '已完成').reduce((sum, t) => sum + t.estimateH, 0)
+        const allocated = this.tasks.filter((t) => t.ownerId === userId && t.week === week && t.status !== '已完成' && t.leaf !== false).reduce((sum, t) => sum + t.estimateH, 0)
         const available = standard - unavailable - reserve
         return { standard, unavailable, reserve, allocated, remaining: available - allocated, conflict: Math.max(0, allocated - available) }
+      }
+    },
+    planPreview(): (reqId: string) => { userId: string; name: string; roleLabel: string; available: number; formal: number; candidate: number; total: number; gap: number }[] {
+      return (reqId: string) => {
+        const req = this.requirements.find((r) => r.id === reqId)
+        const cands = req?.plan?.candidates ?? []
+        return this.users.map((u) => {
+          const cap = this.capacity(u.id)
+          const candidate = cands.filter((c) => c.ownerId === u.id).reduce((sum, c) => sum + c.estimateH, 0)
+          const available = cap.standard - cap.unavailable - cap.reserve
+          const total = cap.allocated + candidate
+          return { userId: u.id, name: u.name, roleLabel: u.roleLabel, available, formal: cap.allocated, candidate, total, gap: Math.max(0, total - available) }
+        })
       }
     },
     versionBaseline(): (v: Version) => string {
@@ -205,6 +219,12 @@ export const useCraftStore = defineStore('craft', {
       let evidence = g.evidence
       let reason = ''
       let basis = g.basis
+      if (g.compute === 'not-applicable') {
+        return { status: '合法不适用', evidence: g.evidence || '当前阶段不适用，不显示为通过', reason: g.reason || '未到适用阶段', basis: g.basis }
+      }
+      if (g.compute === 'advisory') {
+        return { status: g.status === '风险接受' ? '风险接受' : '待检查', evidence: g.evidence || '非阻断建议待评估', reason: g.reason || '非阻断建议；可整改或按规则申请风险接受', basis: g.basis }
+      }
       if (g.compute === 'req-analysis' && req?.analysis) {
         const blocking = req.analysis.questions.filter((q) => q.blocking && q.status !== 'confirmed')
         const unconfirmed = req.analysis.questions.filter((q) => q.status !== 'confirmed')
@@ -235,12 +255,18 @@ export const useCraftStore = defineStore('craft', {
           : fixed.length
             ? `整改待独立复核：${fixed.map((i) => i.id).join('、')}`
             : `自测${req.dev.selfTestDone ? '完成' : '未完成'}；联调${req.dev.integrationTested ? '完成' : '未完成'}；无未关闭问题`
+        const latestCommit = req.dev.commits[req.dev.commits.length - 1]
+        const currentReview = latestCommit ? this.reviewTasks.find((t) => t.layer === 'Commit' && t.target.startsWith(`${latestCommit.id} `)) : null
         if (open.length) {
           status = '阻断'
           reason = '当前审查存在未整改的阻断问题'
         } else if (fixed.length) {
           status = '待复核'
           reason = '整改证据待独立复核'
+        } else if (latestCommit && (!currentReview || currentReview.status === '待执行')) {
+          status = '待检查'
+          evidence = `当前代码基线 ${latestCommit.id} 尚未完成必要审查`
+          reason = '当前代码基线尚未完成必要审查，不可提测'
         } else if (req.dev.selfTestDone && req.dev.integrationTested && req.dev.submitStatus === 'passed') {
           status = '通过'
         } else if (req.dev.selfTestDone && req.dev.integrationTested) {
@@ -254,32 +280,47 @@ export const useCraftStore = defineStore('craft', {
         const pending = req.sit.cases.filter((c) => c.status !== 'passed')
         const openDefects = req.sit.defects.filter((d) => d.status !== 'verified')
         basis = req.sit.reportVersion ?? '无报告版本'
-        evidence = req.sit.passed
-          ? `${req.sit.cases.length} 条用例通过，缺陷已验证`
-          : `待执行/未通过用例 ${pending.length} 条；未关闭缺陷 ${openDefects.length} 条`
-        if (req.sit.passed) status = '通过'
+        evidence = req.sit.basisInvalidated
+          ? `测试依据已变化：${req.sit.invalidatedReason ?? '规格/变更导致'}，原结果需重新核验`
+          : req.sit.passed
+            ? `${req.sit.cases.length} 条用例通过，缺陷已验证`
+            : `待执行/未通过用例 ${pending.length} 条；未关闭缺陷 ${openDefects.length} 条`
+        if (req.sit.basisInvalidated) {
+          status = '失效'
+          reason = '测试依据已变化，受影响测试结果需重新核验'
+        } else if (req.sit.passed) status = '通过'
         else if (openDefects.length) {
           status = '阻断'
-          reason = '存在未关闭缺陷'
+          reason = `存在未关闭缺陷（${openDefects.map((d) => d.id).join('、')}）`
         } else status = '待检查'
       } else if (g.compute === 'req-uat' && req?.uat) {
-        const scoped = req.uat.scenarios.slice(0, 1)
+        const scoped = req.delivery === '部分交付' ? req.uat.scenarios.filter((s) => s.standard !== 'AT02') : req.uat.scenarios
         basis = req.prep?.units[0]?.id ?? '默认交付单元'
-        evidence = req.uat.confirmed ? `业务确认人 ${req.uat.confirmedBy ?? ''} 已确认` : `${scoped.filter((s) => s.status !== 'passed').length} 个验收场景未确认`
-        if (req.uat.confirmed) status = '通过'
-        else {
+        const notPassed = scoped.filter((s) => s.status !== 'passed')
+        evidence = req.uat.confirmed
+          ? `业务确认人 ${req.uat.confirmedBy ?? ''} 已确认当前交付范围`
+          : `${notPassed.length} 个当前范围验收场景未确认（${notPassed.map((s) => s.id).join('、') || '无场景'}）`
+        if (req.uat.confirmed && scoped.length > 0 && notPassed.length === 0) status = '通过'
+        else if (scoped.some((s) => s.status === 'failed')) {
+          status = '阻断'
+          reason = '存在未通过的业务验收场景'
+        } else {
           status = '待检查'
           reason = '必要业务验收未确认'
         }
       } else if (g.compute === 'req-close' && req) {
-        const verified = req.verify?.closed && req.verify.results.every((r) => r.techDone && r.bizDone)
+        const units = req.prep?.units ?? []
+        const allDelivered = units.length > 0 && units.every((u) => u.status === '已交付' || u.status === '已验证')
+        const verified = Boolean(req.verify?.closed) && allDelivered
         basis = req.verify?.actualVersion ?? '未投产'
-        evidence = verified ? '全部交付单元技术/业务验证通过并归档' : '必要验证未全部通过'
+        evidence = req.close?.closed
+          ? '全部交付单元验证通过、已归档并完成关闭审批'
+          : `${verified ? '全部交付单元已验证' : '存在未完成验证的交付单元（' + units.filter((u) => u.status !== '已交付' && u.status !== '已验证').map((u) => u.id).join('、') + '）'}；归档${req.close?.archived ? '已确认' : '未确认'}；关闭审批${req.close?.approval === 'approved' ? '已批准' : req.close?.approval === 'submitted' ? '待批准' : '未提交'}`
         if (req.close?.closed) status = '通过'
         else if (verified) status = '待复核'
         else {
           status = '阻断'
-          reason = '必需投产验证未通过，不得关闭'
+          reason = '全部必要交付单元完成实际投产及验证前不得关闭'
         }
       } else if (g.compute === 'version-program' && version) {
         const baseline = this.versionBaseline(version)
@@ -316,7 +357,7 @@ export const useCraftStore = defineStore('craft', {
         const baseline = this.versionBaseline(version)
         basis = `范围 ${version.formalUnitIds.length ? version.formalUnitIds.join('、') : '未锁定'}`
         const unitReqs = version.formalReqIds.map((id) => this.requirements.find((r) => r.id === id)).filter(Boolean) as Requirement[]
-        const missing = unitReqs.filter((r) => !r.sit?.passed || !r.uat?.confirmed)
+        const missing = unitReqs.filter((r) => !r.sit?.passed || r.sit?.basisInvalidated || !r.uat?.confirmed)
         if (version.testApproved) {
           if (version.testReportVersion) {
             status = '通过'
@@ -371,7 +412,19 @@ export const useCraftStore = defineStore('craft', {
         const m = this.maintenances.find((x) => x.id === g.objectId)
         if (m) {
           basis = `${m.id} 脚本 ${m.scriptVersion}`
-          if (m.reviewValid) {
+          if (g.id.endsWith('-EXEC')) {
+            if (m.execution.status === '执行成功') {
+              status = '待检查'
+              evidence = '执行异常已完成补偿/重新执行，待独立验证'
+            } else if (m.execution.status === '已回退') {
+              status = '失效'
+              evidence = '已回退/补偿，原异常事项失效；重新执行需有效授权'
+            } else {
+              status = '阻断'
+              evidence = `执行状态：${m.execution.status}`
+              reason = '执行部分成功/失败，须回退补偿或恢复后再验证'
+            }
+          } else if (m.reviewValid) {
             status = '通过'
             evidence = `独立复核人 ${this.userName(m.reviewedBy ?? '')}，脚本 ${m.scriptVersion}`
           } else {
@@ -421,15 +474,16 @@ export const useCraftStore = defineStore('craft', {
       this.log('重新核验门禁', `${g.id}：${before} → ${next.status}`)
       return ok(`门禁 ${g.id} 已重新核验：${next.status}`)
     },
-    applyWaiver(gateId: string, payload: { scope: string; compensation: string; due: string }): Res {
+    applyWaiver(gateId: string, payload: { scope: string; compensation: string; due: string; reason?: string }): Res {
       if (!this.can('quality.waive')) return this.deny('风险接受豁免')
       const g = this.gates.find((x) => x.id === gateId)
       if (!g) return fail('未找到门禁')
       if (!g.waivable || g.blocking) return fail('必要阻断项不可豁免，必须完成整改或验证')
-      if (!payload.scope || !payload.compensation || !payload.due) return fail('风险接受必须填写范围、补偿措施和期限')
+      if (!payload.scope || !payload.reason || !payload.compensation || !payload.due) return fail('风险接受必须填写批准范围、理由、补偿措施和期限')
+      if (g.status === '风险接受') return fail('风险接受已登记，不可重复申请')
       g.waiver = { ...payload, approvedBy: this.currentUser.name }
       g.status = '风险接受'
-      g.history.unshift({ at: now(), actor: this.currentUser.name, from: '待检查', to: '风险接受', note: `范围：${payload.scope}；补偿：${payload.compensation}；期限：${payload.due}` })
+      g.history.unshift({ at: now(), actor: this.currentUser.name, from: '待检查', to: '风险接受', note: `范围：${payload.scope}；理由：${payload.reason}；补偿：${payload.compensation}；期限：${payload.due}` })
       this.log('风险接受', `${g.id} 风险接受，非修复/非通过`)
       return ok('已登记风险接受（不显示为通过，到期后重新核验）')
     },
@@ -443,7 +497,9 @@ export const useCraftStore = defineStore('craft', {
         req.project = { feasibility: '', estimates: '', externalStatus: '未发起', materials: [], approved: false, earlyPrepAllowed: false }
       }
       if (stage === 'plan' && !req.plan) {
-        req.plan = { objective: '', milestones: [], approved: false }
+        req.plan = { objective: '', milestones: [], approved: false, candidates: [] }
+      } else if (stage === 'plan' && req.plan && !req.plan.candidates) {
+        req.plan.candidates = []
       }
       if (stage === 'design' && !req.design) {
         req.design = { summary: '', sections: [], impacts: [], coverageChecked: false, reviewStatus: 'none' }
@@ -455,23 +511,110 @@ export const useCraftStore = defineStore('craft', {
         req.sit = { env: 'SIT-DEMO-01', cases: [], defects: [], passed: false }
       }
       if (stage === 'uat' && !req.uat) {
-        req.uat = { scenarios: req.analysis?.acs.map((a) => ({ id: `UA-${a.id}`, title: `验证 ${a.id}：${a.text}`, standard: a.id, status: 'pending' as const })) ?? [], confirmed: false }
+        req.uat = { scenarios: req.analysis?.acs.map((a) => ({ id: `UA-${a.id}`, title: `验证 ${a.id}：${a.text}`, standard: a.id, scope: req.prep?.units[0]?.id ?? 'DU01', status: 'pending' as const })) ?? [], confirmed: false }
       }
       if (stage === 'prep' && !req.prep) {
         req.prep = { units: [{ id: `DU-${req.id.slice(-3)}-01`, name: 'DU01 · 默认交付单元', versionId: req.candidateVersions[0] ?? '', status: '未验证', scope: '默认交付单元' }], materials: [{ name: '投产说明', done: false }], scriptReviewed: false, ready: false }
       }
       if (stage === 'verify' && !req.verify) {
-        req.verify = { results: (req.prep?.units ?? []).map((u) => ({ unitId: u.id, techDone: false, bizDone: false, evidence: '' })), closed: false }
+        req.verify = { results: (req.prep?.units ?? []).map((u) => ({ unitId: u.id, techDone: false, bizDone: false, techStatus: '待验证' as const, bizStatus: '待验证' as const, evidence: '' })), closed: false }
+      } else if (stage === 'verify' && req.verify) {
+        for (const u of req.prep?.units ?? []) {
+          if (!req.verify.results.some((r) => r.unitId === u.id)) {
+            req.verify.results.push({ unitId: u.id, techDone: false, bizDone: false, techStatus: '待验证', bizStatus: '待验证', evidence: '' })
+          }
+        }
       }
       if (stage === 'close' && !req.close) {
-        req.close = { archived: false, closed: false }
+        req.close = { archived: false, closed: false, approval: 'none' }
       }
     },
     nextStage(stage: StageKey): StageKey | null {
       const idx = STAGES.findIndex((s) => s.key === stage)
       return idx >= 0 && idx < STAGES.length - 1 ? STAGES[idx + 1].key : null
     },
-    importRequirement(input: { title: string; systemId: string; upstream: string; source: string; materialName: string; excerpt: string }): Res & { id?: string } {
+    designMissingSpecs(req: Requirement): string[] {
+      if (!req.analysis || !req.design) return []
+      // 覆盖关系以设计章节与规格的显式映射为准，概要文字中的提及不视为章节覆盖
+      const text = req.design.sections.map((s) => `${s.title} ${s.content}`).join('\n')
+      return req.analysis.specs.filter((s) => !text.includes(s.id) && !text.includes(s.title)).map((s) => s.id)
+    },
+    refreshRequirementDelivery(req: Requirement): void {
+      const units = req.prep?.units ?? []
+      if (!units.length) return
+      const delivered = units.filter((u) => u.status === '已交付' || u.status === '已验证')
+      const allDelivered = delivered.length === units.length
+      if (allDelivered) req.delivery = '已验证'
+      else if (delivered.length > 0) req.delivery = '部分交付'
+      else if (req.delivery === '未计划' && units.some((u) => u.status === '待投产' || u.status === 'SIT通过')) req.delivery = '待交付'
+      if (req.verify) {
+        for (const u of units) {
+          if (!req.verify.results.some((r) => r.unitId === u.id)) req.verify.results.push({ unitId: u.id, techDone: false, bizDone: false, techStatus: '待验证', bizStatus: '待验证', evidence: '' })
+        }
+        req.verify.closed = units.length > 0 && units.every((u) => {
+          const r = req.verify!.results.find((x) => x.unitId === u.id)
+          return (u.status === '已交付' || u.status === '已验证') && r?.techDone && r?.bizDone
+        })
+      }
+      if (req.verify?.closed) {
+        if (req.currentStage === 'verify' || req.currentStage === 'prep' || req.currentStage === 'close') {
+          req.currentStage = 'close'
+          this.ensureStageData(req, 'close')
+          if (req.close) req.close.approval = req.close.approval ?? 'none'
+        }
+      } else {
+        if (req.currentStage === 'prep' && units.some((u) => delivered.length > 0 || u.status === '待投产')) {
+          req.currentStage = 'verify'
+          this.ensureStageData(req, 'verify')
+        } else if (req.currentStage === 'close' && req.verify && !req.close?.closed) {
+          req.currentStage = 'verify'
+        }
+      }
+    },
+    invalidateTestBasis(req: Requirement, reason: string, actor?: string): void {
+      if (!req.sit) return
+      if (!req.sit.passed && !req.sit.cases.some((c) => c.status === 'passed' || c.status === 'failed') && !req.sit.defects.length) return
+      req.sit.basisInvalidated = true
+      req.sit.invalidatedReason = reason
+      req.sit.passed = false
+      req.sit.passedAt = undefined
+      req.sit.reportVersion = undefined
+      req.rev += 1
+      req.history.unshift({ at: now(), actor: actor ?? this.currentUser.name, action: '测试依据失效', detail: `${reason}；原测试结果与报告需重新核验` })
+    },
+    invalidateAffectedByAnalysisChange(req: Requirement, reason: string): void {
+      if (req.design) {
+        req.design.coverageChecked = false
+        req.design.reviewStatus = 'none'
+      }
+      if (req.sit) this.invalidateTestBasis(req, reason)
+      if (req.uat?.confirmed || req.uat?.scenarios.some((s) => s.status !== 'pending')) {
+        req.uat.confirmed = false
+        req.uat.confirmedBy = undefined
+        req.uat.scenarios.forEach((s) => {
+          s.status = 'pending'
+          s.confirmedBy = undefined
+          s.evidence = undefined
+          s.confirmedAt = undefined
+        })
+        req.rev += 1
+        req.history.unshift({ at: now(), actor: this.currentUser.name, action: 'UAT 依据失效', detail: `${reason}；原业务验收结果需重新核验` })
+      }
+      for (const v of this.versions) {
+        if (v.formalReqIds.includes(req.id) && v.testApproved) {
+          v.testApproved = false
+          v.testReportVersion = undefined
+          const node = v.nodes.find((n) => n.key === 'test')
+          if (node) {
+            node.status = 'invalid'
+            node.note = '范围需求依据变化，原测试定版失效，需重新定版'
+          }
+          this.pushHistory(v, '测试定版失效', `${req.id} 依据变化：${reason}`)
+        }
+      }
+      this.recomputeGates()
+    },
+    importRequirement(input: { title: string; systemId: string; upstream: string; source: string; materialName: string; excerpt: string; ownerId?: string }): Res & { id?: string } {
       if (!this.can('req.import')) return this.deny('导入需求')
       if (!input.title.trim() || !input.upstream.trim()) return fail('需求标题与上游编号不能为空')
       const maxNum = Math.max(0, ...this.requirements.map((r) => (/^REQ-2026-(\d+)$/.exec(r.id) ? Number(/^REQ-2026-(\d+)$/.exec(r.id)![1]) : 0)))
@@ -482,7 +625,7 @@ export const useCraftStore = defineStore('craft', {
         systemId: input.systemId,
         upstream: input.upstream.trim(),
         type: '待分类',
-        ownerId: this.actorId,
+        ownerId: input.ownerId || this.actorId,
         priority: '中',
         risk: '中',
         currentStage: 'receive',
@@ -509,6 +652,28 @@ export const useCraftStore = defineStore('craft', {
       Object.assign(req, patch)
       this.touch(req, '编辑需求摘要', `更新字段：${Object.keys(patch).join('、')}`)
       return ok('需求已保存')
+    },
+    linkDuplicateRequirement(reqId: string, targetId: string): Res {
+      if (!this.can('req.edit')) return this.deny('关联相似需求')
+      const req = this.requirements.find((r) => r.id === reqId)
+      const target = this.requirements.find((r) => r.id === targetId)
+      if (!req || !target) return fail('需求不存在')
+      if (reqId === targetId) return fail('不能关联自身')
+      if (req.duplicateOf) return fail(`已关联相似需求 ${req.duplicateOf}，如需变更请保留原记录后重新登记`)
+      req.duplicateOf = targetId
+      this.touch(req, '人工关联相似需求', `关联 ${targetId}「${target.title}」（仅关联不自动合并，接收后由责任人决定后续处理）`)
+      return ok(`已人工关联相似需求 ${targetId}（不自动合并）`)
+    },
+    saveCloseLegacy(reqId: string, legacy: string): Res {
+      if (!this.can('version.verify') && !this.can('req.review') && !this.can('prep.complete')) return this.deny('登记获准延后事项')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req) return fail('需求不存在')
+      this.ensureStageData(req, 'close')
+      if (req.close?.closed) return fail('需求已关闭，遗留事项不可修改')
+      if (!legacy.trim()) return fail('请填写获准延后事项及责任人/期限')
+      req.close!.legacy = legacy.trim()
+      this.touch(req, '登记获准延后事项', `${legacy.trim()}（独立跟踪，不随需求关闭消失）`)
+      return ok('获准延后事项已登记，保留责任人与期限并独立跟踪')
     },
     acceptRequirement(reqId: string): Res {
       if (!this.can('req.edit')) return this.deny('接收需求')
@@ -601,13 +766,45 @@ export const useCraftStore = defineStore('craft', {
       this.recomputeGates()
       return ok('已提交分析评审，等待研发负责人批准')
     },
-    recordExternalApproval(reqId: string, externalId: string, status: '待审批' | '已批准' | '未知'): Res {
+    generateSrs(reqId: string): Res {
+      if (!this.can('req.edit')) return this.deny('生成需求规格说明书')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.analysis) return fail('分析数据不存在')
+      if (!req.analysis.specs.length) return fail('缺少结构化规格，无法生成需求规格说明书')
+      const n = (req.analysis.srsHistory?.length ?? 0) + 1
+      const version = `SRS-${req.id}-v${n}.0`
+      const specVersions = req.analysis.specs.map((s) => `${s.id}@v${s.version}`).join('，')
+      req.analysis.srsVersion = version
+      req.analysis.srsHistory = req.analysis.srsHistory ?? []
+      req.analysis.srsHistory.unshift({ version, at: now(), actor: this.currentUser.name, specVersions })
+      this.touch(req, '生成需求规格说明书', `${version}（合成模拟文档）：规格 ${req.analysis.specs.length} 条、验收标准 ${req.analysis.acs.length} 条`)
+      this.recomputeGates()
+      return ok(`已基于当前结构化规格生成 ${version}（模拟需求规格说明书），历史版本保留`)
+    },
+    saveProject(reqId: string, input: { feasibility: string; estimates: string; materialNote?: string }): Res {
+      if (!this.can('req.edit') && !this.can('req.review')) return this.deny('编辑立项材料')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.project) return fail('立项数据不存在')
+      if (req.currentStage !== 'project') return fail('仅立项阶段可编辑立项材料')
+      if (!input.feasibility.trim()) return fail('初步技术方案/可行性不能为空')
+      req.project.feasibility = input.feasibility.trim()
+      req.project.estimates = input.estimates.trim() || req.project.estimates
+      if (input.materialNote?.trim() && !req.project.materials.includes(input.materialNote.trim())) req.project.materials.push(input.materialNote.trim())
+      if (req.project.approved) {
+        req.project.approved = false
+        this.pushHistory(req, '立项材料变更', '已批准立项材料被修改，需重新批准')
+      }
+      this.touch(req, '编辑立项材料', `初步方案/估算更新；材料 ${req.project.materials.length} 项`)
+      return ok('立项材料草稿已保存；正式立项仍需审批')
+    },
+    recordExternalApproval(reqId: string, externalId: string, status: '待审批' | '已批准' | '已拒绝' | '未知'): Res {
       if (!this.can('req.edit') && !this.can('req.review')) return this.deny('登记立项外部状态')
       const req = this.requirements.find((r) => r.id === reqId)
       if (!req?.project) return fail('立项数据不存在')
       if (!externalId.trim()) return fail('外部编号不能为空')
       req.project.externalId = externalId.trim()
       req.project.externalStatus = status
+      req.project.earlyPrepAllowed = status === '已批准'
       this.touch(req, '登记立项外部状态', `${externalId.trim()} → ${status}`)
       return ok(`已登记外部状态：${status}${status === '已批准' ? '' : '（未形成正式立项依据，阻断实施）'}`)
     },
@@ -631,16 +828,50 @@ export const useCraftStore = defineStore('craft', {
       const req = this.requirements.find((r) => r.id === reqId)
       if (!req?.plan) return fail('计划数据不存在')
       if (req.currentStage !== 'plan') return fail('仅计划阶段可批准计划')
-      const tasks = this.tasks.filter((t) => t.requirementId === reqId)
-      if (!tasks.length) return fail('计划缺少任务，不能批准')
-      const conflicts = this.users.map((u) => this.capacity(u.id)).filter((c) => c.conflict > 0)
-      if (conflicts.length) return fail(`存在资源容量冲突（缺口 ${conflicts.reduce((s, c) => s + c.conflict, 0)}h），请先在资源调度或计划中处置后批准`)
+      const existingTasks = this.tasks.filter((t) => t.requirementId === reqId)
+      const candidates = req.plan.candidates ?? []
+      if (!existingTasks.length && !candidates.length) return fail('计划缺少任务，不能批准')
+      // 预演冲突：正式任务 + 本需求未批准候选任务；批准前不改变全局任务与正式容量
+      const preview = this.planPreview(reqId)
+      const conflicts = preview.filter((p) => p.gap > 0)
+      if (conflicts.length) return fail(`候选计划存在资源容量冲突（${conflicts.map((c) => `${c.name} 缺口 ${c.gap}h`).join('、')}），请调整候选负责人或先处置正式容量冲突后批准`)
+      // 批准后正式提交候选任务
+      const committed: string[] = []
+      for (const c of candidates) {
+        const seq = this.tasks.length + 1
+        const id = `T-${String(seq + 300).padStart(3, '0')}`
+        this.tasks.push({ id, requirementId: reqId, title: c.title, stage: c.stage, ownerId: c.ownerId, collaborators: [], estimateH: c.estimateH, actualH: 0, start: c.start, end: c.end, status: '待办', progress: 0, deps: [], leaf: true, versionId: req.candidateVersions[0], week: c.week, deliverable: c.deliverable, acceptance: c.acceptance, source: `${reqId} / 计划批准` })
+        committed.push(id)
+      }
+      req.plan.candidates = []
       req.plan.approved = true
       req.plan.originalApprovedAt = tonight()
       req.currentStage = 'design'
       this.ensureStageData(req, 'design')
-      this.touch(req, '计划批准', `${tasks.length} 个任务，基线计划已锁定`)
-      return ok('计划已批准，进入设计阶段')
+      this.touch(req, '计划批准', `${existingTasks.length + committed.length} 个正式任务（新提交候选 ${committed.join('、') || '0 个'}），基线计划已锁定`)
+      this.recomputeGates()
+      return ok(`计划已批准，${committed.length} 个候选任务已转为正式任务并同步资源；进入设计阶段`)
+    },
+    updatePlanCandidate(reqId: string, candidateId: string, patch: Partial<{ ownerId: string; estimateH: number; title: string; start: string; end: string }>): Res {
+      if (!this.can('req.edit') && !this.can('plan.approve')) return this.deny('编辑计划候选')
+      const req = this.requirements.find((r) => r.id === reqId)
+      const c = req?.plan?.candidates?.find((x) => x.id === candidateId)
+      if (!req?.plan || !c) return fail('计划候选不存在')
+      if (req.plan.approved) return fail('计划已批准，调整需走正式资源调整审批')
+      if (patch.estimateH !== undefined && patch.estimateH <= 0) return fail('预计工量必须大于 0')
+      Object.assign(c, patch)
+      this.touch(req, '编辑计划候选', `${c.id} ${c.title}：${Object.keys(patch).join('、')}（未批准，不改变正式任务/容量）`)
+      return ok('计划候选已更新（预演中，不改变正式分配）')
+    },
+    removePlanCandidate(reqId: string, candidateId: string): Res {
+      if (!this.can('req.edit') && !this.can('plan.approve')) return this.deny('移除计划候选')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.plan?.candidates) return fail('计划候选不存在')
+      const idx = req.plan.candidates.findIndex((c) => c.id === candidateId)
+      if (idx < 0) return fail('计划候选不存在')
+      const removed = req.plan.candidates.splice(idx, 1)[0]
+      this.touch(req, '移除计划候选', `${removed.id} ${removed.title}`)
+      return ok('已移除计划候选（不影响正式任务）')
     },
     submitDesignReview(reqId: string): Res {
       if (!this.can('design.edit') && !this.can('req.edit')) return this.deny('提交设计评审')
@@ -649,6 +880,8 @@ export const useCraftStore = defineStore('craft', {
       if (req.design.reviewStatus === 'submitted') return fail('设计评审已提交')
       if (req.design.reviewStatus === 'approved') return fail('设计评审已通过')
       if (!req.design.summary.trim()) return fail('设计概要不能为空')
+      const missing = this.designMissingSpecs(req)
+      if (missing.length) return fail(`必要规格未被设计覆盖（${missing.join('、')}），不可提交正式设计评审`)
       if (!req.design.coverageChecked) return fail('尚未完成规格覆盖检查，不可提交正式设计评审')
       req.design.reviewStatus = 'submitted'
       this.touch(req, '提交设计评审', '固定设计基线，提交研发负责人评审')
@@ -664,7 +897,23 @@ export const useCraftStore = defineStore('craft', {
       req.design.coverageChecked = false
       req.design.reviewStatus = 'none'
       this.touch(req, '编辑设计文档', '设计内容已更新，需重新执行覆盖检查与评审')
+      this.recomputeGates()
       return ok('设计已保存，需重新覆盖检查')
+    },
+    saveDesignDocument(reqId: string, input: { summary: string; sections: { title: string; content: string }[]; impacts: string[] }): Res {
+      if (!this.can('design.edit') && !this.can('req.edit')) return this.deny('编辑设计文档')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.design) return fail('设计数据不存在')
+      if (req.currentStage !== 'design') return fail('仅设计阶段可编辑设计文档')
+      if (!input.summary.trim()) return fail('设计概要不能为空')
+      req.design.summary = input.summary.trim()
+      req.design.sections = input.sections.filter((s) => s.title.trim() || s.content.trim()).map((s) => ({ title: s.title.trim() || '未命名章节', content: s.content.trim() }))
+      req.design.impacts = input.impacts.map((s) => s.trim()).filter(Boolean)
+      req.design.coverageChecked = false
+      req.design.reviewStatus = 'none'
+      this.touch(req, '编辑设计文档', `设计章节 ${req.design.sections.length} 个；设计内容更新，需重新覆盖检查与评审`)
+      this.recomputeGates()
+      return ok('设计文档已保存（草稿）；评审结论需重新核验')
     },
     logWork(taskId: string, hours: number, note?: string): Res {
       if (!this.can('task.log') && !this.can('dev.work')) return this.deny('登记实际投入')
@@ -688,6 +937,42 @@ export const useCraftStore = defineStore('craft', {
       this.log('完成任务', `${task.id} ${task.title}`)
       return ok(`任务 ${task.id} 已完成并记录成果`)
     },
+    acceptTask(taskId: string, note: string): Res {
+      if (!this.can('task.update') && !this.can('req.review')) return this.deny('验收任务成果')
+      const task = this.tasks.find((t) => t.id === taskId)
+      if (!task) return fail('任务不存在')
+      if (task.status !== '已完成') return fail('任务尚未完成，不能验收成果')
+      if (task.accepted) return fail('任务成果已验收')
+      if (!note.trim()) return fail('请填写成果验收说明')
+      task.accepted = true
+      task.acceptanceNote = note.trim()
+      const req = this.requirements.find((r) => r.id === task.requirementId)
+      if (req) this.pushHistory(req, '任务成果验收', `${task.id} ${task.title}：${note.trim()}`)
+      this.log('任务成果验收', `${task.id}：${note.trim()}`)
+      return ok(`任务 ${task.id} 成果验收通过（执行完成与验收分别记录）`)
+    },
+    setTaskDependency(taskId: string, depId: string): Res {
+      if (!this.can('task.update') && !this.can('plan.approve')) return this.deny('调整任务依赖')
+      const task = this.tasks.find((t) => t.id === taskId)
+      const dep = this.tasks.find((t) => t.id === depId)
+      if (!task || !dep) return fail('任务或前置依赖不存在')
+      if (taskId === depId) return fail('任务不能依赖自身')
+      if (task.deps.includes(depId)) return fail('该依赖已存在')
+      // 循环依赖检测：从 dep 出发沿其依赖是否能回到 task
+      const seen = new Set<string>()
+      const stack = [depId]
+      while (stack.length) {
+        const cur = stack.pop()!
+        if (cur === taskId) return fail(`检测到循环依赖：${taskId} → ${depId} 将形成依赖环，已阻止提交`)
+        if (seen.has(cur)) continue
+        seen.add(cur)
+        const t = this.tasks.find((x) => x.id === cur)
+        if (t) stack.push(...t.deps)
+      }
+      task.deps.push(depId)
+      this.log('调整任务依赖', `${taskId} 依赖 ${depId}（无循环依赖）`)
+      return ok(`已为 ${taskId} 添加前置依赖 ${depId}`)
+    },
     registerCommit(reqId: string, message: string): Res {
       if (!this.can('dev.commit')) return this.deny('关联代码提交')
       const req = this.requirements.find((r) => r.id === reqId)
@@ -697,14 +982,15 @@ export const useCraftStore = defineStore('craft', {
       const commit = { id: `C-${String(n).padStart(2, '0')}`, taskId: this.tasks.find((t) => t.requirementId === reqId && t.stage === 'dev')?.id ?? 'T-001', message: message.trim(), repo: 'demo-app-a', files: [`src/main/java/demo/Change${n}.java`], baseline: `B-${String(n).padStart(2, '0')}`, at: today() }
       req.dev.commits.push(commit)
       req.dev.submitStatus = 'idle'
-      this.touch(req, '关联代码提交', `${commit.id} ${commit.message}（基线 ${commit.baseline}）`)
-      if (req.currentStage === 'dev' || req.currentStage === 'sit') {
-        this.ensureDevGate(req)
-        this.reviewTasks.unshift({ id: `RV-${Date.now().toString().slice(-4)}`, layer: 'Commit', target: `${commit.id} ${commit.message}`, targetId: reqId, ruleVersion: 'CR-JAVA-001 v1.3', baseline: commit.baseline, status: '待执行', issues: 0, attempt: 1, at: now() })
-      }
+      this.touch(req, '关联代码提交', `${commit.id} ${commit.message}（基线 ${commit.baseline}）；新提交使旧审查结论失效，待重新审查`)
+      this.ensureDevGate(req)
+      this.reviewTasks.unshift({ id: `RV-${Date.now().toString().slice(-4)}`, layer: 'Commit', target: `${commit.id} ${commit.message}`, targetId: reqId, ruleVersion: 'CR-JAVA-001 v1.3', baseline: commit.baseline, status: '待执行', issues: 0, attempt: 1, at: now() })
       this.invalidateVersionApprovals(reqId)
+      if (req.sit && (req.sit.passed || req.sit.cases.some((c) => c.status === 'passed' || c.status === 'failed'))) {
+        this.invalidateTestBasis(req, `新增代码提交 ${commit.id}`, this.currentUser.name)
+      }
       this.recomputeGates()
-      return ok(`已关联提交 ${commit.id}，旧审查/定版证据将按当前基线重新核验`)
+      return ok(`已关联提交 ${commit.id}，新提交审查任务待执行；旧审查/定版证据按当前基线重新核验`)
     },
     invalidateVersionApprovals(reqId: string) {
       for (const v of this.versions) {
@@ -768,9 +1054,9 @@ export const useCraftStore = defineStore('craft', {
         issue.status = 'verified'
         issue.history.push({ at: now(), actor: this.currentUser.name, action: '独立复核通过', detail: comment || '复核整改证据有效' })
         this.touch(req, '独立复核通过', `${issue.id} 关闭`)
-        const open = req.dev!.issues.filter((i) => i.status !== 'verified')
-        const rv = this.reviewTasks.find((t) => t.targetId === reqId && t.issues > 0)
-        if (rv) rv.status = open.length ? '已阻断' : '已完成'
+        const openForCommit = req.dev!.issues.filter((i) => i.commitId === issue.commitId && i.status !== 'verified')
+        const rv = this.reviewTasks.find((t) => t.targetId === reqId && t.layer === 'Commit' && t.target.startsWith(`${issue.commitId} `))
+        if (rv) rv.status = openForCommit.length ? '已阻断' : '已完成'
         this.recomputeGates()
         return ok(`${issue.id} 独立复核通过`)
       }
@@ -790,6 +1076,11 @@ export const useCraftStore = defineStore('craft', {
       if (!req.dev.selfTestDone) return fail('自测未完成，不可提测')
       if (!req.dev.integrationTested) return fail('联调未完成，不可提测')
       if (!req.dev.commits.length) return fail('缺少代码提交，不可提测')
+      const latest = req.dev.commits[req.dev.commits.length - 1]
+      const currentReview = this.reviewTasks.find((t) => t.layer === 'Commit' && t.targetId === reqId && t.target.startsWith(`${latest.id} `))
+      if (!currentReview || currentReview.status !== '已完成') {
+        return fail(`当前代码基线 ${latest.id} 尚未完成必要审查（状态：${currentReview?.status ?? '未审查'}），不可提测；请先执行当前基线审查`)
+      }
       req.dev.submitStatus = 'passed'
       req.currentStage = 'sit'
       this.ensureStageData(req, 'sit')
@@ -820,32 +1111,86 @@ export const useCraftStore = defineStore('craft', {
       this.recomputeGates()
       return ok(`${tc.id} 已纳入测试范围，待执行`)
     },
-    recordTestResult(reqId: string, caseId: string, result: 'passed' | 'failed', actual: string): Res {
+    recordTestResult(reqId: string, caseId: string, result: 'passed' | 'failed', actual: string, evidence = ''): Res {
       if (!this.can('test.execute')) return this.deny('登记测试实际结果')
       const req = this.requirements.find((r) => r.id === reqId)
       const tc = req?.sit?.cases.find((c) => c.id === caseId)
       if (!req?.sit || !tc) return fail('用例不存在')
       if (tc.status === 'candidate') return fail('用例候选尚未纳入测试范围，不能直接登记结果')
-      if (!actual.trim()) return fail('请填写实际结果')
+      if (req.sit.basisInvalidated) return fail('测试依据已变化，请先执行测试依据重新核验，再登记结果')
+      if (!actual.trim()) return fail('必须显式填写实际测试结果，不得自动复制预期结果作为通过证据')
+      if (!evidence.trim()) return fail('必须填写测试证据（测试对象/环境/执行记录编号等）')
       tc.actual = actual.trim()
+      tc.evidence = evidence.trim()
       tc.status = result
       tc.executor = this.currentUser.name
-      this.touch(req, '登记测试结果', `${tc.id} → ${result === 'passed' ? '通过' : '失败'}：${actual.trim()}`)
+      tc.executedAt = now()
+      this.touch(req, '登记测试实际结果', `${tc.id}（${req.sit.env} · ${this.currentUser.name}）→ ${result === 'passed' ? '通过' : '失败'}；实际：${actual.trim()}；证据：${evidence.trim()}`)
       if (result === 'failed') {
-        const did = `D-${String(req.sit.defects.length + 1).padStart(2, '0')}`
-        req.sit.defects.push({ id: did, title: `用例 ${tc.id} 执行失败`, severity: '一般', status: 'open' })
+        const existing = req.sit.defects.find((d) => d.caseId === tc.id && d.status !== 'verified')
+        if (!existing) {
+          const did = `D-${String(req.sit.defects.length + 1).padStart(2, '0')}`
+          req.sit.defects.push({ id: did, title: `用例 ${tc.id} 执行失败`, severity: '严重', blocking: true, caseId: tc.id, ownerId: this.actorId, status: 'open', history: [{ at: now(), actor: this.currentUser.name, action: '发现缺陷', detail: `用例 ${tc.id} 实际结果与预期不一致：${actual.trim()}` }] })
+        }
       }
       this.recomputeGates()
-      return ok(`${tc.id} 已登记实际结果：${result === 'passed' ? '通过' : '失败'}`)
+      return ok(`${tc.id} 已登记实际结果与证据：${result === 'passed' ? '通过' : '失败'}`)
+    },
+    confirmDefect(reqId: string, defectId: string, note = '已确认缺陷'): Res {
+      if (!this.can('test.manage') && !this.can('sit.approve')) return this.deny('确认测试缺陷')
+      const req = this.requirements.find((r) => r.id === reqId)
+      const d = req?.sit?.defects.find((x) => x.id === defectId)
+      if (!req?.sit || !d) return fail('缺陷不存在')
+      if (d.status !== 'open') return fail('仅新发现缺陷可确认')
+      d.status = 'confirmed'
+      d.history = d.history ?? []
+      d.history.unshift({ at: now(), actor: this.currentUser.name, action: '确认缺陷', detail: note || '确认缺陷成立' })
+      this.touch(req, '确认缺陷', `${d.id} ${d.title}（阻断缺陷进入修复）`)
+      this.recomputeGates()
+      return ok(`${d.id} 已确认，进入修复`)
+    },
+    fixDefect(reqId: string, defectId: string, note: string): Res {
+      if (!this.can('dev.fix') && !this.can('test.manage')) return this.deny('提交缺陷修复')
+      const req = this.requirements.find((r) => r.id === reqId)
+      const d = req?.sit?.defects.find((x) => x.id === defectId)
+      if (!req?.sit || !d) return fail('缺陷不存在')
+      if (d.status !== 'confirmed') return fail('仅已确认缺陷可提交修复')
+      if (!note.trim()) return fail('请填写修复说明与证据')
+      d.status = 'fixed'
+      d.history = d.history ?? []
+      d.history.unshift({ at: now(), actor: this.currentUser.name, action: '修复提交', detail: note.trim() })
+      this.touch(req, '缺陷修复提交', `${d.id}：${note.trim()}（待在 SIT 内回归并复核关闭）`)
+      this.recomputeGates()
+      return ok(`${d.id} 已提交修复，需回归测试并复核关闭`)
+    },
+    verifyDefect(reqId: string, defectId: string, note = '回归通过并复核关闭'): Res {
+      if (!this.can('sit.approve') && !this.can('review.verify')) return this.deny('复核关闭缺陷')
+      const req = this.requirements.find((r) => r.id === reqId)
+      const d = req?.sit?.defects.find((x) => x.id === defectId)
+      if (!req?.sit || !d) return fail('缺陷不存在')
+      if (d.status !== 'fixed') return fail('缺陷尚未修复，不能复核关闭')
+      const fixer = d.history?.find((h) => h.action === '修复提交')?.actor
+      if (fixer === this.currentUser.name) return fail('职责分离：缺陷修复人不得复核关闭同一缺陷')
+      const caseItem = d.caseId ? req.sit.cases.find((c) => c.id === d.caseId) : undefined
+      if (caseItem && caseItem.status !== 'passed') return fail(`关联用例 ${caseItem.id} 尚未回归通过，不可复核关闭缺陷`)
+      d.status = 'verified'
+      d.history = d.history ?? []
+      d.history.unshift({ at: now(), actor: this.currentUser.name, action: '复核关闭', detail: note || '回归通过，复核关闭' })
+      this.touch(req, '缺陷复核关闭', `${d.id} 回归通过并复核关闭`)
+      this.recomputeGates()
+      return ok(`${d.id} 已复核关闭`)
     },
     passSit(reqId: string): Res {
       if (!this.can('sit.approve')) return this.deny('SIT 准出')
       const req = this.requirements.find((r) => r.id === reqId)
       if (!req?.sit) return fail('SIT 数据不存在')
       if (req.currentStage !== 'sit') return fail('仅 SIT 阶段可准出')
+      if (req.sit.basisInvalidated) return fail(`测试依据已变化（${req.sit.invalidatedReason ?? '规格/变更'}），需重新核验测试结果后方可准出`)
       if (!req.sit.cases.length) return fail('没有测试用例，不可准出')
       const notPassed = req.sit.cases.filter((c) => c.status !== 'passed')
-      if (notPassed.length) return fail(`存在未执行或未通过的用例（${notPassed.map((c) => c.id).join('、')}），不得准出`)
+      if (notPassed.length) return fail(`存在未执行或未通过的用例（${notPassed.map((c) => c.id).join('、')}），不得准出；候选用例不计入通过`)
+      const openDefects = req.sit.defects.filter((d) => d.status !== 'verified')
+      if (openDefects.length) return fail(`存在未闭环缺陷（${openDefects.map((d) => `${d.id}:${d.status === 'open' ? '待确认' : d.status === 'confirmed' ? '待修复' : '待复核'}`).join('、')}），阻断 SIT 准出；用例改为通过不等于缺陷已关闭`)
       req.sit.passed = true
       req.sit.passedAt = today()
       req.sit.reportVersion = req.sit.reportVersion || `SIT-RPT-${req.id}-v${req.rev}`
@@ -853,30 +1198,90 @@ export const useCraftStore = defineStore('craft', {
       req.currentStage = 'uat'
       this.ensureStageData(req, 'uat')
       this.ensureUatGate(req)
-      this.touch(req, 'SIT 准出', `报告 ${req.sit.reportVersion}；进入 UAT`)
+      this.touch(req, 'SIT 准出', `报告 ${req.sit.reportVersion}；缺陷全部闭环；进入 UAT`)
       this.recomputeGates()
       return ok('SIT 准出通过，进入 UAT')
+    },
+    revalidateSit(reqId: string): Res {
+      if (!this.can('test.manage')) return this.deny('测试依据重新核验')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.sit) return fail('SIT 数据不存在')
+      if (!req.sit.basisInvalidated) return fail('当前测试依据未失效，无需重新核验')
+      req.sit.basisInvalidated = false
+      req.sit.invalidatedReason = undefined
+      req.sit.passed = false
+      req.sit.passedAt = undefined
+      req.sit.reportVersion = undefined
+      req.sit.cases.forEach((c) => {
+        if (c.status === 'passed' || c.status === 'failed') {
+          c.status = 'pending'
+          c.actual = undefined
+          c.evidence = undefined
+          c.executor = undefined
+          c.executedAt = undefined
+        }
+      })
+      this.touch(req, '测试依据重新核验', '原通过/失败用例重置为待执行，需按新依据重新登记实际结果与证据')
+      this.recomputeGates()
+      return ok('已按变更后的依据重置受影响用例，请重新执行并登记实际结果')
+    },
+    uatScopedApplicable(req: Requirement): UatData['scenarios'] {
+      if (!req.uat) return []
+      if (req.delivery === '部分交付') return req.uat.scenarios.filter((s) => s.standard !== 'AT02')
+      return req.uat.scenarios
+    },
+    recordUatResult(reqId: string, scenarioId: string, result: 'passed' | 'failed', evidence: string): Res {
+      if (!this.can('uat.confirm')) return this.deny('登记 UAT 业务验收结果')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.uat) return fail('UAT 数据不存在')
+      if (req.currentStage !== 'uat') return fail('仅 UAT 阶段可登记业务验收结果')
+      const scoped = this.uatScopedApplicable(req)
+      const s = scoped.find((x) => x.id === scenarioId)
+      if (!s) {
+        const any = req.uat.scenarios.find((x) => x.id === scenarioId)
+        if (any) return fail(`场景 ${scenarioId} 属于后续交付范围，本次不可确认，保持原验收状态`)
+        return fail('验收场景不存在')
+      }
+      if (!evidence.trim()) return fail('必须填写业务验收证据/说明')
+      s.status = result
+      s.confirmedBy = this.currentUser.name
+      s.evidence = evidence.trim()
+      s.confirmedAt = now()
+      this.touch(req, '登记 UAT 场景结果', `${s.id}（${s.standard} · ${s.scope ?? '当前范围'}）→ ${result === 'passed' ? '通过' : '不通过'}；确认人 ${this.currentUser.name}；证据：${evidence.trim()}`)
+      this.recomputeGates()
+      return ok(`${s.id} 已由 ${this.currentUser.name} 登记为${result === 'passed' ? '通过' : '不通过'}`)
+    },
+    completeUatStage(reqId: string): Res {
+      if (!this.can('uat.confirm')) return this.deny('UAT 当前交付范围准出确认')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req?.uat) return fail('UAT 数据不存在')
+      if (req.currentStage !== 'uat') return fail('仅 UAT 阶段可确认准出')
+      const scoped = this.uatScopedApplicable(req)
+      if (!scoped.length) return fail('缺少当前范围验收场景')
+      const notPassed = scoped.filter((s) => s.status !== 'passed')
+      if (notPassed.length) return fail(`当前交付范围仍有未通过场景（${notPassed.map((s) => s.id).join('、')}），阻断 UAT 准出`)
+      req.uat.confirmed = true
+      req.uat.confirmedBy = this.currentUser.name
+      req.currentStage = 'prep'
+      this.ensureStageData(req, 'prep')
+      this.touch(req, 'UAT 当前范围准出', `${this.currentUser.name} 确认当前交付范围（${scoped.map((s) => s.standard).join('、')}）验收通过；其他交付阶段保持原状态`)
+      this.recomputeGates()
+      return ok('当前交付范围 UAT 验收通过，进入投产准备；未交付分期验收保持原状态')
     },
     confirmUat(reqId: string, evidence: string): Res {
       if (!this.can('uat.confirm')) return this.deny('UAT 业务验收确认')
       const req = this.requirements.find((r) => r.id === reqId)
       if (!req?.uat) return fail('UAT 数据不存在')
       if (req.currentStage !== 'uat') return fail('仅 UAT 阶段可确认业务验收')
-      if (!evidence.trim()) return fail('请填写业务验收证据/说明')
-      req.uat.scenarios.forEach((s) => {
-        if (s.standard !== 'AT02' || (req.delivery !== '部分交付')) {
-          s.status = 'passed'
-          s.confirmedBy = this.currentUser.name
-          s.evidence = evidence.trim()
+      const scoped = this.uatScopedApplicable(req)
+      if (!scoped.length) return fail('缺少当前范围验收场景')
+      for (const s of scoped) {
+        if (s.status !== 'passed') {
+          const res = this.recordUatResult(reqId, s.id, 'passed', evidence)
+          if (!res.ok) return res
         }
-      })
-      req.uat.confirmed = true
-      req.uat.confirmedBy = this.currentUser.name
-      req.currentStage = 'prep'
-      this.ensureStageData(req, 'prep')
-      this.touch(req, 'UAT 业务确认', `${this.currentUser.name} 确认验收通过：${evidence.trim()}`)
-      this.recomputeGates()
-      return ok('UAT 业务验收已确认（DU01 范围），进入投产准备')
+      }
+      return this.completeUatStage(reqId)
     },
     togglePrepMaterial(reqId: string, index: number): Res {
       if (!this.can('prep.complete')) return this.deny('维护交付准备材料')
@@ -894,33 +1299,67 @@ export const useCraftStore = defineStore('craft', {
       if (!req?.prep) return fail('交付准备数据不存在')
       if (!req.prep.materials.every((m) => m.done)) return fail('交付材料存在缺件，准备未完成')
       req.prep.ready = true
+      const targetVersion = req.candidateVersions[0]
       req.prep.units.forEach((u) => {
-        if (u.versionId === 'V1.2.0') u.status = '已验证'
+        // 投产准备只标记待投产，不产生实际投产/验证结果
+        if ((!u.versionId || u.versionId === targetVersion) && u.status !== '已交付' && u.status !== '已验证') {
+          u.status = '待投产'
+        }
       })
-      this.touch(req, '交付准备完成', '交付单元与材料已就绪，等待版本正式范围与投产')
-      return ok('交付准备已完成；正式投产仍以版本授权与验证为准')
+      if (req.delivery === '未计划' || req.delivery === '待交付') req.delivery = '待交付'
+      this.touch(req, '交付准备完成', `交付材料齐备，当前交付单元状态更新为待投产（不改变实际投产/验证结果）；关联版本 ${targetVersion || '未指定'}`)
+      this.recomputeGates()
+      return ok('交付准备已完成，交付单元显示待投产；实际投产与验证仍以版本工作区为准')
+    },
+    submitCloseApproval(reqId: string): Res {
+      if (!this.can('version.verify') && !this.can('req.review')) return this.deny('提交需求关闭审批')
+      const req = this.requirements.find((r) => r.id === reqId)
+      if (!req) return fail('需求不存在')
+      this.ensureStageData(req, 'close')
+      if (req.currentStage !== 'close') return fail('仅全部必要交付单元验证完成后可提交关闭审批')
+      const units = req.prep?.units ?? []
+      if (!units.length || !units.every((u) => u.status === '已交付' || u.status === '已验证') || !req.verify?.closed) {
+        return fail('全部必要交付单元尚未完成实际投产与验证，不可提交关闭审批')
+      }
+      if (req.close!.approval === 'approved') return fail('关闭审批已批准')
+      if (req.close!.approval === 'submitted' || this.approvals.some((a) => a.status === 'pending' && a.onApprove === `req-close:${req.id}`)) return fail('关闭审批已在办理中')
+      req.close!.approval = 'submitted'
+      this.touch(req, '提交关闭审批', '全部必要交付单元已验证，提交关闭审批（需审批人确认）')
+      this.approvals.unshift({ id: `AP-${Date.now().toString().slice(-5)}`, title: `需求关闭审批：${req.id} ${req.title}`, objectType: 'requirement', objectId: req.id, objectLabel: `${req.id} 关闭审批`, requiredRole: 'PM', status: 'pending', requestedBy: this.currentUser.name, requestedAt: now(), detail: `全部 ${units.length} 个交付单元已完成实际投产与验证；归档目录${req.close!.archived ? '已确认' : '未确认'}。`, onApprove: `req-close:${req.id}` })
+      this.notify('需求关闭待审批', `${req.id} 申请关闭，等待研发负责人审批。`, 'info', 'requirement', req.id)
+      return ok('关闭审批已提交，等待研发负责人批准')
     },
     closeRequirement(reqId: string): Res {
       if (!this.can('version.verify') && !this.can('req.review')) return this.deny('关闭需求')
       const req = this.requirements.find((r) => r.id === reqId)
-      if (!req?.verify) return fail('验证数据不存在')
-      if (req.currentStage !== 'verify' && req.currentStage !== 'close') return fail('仅投产验证或关闭阶段可关闭需求')
-      const pendingUnits = req.prep?.units.filter((u) => u.versionId === 'V1.2.0') ?? []
-      const resultMap = req.verify.results
-      const allVerified = pendingUnits.length > 0 && pendingUnits.every((u) => {
-        const r = resultMap.find((x) => x.unitId === u.id)
-        return r?.techDone && r?.bizDone
+      if (!req?.verify || !req.prep) return fail('验证或交付单元数据不存在')
+      if (req.close?.closed) return fail('需求已关闭')
+      if (req.currentStage !== 'close' && req.currentStage !== 'verify') return fail('仅投产验证或关闭阶段可关闭需求')
+      const reasons: string[] = []
+      const units = req.prep.units
+      const unverifiedUnits = units.filter((u) => u.status !== '已交付' && u.status !== '已验证')
+      if (!units.length) reasons.push('缺少交付单元')
+      if (unverifiedUnits.length) reasons.push(`交付单元未完成实际投产/验证：${unverifiedUnits.map((u) => `${u.id}（${u.status}）`).join('、')}`)
+      const notVerifiedResults = units.filter((u) => {
+        const r = req.verify!.results.find((x) => x.unitId === u.id)
+        return !(r?.techDone && r?.bizDone)
       })
-      if (!allVerified || !req.verify.closed) return fail('必需交付单元尚未完成技术/业务验证，部分交付需求不得关闭')
-      req.currentStage = 'close'
-      this.ensureStageData(req, 'close')
-      if (!req.close!.archived) return fail('归档目录未确认，不可关闭需求')
+      if (notVerifiedResults.length) reasons.push(`技术/业务验证未通过：${notVerifiedResults.map((u) => u.id).join('、')}`)
+      if (!req.verify.closed) reasons.push('需求级验证尚未全部闭环')
+      if (!req.close) reasons.push('关闭记录未初始化')
+      if (req.close && !req.close.archived) reasons.push('归档目录未确认')
+      if (req.close?.approval !== 'approved') reasons.push(`关闭审批未批准（当前：${req.close?.approval === 'submitted' ? '待审批' : '未提交'}）`)
+      if (reasons.length) return fail(`需求关闭被拒绝：${reasons.join('；')}。原阶段与正式状态保持不变`)
+      if (req.currentStage !== 'close') {
+        req.currentStage = 'close'
+        this.ensureStageData(req, 'close')
+      }
       req.close!.closed = true
       req.close!.closedAt = now()
-      req.close!.summary = req.close!.summary || `${req.title} 已完成全部交付单元验证并关闭。`
+      req.close!.summary = req.close!.summary || `${req.title} 全部必要交付单元完成实际投产与验证并关闭。`
       req.delivery = '已验证'
       req.quality = '通过'
-      this.touch(req, '需求关闭', '全部必要交付单元验证通过、归档完成，合法关闭')
+      this.touch(req, '需求关闭', `全部 ${units.length} 个必要交付单元验证通过、归档完成、关闭审批（${req.close!.approvedBy ?? '审批人'}）批准，合法关闭`)
       this.recomputeGates()
       return ok('需求已关闭')
     },
@@ -957,11 +1396,8 @@ export const useCraftStore = defineStore('craft', {
       }
       ch.status = 'approved'
       if (req.analysis) req.analysis.reviewStatus = 'none'
-      if (req.design) {
-        req.design.coverageChecked = false
-        req.design.reviewStatus = 'none'
-      }
-      this.touch(req, '变更批准生效', `${ch.id} ${ch.title}：形成新基线，原分析/设计评审与受影响证据标记待重验`)
+      this.touch(req, '变更批准生效', `${ch.id} ${ch.title}：形成新基线；影响规格/设计覆盖与评审/任务/测试依据/UAT/版本测试定版，受影响证据待重验`)
+      this.invalidateAffectedByAnalysisChange(req, `需求变更 ${ch.id} ${ch.title}`)
       for (const v of this.versions) {
         if (v.formalReqIds.includes(req.id) && v.programApproved && v.programApprovedBaseline !== this.versionBaseline(v)) {
           this.invalidateVersionApprovals(req.id)
@@ -969,7 +1405,7 @@ export const useCraftStore = defineStore('craft', {
       }
       this.ensureAnalysisGate(req)
       this.recomputeGates()
-      return ok('变更已批准，新基线生效；旧历史保留，受影响门禁待重新核验')
+      return ok('变更已批准，新基线生效；受影响设计/测试/UAT/版本定版已识别并待重新核验，旧历史保留')
     },
     archiveRequirement(reqId: string): Res {
       if (!this.can('prep.complete') && !this.can('req.review')) return this.deny('确认归档目录')
@@ -1014,6 +1450,7 @@ export const useCraftStore = defineStore('craft', {
         const u = r.prep?.units.find((x) => x.id === unitId)
         if (u) {
           reqId = r.id
+          if (u.versionId && u.versionId !== v.id) return fail(`交付单元 ${unitId} 当前关联版本为 ${u.versionId}，不能直接纳入 ${v.id}；请先在对应需求调整交付版本`)
           u.versionId = v.id
         }
       }
@@ -1027,13 +1464,16 @@ export const useCraftStore = defineStore('craft', {
       this.recomputeGates()
       return ok(`已将 ${unitId} 加入正式范围；请锁定范围或发起审批确认`)
     },
-    removeFromFormalScope(versionId: string, unitId: string): Res {
+    removeFromFormalScope(versionId: string, unitId: string, residualNote = ''): Res {
       if (!this.can('version.scope')) return this.deny('移出正式范围')
       const v = this.versions.find((x) => x.id === versionId)
       if (!v) return fail('版本不存在')
       if (v.scopeLocked) return fail('正式范围已锁定，移出需通过变更与代码核验')
       const idx = v.formalUnitIds.indexOf(unitId)
       if (idx < 0) return fail('交付单元不在正式范围')
+      if (!residualNote.trim()) return fail('移出交付范围前必须核验实际程序制品及残留代码，并填写核验说明')
+      v.residualChecks = v.residualChecks ?? {}
+      v.residualChecks[unitId] = `${residualNote.trim()}（${this.currentUser.name} · ${now()}）`
       v.formalUnitIds.splice(idx, 1)
       const stillUsed = this.requirements.some((r) => r.prep?.units.some((u) => u.id === unitId) && this.versions.some((ver) => ver.id !== versionId && ver.formalUnitIds.includes(unitId)))
       if (!stillUsed) {
@@ -1047,7 +1487,7 @@ export const useCraftStore = defineStore('craft', {
       }
       const remainingReqUnits = this.versions.find((x) => x.id === versionId)!.formalUnitIds
       v.formalReqIds = this.requirements.filter((r) => (r.prep?.units ?? []).some((u) => remainingReqUnits.includes(u.id))).map((r) => r.id)
-      this.pushHistory(v, '范围移出', `${unitId} 已从台账范围移出；仅台账移出不代表实际代码已移除`)
+      this.pushHistory(v, '范围移出', `${unitId} 已从台账范围移出；实际程序制品/残留代码核验：${residualNote.trim()}`)
       this.recomputeGates()
       return ok(`${unitId} 已移出范围（台账层面），实际代码残留仍需核验`)
     },
@@ -1101,6 +1541,14 @@ export const useCraftStore = defineStore('craft', {
       v.materialVersion = `v${maj}.${(min || 0) + 1}`
       v.materialReviewed = false
       v.materialApproved = false
+      if (v.itsm.status === '已授权') {
+        v.itsm.status = '已失效'
+        const itsmNode = v.nodes.find((n) => n.key === 'itsm')
+        if (itsmNode) {
+          itsmNode.status = 'invalid'
+          itsmNode.note = '材料/脚本变更后授权依据变化，需重新核验授权'
+        }
+      }
       const node = v.nodes.find((n) => n.key === 'material')
       if (node) {
         node.status = 'invalid'
@@ -1185,12 +1633,12 @@ export const useCraftStore = defineStore('craft', {
       this.recomputeGates()
       return ok('ITSM 正式授权已登记（模拟），就绪门禁重新核验')
     },
-    recordExecution(versionId: string, outcome: '全部成功' | '部分成功', note: string): Res {
+    recordExecution(versionId: string, outcome: '全部成功' | '部分成功' | '执行失败', note: string): Res {
       if (!this.can('version.execute')) return this.deny('登记投产执行记录')
       const v = this.versions.find((x) => x.id === versionId)
       if (!v) return fail('版本不存在')
       if (!this.versionReady(v)) return fail(`版本未就绪或授权/定版已失效，不可执行：${this.versionBlockers(v).join('；')}`)
-      if (v.execution && v.execution.status !== '未执行' && v.execution.status !== '已回退') return fail('已登记执行结果，重复执行需先完成异常回退/补偿并重新授权')
+      if (v.execution && !['未执行', '已回退', '回退失败'].includes(v.execution.status)) return fail('已登记执行结果，重复执行需先完成异常回退/补偿并重新授权')
       if (!note.trim()) return fail('请填写执行记录说明（合成）')
       const attempts = (v.execution?.attempts ?? 0) + 1
       if (v.verification) {
@@ -1202,25 +1650,46 @@ export const useCraftStore = defineStore('craft', {
         verifyNode.status = 'pending'
         verifyNode.note = '待执行成功后的独立技术/业务验证'
       }
-      v.execution = { runbookVersion: `RB-${v.id}-${v.materialVersion}`, status: outcome, actualScope: [...v.formalUnitIds], attempts, note: note.trim(), at: now() }
+      const actualScope = outcome === '全部成功' ? [...v.formalUnitIds] : v.formalUnitIds.slice(0, Math.max(0, v.formalUnitIds.length - 1))
+      const failedUnitIds = outcome === '全部成功' ? [] : v.formalUnitIds.filter((id) => !actualScope.includes(id))
+      v.execution = { runbookVersion: `RB-${v.id}-${v.materialVersion}`, status: outcome, actualScope, failedUnitIds, attempts, note: note.trim(), at: now() }
       const node = v.nodes.find((n) => n.key === 'execute')
       if (node) {
         node.status = outcome === '全部成功' ? 'done' : 'blocked'
-        node.note = outcome === '全部成功' ? `第 ${attempts} 次尝试模拟执行全部成功，待独立验证` : `部分成功（第 ${attempts} 次尝试）：需异常处置/回退补偿与恢复验证，不得验证或关闭`
+        node.note =
+          outcome === '全部成功'
+            ? `第 ${attempts} 次尝试模拟执行全部成功，实际范围 ${actualScope.join('、')}，待独立验证`
+            : outcome === '部分成功'
+              ? `部分成功（第 ${attempts} 次尝试）：实际范围 ${actualScope.join('、') || '未形成完整交付单元'}；未覆盖 ${failedUnitIds.join('、') || '部分步骤'}，需异常处置/回退补偿与恢复验证，不得验证或关闭`
+              : `执行失败（第 ${attempts} 次尝试）：实际范围 ${actualScope.join('、') || '无'}；需回退/补偿与重新授权执行，不得验证或关闭`
       }
-      this.pushHistory(v, '投产执行记录（模拟）', `第 ${attempts} 次尝试 · ${outcome}：${note.trim()}；实际范围 ${v.formalUnitIds.join('、')}`)
+      this.pushHistory(v, '投产执行记录（模拟）', `第 ${attempts} 次尝试 · ${outcome}：${note.trim()}；实际范围 ${actualScope.join('、') || '无完整单元'}${failedUnitIds.length ? `；失败/未完成单元 ${failedUnitIds.join('、')}` : ''}`)
       this.recomputeGates()
-      return ok(`已登记模拟执行结果：${outcome}（第 ${attempts} 次尝试）`)
+      return ok(`已登记模拟执行结果：${outcome}（第 ${attempts} 次尝试，实际范围 ${actualScope.join('、') || '无完整单元'}）`)
     },
-    rollbackVersion(versionId: string, note: string): Res {
+    rollbackVersion(versionId: string, note: string, outcome: '回退成功' | '回退失败' = '回退成功'): Res {
       if (!this.can('version.execute')) return this.deny('登记版本回退/补偿')
       const v = this.versions.find((x) => x.id === versionId)
       if (!v) return fail('版本不存在')
-      if (!v.execution || v.execution.status === '未执行') return fail('尚未执行，无需回退')
-      if (v.execution.status !== '部分成功' && v.execution.status !== '全部成功') return fail('当前执行状态不可回退')
+      if (!v.execution || ['未执行', '已回退'].includes(v.execution.status)) return fail('当前没有可回退的执行记录')
+      if (!['部分成功', '执行失败', '全部成功', '回退失败'].includes(v.execution.status)) return fail('当前执行状态不可回退')
       if (!note.trim()) return fail('请填写回退/补偿与恢复说明')
+      if (outcome === '回退失败') {
+        v.execution.status = '回退失败'
+        v.execution.note = `${v.execution.note.split('；回退/补偿：')[0]}；回退失败：${note.trim()}；需继续补偿/人工处置，不得验证或关闭`
+        v.verification = { results: [], closed: false }
+        const execNode = v.nodes.find((n) => n.key === 'execute')
+        if (execNode) {
+          execNode.status = 'blocked'
+          execNode.note = '回退失败：需继续补偿/人工处置并重新核验，不得验证或关闭'
+        }
+        this.pushHistory(v, '投产执行回退失败（模拟）', `${note.trim()}；需继续补偿/处置，保留实际执行历史`)
+        this.notify('版本回退失败', `${v.id} 回退失败，需继续补偿/人工处置后再验证。`, 'warning', 'version', v.id)
+        this.recomputeGates()
+        return ok('已登记回退失败；需继续补偿/处置，系统未将版本状态标记为成功')
+      }
       v.execution.status = '已回退'
-      v.execution.note = `${v.execution.note}；回退/补偿：${note.trim()}`
+      v.execution.note = `${v.execution.note.split('；回退/补偿：')[0]}；回退/补偿：${note.trim()}`
       v.verification = { results: [], closed: false }
       v.itsm.status = '已失效'
       v.itsm.source = `${v.itsm.source ?? '模拟 ITSM'} / 执行异常回退后需重新授权`
@@ -1244,45 +1713,45 @@ export const useCraftStore = defineStore('craft', {
       this.recomputeGates()
       return ok('已登记回退/补偿；原授权失效，需重新登记正式授权并执行成功后才能验证与关闭')
     },
-    verifyVersionUnit(versionId: string, unitId: string, tech: boolean, biz: boolean, evidence: string): Res {
+    verifyVersionUnit(versionId: string, unitId: string, tech: boolean, biz: boolean, evidence: string, techStatus?: '通过' | '失败' | '待验证' | '延迟验证', bizStatus?: '通过' | '失败' | '待验证' | '延迟验证'): Res {
       if (!this.can('version.verify')) return this.deny('独立投产验证')
       const v = this.versions.find((x) => x.id === versionId)
       if (!v) return fail('版本不存在')
       if (!v.execution || v.execution.status === '未执行') return fail('尚未登记投产执行结果，不可验证')
       if (v.execution.status !== '全部成功') return fail(`当前执行状态为「${v.execution.status}」，必须先完成回退/补偿、重新授权并执行成功，不得验证或关闭`)
       if (!v.formalUnitIds.includes(unitId)) return fail('交付单元不在本版本正式范围')
+      if (!v.execution.actualScope.includes(unitId)) return fail('交付单元不在实际执行范围，验证范围必须对应实际发布范围')
       if (!evidence.trim()) return fail('请填写验证证据（合成）')
+      const tStatus = techStatus ?? (tech ? '通过' : '待验证')
+      const bStatus = bizStatus ?? (biz ? '通过' : '待验证')
+      const techPass = tStatus === '通过'
+      const bizPass = bStatus === '通过'
       if (!v.verification) v.verification = { results: [], closed: false }
       const existing = v.verification.results.find((r) => r.unitId === unitId)
-      if (existing) Object.assign(existing, { tech, biz, evidence: evidence.trim(), verifiedBy: this.currentUser.name })
-      else v.verification.results.push({ unitId, tech, biz, evidence: evidence.trim(), verifiedBy: this.currentUser.name })
-      let reqId = ''
+      const patch = { tech: techPass, biz: bizPass, techStatus: tStatus, bizStatus: bStatus, evidence: evidence.trim(), verifiedBy: this.currentUser.name, verifiedAt: now() }
+      if (existing) Object.assign(existing, patch)
+      else v.verification.results.push({ unitId, ...patch })
       for (const r of this.requirements) {
         const u = r.prep?.units.find((x) => x.id === unitId)
         if (u) {
-          reqId = r.id
-          if (tech && biz) {
+          // 记录该交付单元在需求侧的技术/业务验证结果（分别记录身份与证据）
+          this.ensureStageData(r, 'verify')
+          if (r.verify) {
+            const res = r.verify.results.find((x) => x.unitId === unitId)
+            if (res) Object.assign(res, { techDone: techPass, bizDone: bizPass, techStatus: tStatus, bizStatus: bStatus, evidence: evidence.trim(), verifiedBy: this.currentUser.name, verifiedAt: now() })
+            else r.verify.results.push({ unitId, techDone: techPass, bizDone: bizPass, techStatus: tStatus, bizStatus: bStatus, evidence: evidence.trim(), verifiedBy: this.currentUser.name, verifiedAt: now() })
+            if (r.verify.actualVersion && r.verify.actualVersion !== v.id) r.verify.actualVersion = `${r.verify.actualVersion}、${v.id}`
+            else r.verify.actualVersion = v.id
+          }
+          if (techPass && bizPass) {
             u.status = '已交付'
-            this.ensureStageData(r, 'verify')
-            if (r.verify) {
-              const res = r.verify.results.find((x) => x.unitId === unitId)
-              if (res) Object.assign(res, { techDone: tech, bizDone: biz, evidence: evidence.trim(), verifiedBy: this.currentUser.name })
-              r.verify.actualVersion = v.id
-              const applicable = r.verify.results.filter((x) => {
-                const unit = r.prep?.units.find((uu) => uu.id === x.unitId)
-                return unit?.versionId === v.id
-              })
-              r.verify.closed = applicable.length > 0 && applicable.every((x) => x.techDone && x.bizDone)
-              if (r.verify.closed) {
-                r.delivery = '已验证'
-                r.currentStage = 'close'
-                this.ensureStageData(r, 'close')
-                this.pushHistory(r, '投产验证通过', `${v.id} 交付单元 ${unitId} 技术/业务验证完成`)
-                if (!this.gates.some((g) => g.objectId === r.id && g.compute === 'requirement-verify')) {
-                  this.gates.push({ id: `G-${r.id.slice(-3)}-VER`, objectType: 'requirement', objectId: r.id, stage: '投产验证', rule: '独立投产验证', compute: 'requirement-verify', status: '待检查', basis: v.id, evidence: '', ownerId: 'u-shen', due: r.plannedEnd, reason: '', blocking: true, waivable: false, history: [] })
-                }
-              }
-            }
+            this.pushHistory(r, '交付单元验证通过', `${v.id} 交付单元 ${unitId} 技术验证（${this.currentUser.name}）与业务验证通过，证据：${evidence.trim()}`)
+          } else {
+            this.pushHistory(r, '交付单元验证未完成', `${v.id} 交付单元 ${unitId}：技术${tStatus} / 业务${bStatus}；验证人 ${this.currentUser.name}`)
+          }
+          this.refreshRequirementDelivery(r)
+          if (!this.gates.some((g) => g.objectId === r.id && g.compute === 'requirement-verify')) {
+            this.gates.push({ id: `G-${r.id.slice(-3)}-VER`, objectType: 'requirement', objectId: r.id, stage: '投产验证', rule: '独立投产验证', compute: 'requirement-verify', status: '待检查', basis: v.id, evidence: '', ownerId: 'u-shen', due: r.plannedEnd, reason: '', blocking: true, waivable: false, history: [] })
           }
         }
       }
@@ -1298,14 +1767,18 @@ export const useCraftStore = defineStore('craft', {
           node.note = '全部发布单元技术/业务验证通过'
         }
         this.pushHistory(v, '独立投产验证通过', `${v.formalUnitIds.length} 个交付单元验证完成`)
+      } else {
+        v.verification.closed = false
       }
       this.recomputeGates()
-      return ok(allDone ? '全部交付单元验证通过，可关闭版本' : `已记录 ${unitId} 验证结果，仍有单元待验证`)
+      return ok(allDone ? '全部交付单元验证通过，可关闭版本' : `已记录 ${unitId} 验证结果（技术${tStatus}/业务${bStatus}），仍有单元待验证或未通过`)
     },
     closeVersion(versionId: string): Res {
       if (!this.can('version.close')) return this.deny('关闭版本')
       const v = this.versions.find((x) => x.id === versionId)
       if (!v) return fail('版本不存在')
+      if (v.status === '已关闭') return fail('版本已关闭')
+      if (!v.execution || v.execution.status !== '全部成功') return fail('执行尚未全部成功（或已回退/部分成功/失败），不得关闭版本')
       if (!v.verification?.closed) return fail('存在部分交付或未完成的必需验证，不得整体关闭')
       if (v.verification.results.some((r) => !r.tech || !r.biz)) return fail('存在未验证通过的发布单元')
       const node = v.nodes.find((n) => n.key === 'close')
@@ -1316,6 +1789,18 @@ export const useCraftStore = defineStore('craft', {
       v.status = '已关闭'
       this.pushHistory(v, '版本关闭', '全部发布单元验证通过，证据包固定')
       return ok('版本已关闭')
+    },
+    requestWindowChange(versionId: string, newDate: string, reason: string): Res {
+      if (!this.can('version.scope')) return this.deny('提交投产窗口调整申请')
+      const v = this.versions.find((x) => x.id === versionId)
+      if (!v) return fail('版本不存在')
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate)) return fail('请选择有效的预览日期')
+      if (newDate === v.window) return fail('新日期与原窗口相同')
+      if (v.status === '已关闭') return fail('版本已关闭，不可调整窗口')
+      if (this.approvals.some((a) => a.status === 'pending' && a.onApprove === `window-change:${versionId}:${newDate}`)) return fail('相同窗口调整已在审批中')
+      this.approvals.unshift({ id: `AP-${Date.now().toString().slice(-5)}`, title: `版本窗口调整审批：${v.id} → ${newDate}`, objectType: 'version', objectId: v.id, objectLabel: `${v.id} 投产窗口`, requiredRole: 'PM', status: 'pending', requestedBy: this.currentUser.name, requestedAt: now(), detail: `原因：${reason || '窗口调整'}；原窗口 ${v.window} → 新窗口 ${newDate}；影响定版节点、ITSM授权期限、执行/验证安排及相关需求计划；批准前正式窗口不变。`, onApprove: `window-change:${v.id}:${newDate}` })
+      this.pushHistory(v, '提交窗口调整申请', `${v.window} → ${newDate}：${reason || '计划调整'}；批准前正式窗口不变`)
+      return ok('窗口调整申请已提交审批；批准前正式窗口与历史计划保持不变')
     },
     requestReversion(versionId: string, reason: string): Res {
       if (!this.can('version.reversion')) return this.deny('申请重定版')
@@ -1351,6 +1836,13 @@ export const useCraftStore = defineStore('craft', {
         const req = this.requirements.find((r) => r.id === task.targetId)
         return req?.dev?.commits.length ? `commit-${req.dev.commits[req.dev.commits.length - 1].id}` : 'commit-none'
       }
+      if (task.targetType === 'team') return 'team-capacity-1'
+      const m = this.maintenances.find((x) => x.id === task.targetId)
+      if (m) return `maintenance-${m.id}-${m.scriptVersion}-${m.reviewValid ? 'reviewed' : 'unreviewed'}-${m.authStatus}`
+      const inc = this.incidents.find((x) => x.id === task.targetId)
+      if (inc) return `incident-${inc.id}-${inc.timeline.length}-${inc.status}`
+      const prob = this.problems.find((x) => x.id === task.targetId)
+      if (prob) return `problem-${prob.id}-${prob.rootCauseStatus}-${prob.fixReqId ?? 'nofix'}`
       return 'production-1'
     },
     isAiExpired(task: AiTask): boolean {
@@ -1380,34 +1872,65 @@ export const useCraftStore = defineStore('craft', {
       return fail(mode === 'failed' ? 'AI 模拟任务执行失败，未产生候选，可重试或取消' : 'AI 模拟任务已取消，未产生候选')
     },
     aiTitle(type: AiType): string {
-      return ({ 'question-detect': '识别需求疑问', 'spec-diff': '生成规格差异候选', 'task-split': '拆解研发任务', 'design-coverage': '设计覆盖检查', 'test-cases': '生成测试用例候选', 'version-readiness': '分析版本就绪风险', 'code-review': '生成 Review 复核候选', retro: '生成复盘行动候选' } as Record<AiType, string>)[type]
+      return ({ 'question-detect': '识别需求疑问', 'minutes-analyze': '分析沟通纪要与歧义', 'spec-generate': '生成规格与验收标准候选', 'spec-diff': '生成规格差异候选', feasibility: '可行性与立项材料候选', 'task-split': '拆解研发任务', 'design-draft': '生成技术设计候选', 'design-coverage': '设计覆盖检查', 'dev-context': '生成实施上下文与代码候选', 'code-review': '生成 Review 复核候选', 'test-cases': '生成测试用例候选', 'sit-regression': '分析测试覆盖与回归范围', 'uat-scenarios': '生成业务验收场景', 'prep-materials': '分析交付范围与材料缺件', 'verify-analyze': '分析验证结果差异与缺口', 'close-summary': '生成需求总结与知识改进候选', 'version-readiness': '分析版本就绪风险', 'team-advice': '人员推荐与培养建议', 'maintenance-plan': '生成维护方案与回退候选', retro: '生成复盘行动候选' } as Record<AiType, string>)[type]
     },
     aiStage(type: AiType): string {
-      return ({ 'question-detect': '接收/分析', 'spec-diff': '分析', 'task-split': '计划', 'design-coverage': '设计', 'test-cases': 'SIT/UAT', 'version-readiness': 'ITSM 与就绪', 'code-review': '开发/代码审查', retro: '复盘与改进' } as Record<AiType, string>)[type]
+      return ({ 'question-detect': '接收/分析', 'minutes-analyze': '分析', 'spec-generate': '分析', 'spec-diff': '分析', feasibility: '立项', 'task-split': '计划', 'design-draft': '设计', 'design-coverage': '设计', 'dev-context': '开发', 'code-review': '开发/代码审查', 'test-cases': 'SIT/UAT', 'sit-regression': 'SIT', 'uat-scenarios': 'UAT', 'prep-materials': '投产准备', 'verify-analyze': '投产验证', 'close-summary': '关闭', 'version-readiness': 'ITSM 与就绪', 'team-advice': '团队资源', 'maintenance-plan': '生产维护', retro: '复盘与改进' } as Record<AiType, string>)[type]
     },
     aiMaterials(type: AiType, targetType: string, targetId: string): string[] {
       const req = this.requirements.find((r) => r.id === targetId)
-      if (type === 'question-detect') return [req?.rawMaterial ? `${req.upstream} 原始材料` : '需求草稿', '规格草稿']
+      if (type === 'question-detect' || type === 'minutes-analyze') return [req?.rawMaterial ? `${req.upstream} 原始材料/纪要` : '需求草稿', '规格草稿']
+      if (type === 'spec-generate') return ['原始材料', '业务规则与已确认疑问']
       if (type === 'spec-diff') return ['原始材料', '当前规格与疑问答复']
+      if (type === 'feasibility') return ['规格与验收标准', '技术约束与资源信息']
       if (type === 'task-split') return ['规格与验收标准', '团队容量日历']
+      if (type === 'design-draft') return ['规格条目', '验收标准', '现有设计草稿']
       if (type === 'design-coverage') return ['规格条目', '设计文档']
-      if (type === 'test-cases') return ['规格条目', '验收标准', '设计基线']
+      if (type === 'dev-context') return ['当前任务与规格', '设计与接口约束', '当前代码提交']
+      if (type === 'test-cases' || type === 'sit-regression') return ['规格条目', '验收标准', '设计基线']
+      if (type === 'uat-scenarios') return ['规格与验收标准', '当前交付范围']
+      if (type === 'prep-materials') return ['交付单元与材料清单', '候选版本信息']
+      if (type === 'verify-analyze') return ['实际执行范围与验证结果', '交付单元']
+      if (type === 'close-summary') return ['需求历史与交付验证记录']
       if (type === 'version-readiness') return ['版本范围与门禁', '当前门禁核验结果']
       if (type === 'code-review') return ['当前 Commit 差异', '专业规则 CR-JAVA-001']
+      if (type === 'team-advice') return ['团队成员档案/能力', '容量日历与任务成果']
+      if (type === 'maintenance-plan') return ['维护申请与对象范围', '脚本与当前参数']
       return ['INC-001 时间线', 'PRB-001 根因记录']
     },
     buildAiOutputs(type: AiType, targetId: string): AiOutput[] {
       const req = this.requirements.find((r) => r.id === targetId)
       const mk = (idx: number, title: string, detail: string, extra: Partial<AiOutput>): AiOutput => ({ id: `OUT-${idx + 1}`, title, detail, sources: [], facts: [], assumptions: [], gaps: [], ...extra })
-      if (type === 'question-detect') {
+      if (type === 'question-detect' || type === 'minutes-analyze') {
         const existing = new Set(req?.analysis?.questions.map((q) => q.text) ?? [])
         const candidates = [
           { title: '“库存状态”字典口径未明确', detail: '原文仅描述按库存状态筛选，未指定字典版本及是否包含“冻结中”“待复核”。', blocking: true, question: '“库存状态”字典口径采用哪一套？是否包含“冻结中”与“待复核”？' },
           { title: '“统计日期”取值时点未明确', detail: '未说明统计日期按业务日终还是账务日切时点取值。', blocking: false, question: '“统计日期”采用业务日终时点还是账务日切时点？' },
           { title: '筛选条件的组合逻辑未说明', detail: '库存状态与统计日期是同时满足还是可独立查询未明确。', blocking: false, question: '库存状态与统计日期筛选项采用“同时满足”还是可独立查询？' },
         ].filter((c) => !existing.has(c.question))
-        if (!candidates.length) return [mk(0, '未发现新的阻断疑问', '已采纳的疑问覆盖当前原文歧义；可继续补充规格或提交评审。', { sources: [req?.upstream ?? '原始材料'], facts: ['当前疑问列表已包含识别结果'], assumptions: [], gaps: [], actionable: 'advice' })]
-        return candidates.map((c, i) => mk(i, c.title, c.detail, { sources: [`${req?.upstream ?? '原始材料'} 原文段落`], facts: ['原始需求文本存在歧义'], assumptions: ['以业务主数据字典为准'], gaps: ['缺少明确口径'], actionable: 'question', payload: { blocking: c.blocking, question: c.question } }))
+        const qOutputs = candidates.map((c, i) => mk(i, c.title, c.detail, { sources: [`${req?.upstream ?? '原始材料'} 原文段落`], facts: ['原始需求文本存在歧义'], assumptions: ['以业务主数据字典为准'], gaps: ['缺少明确口径'], actionable: 'question' as const, payload: { blocking: c.blocking, question: c.question } }))
+        if (type === 'minutes-analyze') {
+          return [
+            mk(0, '沟通纪要与待确认事项摘要（候选）', `基于「${req?.title ?? '当前需求'}」原始材料整理：已提取业务目标、范围与待确认口径；未确认内容不作为规格结论，需业务答复并确认。`, { sources: [`${req?.upstream ?? '原始材料'} 沟通纪要/原始材料`], facts: ['纪要包含业务目标、范围与待确认口径'], assumptions: ['以业务主数据字典为准'], gaps: ['缺少业务确认人与确认期限'], actionable: 'advice' }),
+            ...qOutputs.map((o, i) => ({ ...o, id: `OUT-${i + 2}` })),
+          ]
+        }
+        if (!qOutputs.length) return [mk(0, '未发现新的阻断疑问', '已采纳的疑问覆盖当前原文歧义；可继续补充规格或提交评审。', { sources: [req?.upstream ?? '原始材料'], facts: ['当前疑问列表已包含识别结果'], assumptions: [], gaps: [], actionable: 'advice' })]
+        return qOutputs
+      }
+      if (type === 'spec-generate' && req) {
+        const specs = req.analysis?.specs ?? []
+        const nextId = `S${String(specs.length + 1).padStart(2, '0')}`
+        const ruleText = req.analysis?.rules?.join('；') || req.rawMaterial?.excerpt?.slice(0, 80) || '按原始材料执行业务规则'
+        return [
+          mk(0, `${nextId} 规格与验收标准候选`, `补充结构化规格：系统应支持「${req.title}」；业务规则：${ruleText}；输入校验、异常提示与结果可追溯。同步生成可验证验收标准。`, { sources: [`${req.upstream} 原始材料`, '业务规则', '已确认疑问答复'], facts: ['基于现有业务规则与原始材料生成'], assumptions: ['沿用现有权限与数据口径'], gaps: ['需人工复核异常分支'], actionable: 'spec-new', payload: { specTitle: `${req.title} 业务规则与异常处理`, specText: `系统应支持「${req.title}」的完整业务规则：${ruleText}；输入校验、异常提示与结果可追溯。`, acText: `验证「${req.title}」正常、异常与边界场景均符合 ${nextId} 且结果可追溯。`, sourceRef: req.upstream } }),
+        ]
+      }
+      if (type === 'feasibility' && req) {
+        return [
+          mk(0, '技术方案对比（候选 A/B）', '方案 A：在现有服务内扩展，改动小、复用现有组件与数据模型，估算 8～12 人日，风险低；方案 B：独立服务实现，周期长、运维成本高。建议方案 A，但需确认口径与跨系统依赖。', { sources: ['规格条目', '现有系统模块与环境依赖'], facts: ['系统 A 已有对账工作台与筛选组件'], assumptions: ['复用现有部署与权限模型'], gaps: ['未包含性能压测与跨系统依赖确认'], actionable: 'project-draft', payload: { feasibility: '备选方案对比：方案 A 在现有服务内扩展（推荐，改动小、复用现有组件，风险低）；方案 B 独立服务（周期长、运维成本高）。', estimates: '方案 A：8～12 人日（分析 2、开发 4、测试 3、投产 1）' } }),
+          mk(1, '立项申请材料草案', `立项申请：背景 ${req.analysis?.overview || req.title}；范围 ${req.analysis?.scope || '按规格范围'}；风险：业务口径待确认、跨系统依赖待核验；资源：研发一组，候选版本 ${req.candidateVersions.join('、') || '待定'}。`, { sources: ['分析规格与立项要求'], facts: ['需求已通过分析评审'], assumptions: ['资源可用性以计划预演为准'], gaps: ['缺少业务投入确认'], actionable: 'project-draft', payload: { materialNote: 'AI 立项申请材料草稿（合成）' } }),
+        ]
       }
       if (type === 'spec-diff') {
         const q = req?.analysis?.questions.find((x) => x.answer) ?? null
@@ -1425,13 +1948,28 @@ export const useCraftStore = defineStore('craft', {
           mk(2, '筛选联调与边界验证', '联调组合筛选与空结果场景并补充验证记录。估算 8h，建议负责人 陈工（注意：本周陈工容量已满，将产生 8h 冲突）。', { sources: ['AT01', 'AT02'], facts: ['陈工在 2026-12-21 周已分配 32h，可用容量 32h'], assumptions: [], gaps: ['需协调资源或调整负责人'], actionable: 'task', payload: { title: '筛选联调与边界验证', ownerId: 'u-chen', estimateH: 8, stage: 'dev', deliverable: '联调记录', acceptance: '组合筛选场景验证通过', start: '2026-12-24', end: '2026-12-25', conflict: true } }),
         ]
       }
+      if (type === 'design-draft' && req) {
+        const specs = req.analysis?.specs ?? []
+        const sections = specs.length
+          ? specs.map((s) => ({ title: `${s.id} ${s.title}设计`, content: `针对「${s.id}」设计：${s.text}；包含接口、数据、事务/异常处理与回退逻辑，并映射验收标准 ${req.analysis?.acs.filter((a) => a.specIds.includes(s.id)).map((a) => a.id).join('/') || '对应 AT'}。` }))
+          : [{ title: '总体设计', content: `针对「${req.title}」的架构、接口、数据与异常设计草稿。` }]
+        return [
+          mk(0, '技术设计草稿（方案 A）', `覆盖规格 ${specs.map((s) => s.id).join('、') || '当前规格'}，包含架构、接口、数据、事务、异常与回退设计；作为草稿，需人工编辑与评审。`, { sources: specs.map((s) => `${s.id} ${s.title}`).concat(['系统模块与环境依赖']), facts: ['覆盖全部结构化规格条目'], assumptions: ['复用现有接口与筛选组件'], gaps: ['性能容量与跨系统依赖需人工补充'], actionable: 'design-draft', payload: { summary: `技术设计草稿（AI 候选）：覆盖 ${specs.map((s) => `${s.id} ${s.title}`).join('、') || '当前需求'}，说明架构、接口、数据与异常设计。`, sections, impacts: specs.map((s) => `${s.title}相关模块`) } }),
+          mk(1, '方案比较（候选 B）', '方案 B：新增独立适配层并异步汇总；解耦好但引入额外部署与一致性复杂度，建议不在本期采用。', { sources: ['规格条目'], facts: [], assumptions: ['当前交付窗口有限'], gaps: [], actionable: 'advice' }),
+        ]
+      }
       if (type === 'design-coverage') {
         const specs = req?.analysis?.specs ?? []
-        const designText = JSON.stringify(req?.design ?? {})
-        const missing = specs.filter((s) => !designText.includes(s.id))
+        const missing = req ? this.designMissingSpecs(req) : []
         return [
-          mk(0, missing.length ? `覆盖缺口：${missing.map((s) => s.id).join('、')} 未在设计章节显式引用` : '规格条目均已在设计中引用', missing.length ? '设计章节未逐条引用规格编号，建议补充覆盖映射与异常场景说明。' : '覆盖检查通过，可提交设计评审。', { sources: specs.map((s) => `${s.id} ${s.title}`).concat(['设计文档']), facts: ['逐条比对规格条目与设计章节'], assumptions: ['设计覆盖以当前规格版本为准'], gaps: missing.length ? [`缺少 ${missing.map((s) => s.id).join('、')} 的显式设计说明`] : [], actionable: 'design' }),
-          mk(1, '异常场景与未知影响提示', '建议补充筛选条件非法组合、无结果状态及接口参数缺失的异常设计说明。', { sources: ['AT01', 'AT02'], facts: [], assumptions: ['异常提示沿用现有交互规范'], gaps: ['未明确接口参数缺失时的返回结构'], actionable: 'design' }),
+          mk(0, missing.length ? `覆盖缺口：${missing.join('、')} 未在设计章节显式引用` : '规格条目均已在设计中引用', missing.length ? `必要规格 ${missing.join('、')} 尚未被设计覆盖，形成待整改事项；补全设计并重新检查前不得提交正式设计评审。` : '覆盖检查通过：全部必要规格均已在设计章节显式引用，可提交设计评审。', { sources: specs.map((s) => `${s.id} ${s.title}`).concat(['设计文档']), facts: ['逐条比对规格条目与设计章节中的编号/标题映射'], assumptions: ['设计覆盖以当前规格版本为准'], gaps: missing.length ? [`缺少 ${missing.join('、')} 的显式设计说明`] : [], actionable: 'advice' }),
+          mk(1, '异常场景与未知影响提示', '建议补充筛选条件非法组合、无结果状态及接口参数缺失的异常设计说明。', { sources: ['AT01', 'AT02'], facts: [], assumptions: ['异常提示沿用现有交互规范'], gaps: ['未明确接口参数缺失时的返回结构'], actionable: 'advice' }),
+        ]
+      }
+      if (type === 'dev-context' && req) {
+        const task = this.tasks.find((t) => t.requirementId === req.id && t.stage === 'dev')
+        return [
+          mk(0, '研发实施上下文包与代码候选（仅建议）', `上下文：任务 ${task?.id ?? '待关联'}，规格 ${req.analysis?.specs.map((s) => s.id).join('、') || '—'}；约束：保持现有接口兼容、异常必须中断并记录证据；代码候选（模拟建议，不自动提交 Git）：在服务层统一捕获校验异常并重新抛出业务异常，补充单元测试。`, { sources: ['当前任务与规格', '设计文档', 'CR-JAVA-001'], facts: ['当前任务与需求、规格存在追溯关系'], assumptions: ['调用方按异常终止后续入账'], gaps: ['实际代码修改仍需开发人工提交与审查'], actionable: 'dev-context', payload: { note: 'AI 实施上下文：保持接口兼容；异常必须中断并提示字段级错误；修改后需执行当前基线 Review。' } }),
         ]
       }
       if (type === 'test-cases') {
@@ -1443,19 +1981,95 @@ export const useCraftStore = defineStore('craft', {
           mk(2, '边界场景：清空全部筛选条件', '清空后恢复默认列表并移除已选标签。', { sources: ['AT01', 'AT02'], facts: [], assumptions: [], gaps: [], actionable: 'testcase', payload: { title: '清空筛选恢复默认列表', type: '边界', specRef, expected: '恢复默认列表且无筛选标签' } }),
         ]
       }
+      if (type === 'sit-regression' && req) {
+        const specs = req.analysis?.specs ?? []
+        const firstSpec = specs[0]?.id ?? 'S01'
+        return [
+          mk(0, '回归范围建议（候选）', `受影响规格 ${specs.map((s) => s.id).join('、') || firstSpec}；建议回归正常筛选、异常输入、边界取值与缺陷修复用例，新增候选需测试负责人纳入后执行。`, { sources: specs.map((s) => `${s.id} ${s.title}`), facts: ['缺陷修复与规格变更影响相关用例'], assumptions: ['未受影响核心入账逻辑不回归'], gaps: ['需结合缺陷影响面人工确认'], actionable: 'testcase', payload: { title: '回归：规格变更后组合筛选与边界验证', type: '边界', specRef: firstSpec, expected: '组合筛选、异常提示与边界结果均符合当前规格' } }),
+          mk(1, '回归：缺陷复现场景', '按原缺陷步骤回归验证修复有效且未引入新问题。', { sources: ['SIT 缺陷记录'], facts: [], assumptions: [], gaps: [], actionable: 'testcase', payload: { title: '回归：原缺陷场景复测', type: '异常', specRef: firstSpec, expected: '原缺陷不再复现且返回正确结果' } }),
+        ]
+      }
+      if (type === 'uat-scenarios' && req) {
+        const acs = req.analysis?.acs ?? []
+        const ac = acs[0]
+        const scope = req.prep?.units.find((u) => u.versionId === req.candidateVersions[0])?.id ?? req.prep?.units[0]?.id ?? 'DU01'
+        return [
+          mk(0, '业务验收场景候选', `围绕验收标准 ${ac?.id ?? 'AT01'} 生成业务验收场景：由业务确认人按真实业务步骤操作并分别登记结果与证据，仅覆盖当前交付范围 ${scope}。`, { sources: [ac?.id ?? 'AT01', `交付范围 ${scope}`], facts: ['场景对应规格与验收标准'], assumptions: ['业务数据使用合成样例'], gaps: ['需业务确认人补充实际证据'], actionable: 'uat-scenario', payload: { title: `业务验收：${ac?.text ?? '按验收标准完成业务操作并核对结果'}`, standard: ac?.id ?? 'AT01', scope } }),
+        ]
+      }
+      if (type === 'prep-materials' && req) {
+        const missing = req.prep?.materials.filter((m) => !m.done).map((m) => m.name) ?? []
+        return [
+          mk(0, '投产准备材料候选与缺件分析', missing.length ? `当前缺件：${missing.join('、')}。建议补充「投产验证清单（AI 候选）」并关联版本 ${req.candidateVersions[0] ?? '待定'}；准备完成仅进入待投产，不产生实际验证结果。` : '当前材料清单已完成；仍需版本范围、定版、授权与独立验证。', { sources: ['交付单元与材料清单', '候选版本信息'], facts: [`交付单元 ${req.prep?.units.map((u) => u.id).join('、') || '未形成'}`], assumptions: ['材料为合成示例'], gaps: missing, actionable: 'prep-material', payload: { name: `投产验证清单（AI 候选 · ${req.id}）` } }),
+        ]
+      }
+      if (type === 'verify-analyze' && req) {
+        const units = req.prep?.units ?? []
+        const pending = units.filter((u) => u.status !== '已交付' && u.status !== '已验证')
+        return [
+          mk(0, '验证结果差异与缺口分析', pending.length ? `尚未完成验证的交付单元：${pending.map((u) => `${u.id}（${u.status}）`).join('、')}；验证范围必须对应当前版本实际执行范围，技术验证与业务验证需分别记录身份与证据。` : '全部交付单元已完成验证，仍需确认关闭审批与归档条件。', { sources: ['实际执行范围', '交付单元验证结果'], facts: [`技术/业务验证结果 ${req.verify?.results.length ?? 0} 条`], assumptions: [], gaps: pending.map((u) => `${u.id} 待验证`), actionable: 'advice' }),
+        ]
+      }
+      if (type === 'close-summary' && req) {
+        const stageLabel = STAGES.find((s) => s.key === req.currentStage)?.label ?? req.currentStage
+        return [
+          mk(0, '需求总结与改进建议（候选）', `总结：${req.title} 经历 ${stageLabel}，交付单元 ${req.prep?.units.map((u) => `${u.id}:${u.status}`).join('、') || '未形成'}；改进建议：沉淀验收标准与测试用例映射、将异常处理经验纳入工程知识。`, { sources: ['需求历史与交付验证记录'], facts: ['基于需求历史与当前交付状态生成'], assumptions: ['仅作关闭材料草稿'], gaps: req.prep?.units.some((u) => u.status !== '已交付' && u.status !== '已验证') ? ['仍有交付单元未验证'] : [], actionable: 'close-summary', payload: { summary: `需求总结（AI 候选）：${req.title} 已完成当前记录的交付与验证过程；已沉淀验收标准与异常场景，改进建议见候选记录。` } }),
+        ]
+      }
+      if (type === 'team-advice') {
+        const caps = this.users.map((u) => ({ u, c: this.capacity(u.id) }))
+        const devs = caps.filter((x) => x.u.role === 'DEV').sort((a, b) => b.c.remaining - a.c.remaining)
+        const overloaded = caps.filter((x) => x.c.conflict > 0)
+        return [
+          mk(0, '人员推荐与容量分析', `推荐优先分配给剩余容量更充足的人员：${devs.map((d) => `${d.u.name}（剩余 ${d.c.remaining}h）`).join('、')}；当前超载：${overloaded.map((o) => `${o.u.name} 缺口 ${o.c.conflict}h`).join('、') || '无'}。`, { sources: ['团队成员档案/能力', '容量日历与任务成果'], facts: devs.map((d) => `${d.u.name} 剩余 ${d.c.remaining}h`), assumptions: ['技能匹配基于成员能力记录'], gaps: ['实际任务依赖与排期需人工确认'], actionable: 'advice' }),
+          mk(1, '能力差距与培养建议', '陈工在“代码审查能力”有培养目标，建议结合 Review 独立复核任务安排结对培养并登记成果证据；角色授权与能力等级独立管理。', { sources: ['成员培养目标', '任务成果记录'], facts: ['培养目标：代码审查能力'], assumptions: [], gaps: ['缺少阶段培养成果证据'], actionable: 'advice' }),
+        ]
+      }
+      if (type === 'maintenance-plan') {
+        const m = this.maintenances.find((x) => x.id === targetId)
+        return [
+          mk(0, '维护方案与执行步骤候选', `针对 ${m?.id ?? targetId}（${m?.scope ?? '对象范围'}）：先备份当前参数与配置，按低峰窗口分步执行，每步校验影响范围；需先完成独立复核与正式授权。`, { sources: ['维护申请与对象范围', '脚本与当前参数'], facts: [m?.scriptVersion ? `当前脚本 ${m.scriptVersion}` : '合成维护申请'], assumptions: ['窗口内无其他重大变更'], gaps: ['需独立复核确认脚本与回退步骤'], actionable: 'maintenance-draft', payload: { text: '维护方案候选：低峰窗口分步执行并逐步校验影响范围。' } }),
+          mk(1, '回退与验证方案候选', '回退：恢复原参数/配置并核验受影响批次；验证：技术核验生效值、业务核验关键流程、数据核验一致性与积压修复；部分成功必须先回退/补偿或恢复后再验证。', { sources: ['维护申请风险与参数'], facts: ['参数需记录原值、目标值与有效期'], assumptions: [], gaps: ['实际验证数据需执行后取得'], actionable: 'maintenance-draft', payload: { text: '回退与验证候选：技术/业务/数据三类独立验证，部分成功/失败必须回退补偿。' } }),
+        ]
+      }
       if (type === 'version-readiness') {
         const v = this.versions.find((x) => x.id === targetId)
         const blockers = v ? this.versionBlockers(v) : []
-        return [mk(0, `${targetId} 就绪风险分析`, blockers.length ? `当前存在 ${blockers.length} 项阻断：${blockers.join('；')}。` : '当前未识别到阻断。', { sources: ['版本当前门禁与范围'], facts: blockers.length ? blockers : ['版本就绪核验通过'], assumptions: [], gaps: blockers.filter((b) => b.includes('缺少') || b.includes('未申请') || b.includes('未定版')), actionable: 'advice' })]
+        const gateRefs = this.gates.filter((g) => g.objectType === 'version' && g.objectId === targetId && ['阻断', '失效', '待复核', '阻断'].includes(g.status)).map((g) => `${g.id} ${g.objectId} ${g.rule}`)
+        return [mk(0, `${targetId} 就绪风险分析`, blockers.length ? `当前存在 ${blockers.length} 项阻断：${blockers.join('；')}。定位对象：版本 ${targetId}；相关门禁：${gateRefs.join('、') || '无'}。` : '当前未识别到阻断。', { sources: ['版本当前门禁与范围', ...gateRefs], facts: blockers.length ? blockers : ['版本就绪核验通过'], assumptions: [], gaps: blockers.filter((b) => b.includes('缺少') || b.includes('未申请') || b.includes('未定版')), actionable: 'advice' })]
       }
       if (type === 'code-review') {
         const open = req?.dev?.issues.find((i) => i.status === 'open') ?? req?.dev?.issues[0]
         return [mk(0, open ? `${open.id} 复核建议` : '未发现待复核问题', open ? `针对「${open.title}」：${open.aiSuggestion ?? open.description}。AI 仅提供候选建议，不代替人工复核与裁决。` : '当前无未关闭问题。', { sources: [`Commit ${open?.commitId ?? '当前'} ${open?.file ?? ''}:${open?.line ?? ''}`, 'CR-JAVA-001'], facts: open ? [open.description] : [], assumptions: ['调用方以异常中断后续流程'], gaps: ['需人工核验调用链与证据充分度'], actionable: 'review-suggestion' })]
       }
-      return [
-        mk(0, '候选检查规则：异常必须中断并告警', '将“批处理异常被吞”纳入上线前专项检查清单，验证根因确认后生效。', { sources: ['PRB-001 根因假设 H1'], facts: ['事件表现为批量中断'], assumptions: ['根因确认后适用'], gaps: ['根因尚未最终确认'], actionable: 'advice' }),
-        mk(1, '候选 Review 规则：catch 块禁止静默吞异常', '作为专业代码规则候选，需独立验证与审核发布后才生效。', { sources: ['INC-001 时间线'], facts: [], assumptions: [], gaps: ['需规则负责人验证'], actionable: 'advice' }),
-      ]
+      if (type === 'retro') {
+        return [
+          mk(0, '候选检查规则：异常必须中断并告警', '将“批处理异常被吞”纳入上线前专项检查清单，验证根因确认后生效。', { sources: ['PRB-001 根因假设 H1'], facts: ['事件表现为批量中断'], assumptions: ['根因确认后适用'], gaps: ['根因尚未最终确认'], actionable: 'advice' }),
+          mk(1, '候选 Review 规则：catch 块禁止静默吞异常', '作为专业代码规则候选，需独立验证与审核发布后才生效。', { sources: ['INC-001 时间线'], facts: [], assumptions: [], gaps: ['需规则负责人验证'], actionable: 'advice' }),
+        ]
+      }
+      // 兜底：未知类型不生成有效候选
+      return []
+    },
+    editAiOutput(taskId: string, outputId: string, patch: { title?: string; detail?: string; after?: string }): Res {
+      if (!AI_ROLES.includes(this.role)) return this.deny('编辑 AI 候选')
+      const task = this.aiTasks.find((t) => t.id === taskId)
+      const output = task?.outputs.find((o) => o.id === outputId)
+      if (!task || !output) return fail('AI 候选不存在')
+      if (task.status !== 'completed') return fail('仅已完成任务的候选可编辑')
+      if (output.adopted) return fail('已采纳候选不可直接编辑；请重新生成或手工调整源草稿')
+      if (task.decision === 'rejected') return fail('已驳回任务不可编辑采纳')
+      if (this.isAiExpired(task)) return fail('输入版本已过期，禁止编辑后采纳；请重新执行')
+      if (patch.title !== undefined && patch.title.trim()) output.title = patch.title.trim()
+      if (patch.detail !== undefined && patch.detail.trim()) output.detail = patch.detail.trim()
+      if (patch.after !== undefined && patch.after.trim()) output.after = patch.after.trim()
+      output.edited = true
+      output.payload = { ...(output.payload ?? {}) }
+      if (output.actionable === 'question' && patch.detail !== undefined) output.payload.question = output.detail
+      if (output.actionable === 'spec' && patch.after !== undefined) output.payload.answer = output.after
+      task.note = '人工编辑候选后待采纳（原始生成记录保留于编号与来源）'
+      this.log('编辑 AI 候选', `${task.id}/${output.id}：人工修改${patch.title !== undefined ? '标题' : ''}${patch.detail !== undefined ? '内容' : ''}${patch.after !== undefined ? '差异后文本' : ''}`)
+      return ok('候选修改已保存；采纳后进入源业务草稿')
     },
     adoptAi(taskId: string, outputIds?: string[], reason?: string): Res {
       if (!this.can('ai.adopt') && !AI_ROLES.includes(this.role)) return this.deny('采纳 AI 候选')
@@ -1469,9 +2083,14 @@ export const useCraftStore = defineStore('craft', {
       for (const o of selected) this.applyAiOutput(task, o)
       const adoptedCount = task.outputs.filter((o) => o.adopted).length
       task.decision = adoptedCount === task.outputs.length ? 'adopted' : 'partial'
-      task.note = reason || `人工采纳 ${selected.length} 项`
-      this.log('采纳 AI 候选', `${task.id}：${selected.map((o) => o.title).join('、')}`)
+      task.note = reason || `人工采纳 ${selected.length} 项${selected.some((o) => o.edited) ? '（含人工编辑候选）' : ''}`
+      this.log('采纳 AI 候选', `${task.id}：${selected.map((o) => o.title).join('、')}${selected.some((o) => o.edited) ? '（含人工编辑）' : ''}`)
       this.recomputeGates()
+      const req = this.requirements.find((r) => r.id === task.targetId)
+      if (task.type === 'design-coverage' && req?.design) {
+        const missing = this.designMissingSpecs(req)
+        if (missing.length) return ok(`已记录覆盖缺口：${missing.join('、')} 仍未被设计覆盖，正式设计评审保持阻断；请补全设计后重新检查`)
+      }
       return ok(`已采纳 ${selected.length} 项候选到源草稿；正式生效仍需按源业务流程办理`)
     },
     rejectAi(taskId: string, reason: string): Res {
@@ -1487,49 +2106,117 @@ export const useCraftStore = defineStore('craft', {
     applyAiOutput(task: AiTask, output: AiOutput) {
       output.adopted = true
       const req = this.requirements.find((r) => r.id === task.targetId)
-      if (task.type === 'question-detect' && output.actionable === 'question' && req?.analysis) {
+      if ((task.type === 'question-detect' || task.type === 'minutes-analyze') && output.actionable === 'question' && req?.analysis) {
         const q = output.payload as { blocking?: boolean; question?: string }
         const id = `Q-${String(req.analysis.questions.length + 1).padStart(3, '0')}`
         const qq: Question = { id, text: q.question ?? output.title, proposer: 'AI 助手', ownerId: req.ownerId, answererId: 'u-gu', due: '2026-12-25', blocking: Boolean(q.blocking), status: 'pending', sourceRef: req.upstream, aiGenerated: true }
         req.analysis.questions.push(qq)
         this.touch(req, '采纳 AI 疑问候选', `${id} ${qq.text}${qq.blocking ? '（阻断）' : ''}，已进入疑问列表`)
+      } else if (task.type === 'spec-generate' && output.actionable === 'spec-new' && req?.analysis) {
+        const p = output.payload as { specTitle?: string; specText?: string; acText?: string; sourceRef?: string }
+        const specs = req.analysis.specs
+        const sid = `S${String(specs.length + 1).padStart(2, '0')}`
+        specs.push({ id: sid, title: p.specTitle ?? output.title, text: p.specText ?? output.detail, sourceRef: p.sourceRef ?? req.upstream, version: 1, history: [] })
+        const aid = `AT${String(req.analysis.acs.length + 1).padStart(2, '0')}`
+        req.analysis.acs.push({ id: aid, text: p.acText ?? `验证 ${sid} 对应场景通过。`, specIds: [sid] })
+        req.analysis.reviewStatus = 'none'
+        this.touch(req, '采纳 AI 规格与验收标准候选', `${sid} ${p.specTitle ?? output.title}；新增验收标准 ${aid}`)
+        this.invalidateAffectedByAnalysisChange(req, `新增规格 ${sid}`)
       } else if (task.type === 'spec-diff' && output.actionable === 'spec' && req?.analysis) {
         const p = output.payload as { specId?: string }
         const spec = req.analysis.specs.find((s) => s.id === p.specId) ?? req.analysis.specs[0]
         if (spec && output.after) {
+          spec.history = spec.history ?? []
+          spec.history.unshift({ version: spec.version, text: spec.text, at: now(), reason: `采纳 AI 差异候选（${task.id}${output.edited ? '，人工编辑' : ''}）` })
           spec.text = output.after
           spec.version += 1
-          ;(req.analysis as AnalysisData).reviewStatus = 'none'
-          this.touch(req, '采纳 AI 规格修改候选', `${spec.id} 更新为 v${spec.version}：${output.after}`)
+          req.analysis.reviewStatus = 'none'
+          this.touch(req, '采纳 AI 规格修改候选', `${spec.id} 保留 v${spec.version - 1} 历史并更新为 v${spec.version}：${output.after}`)
+          this.invalidateAffectedByAnalysisChange(req, `规格 ${spec.id} 修改`)
+        }
+      } else if (task.type === 'feasibility' && output.actionable === 'project-draft' && req) {
+        this.ensureStageData(req, 'project')
+        const p = output.payload as { feasibility?: string; estimates?: string; materialNote?: string }
+        if (req.project) {
+          if (p.feasibility) req.project.feasibility = p.feasibility
+          if (p.estimates) req.project.estimates = p.estimates
+          if (p.materialNote && !req.project.materials.includes(p.materialNote)) req.project.materials.push(p.materialNote)
+          if (req.project.approved) req.project.approved = false
+          this.touch(req, '采纳 AI 立项材料候选', `${output.title} 已进入立项草稿（未批准）`)
         }
       } else if (task.type === 'task-split' && output.actionable === 'task' && req) {
         const p = output.payload as { title: string; ownerId: string; estimateH: number; stage: StageKey; deliverable: string; acceptance: string; start: string; end: string }
-        const seq = this.tasks.length + 1
-        const id = `T-${String(seq + 300).padStart(3, '0')}`
-        this.tasks.push({ id, requirementId: req.id, title: p.title, stage: p.stage, ownerId: p.ownerId, collaborators: [], estimateH: p.estimateH, actualH: 0, start: p.start, end: p.end, status: '待办', progress: 0, deps: [], leaf: true, versionId: req.candidateVersions[0], week: '2026-12-21', deliverable: p.deliverable, acceptance: p.acceptance, source: `${req.id} / 计划阶段` })
+        this.ensureStageData(req, 'plan')
+        const plan = req.plan!
+        plan.candidates = plan.candidates ?? []
+        const cid = `PC-${req.id.slice(-3)}-${String(plan.candidates.length + 1).padStart(2, '0')}`
+        if (!plan.candidates.some((c) => c.title === p.title)) {
+          plan.candidates.push({ id: cid, title: p.title, ownerId: p.ownerId, estimateH: p.estimateH, start: p.start, end: p.end, deliverable: p.deliverable, acceptance: p.acceptance, stage: p.stage, week: '2026-12-21' })
+        }
         if (!req.candidateVersions.length) req.candidateVersions.push('V1.2.0')
-        this.touch(req, '采纳 AI 任务候选', `${id} ${p.title}（${this.userName(p.ownerId)} ${p.estimateH}h）`)
+        this.touch(req, '采纳 AI 任务候选（计划候选）', `${cid} ${p.title}（${this.userName(p.ownerId)} ${p.estimateH}h）；候选预演阶段不改变正式任务与资源分配`)
+      } else if (task.type === 'design-draft' && output.actionable === 'design-draft' && req) {
+        this.ensureStageData(req, 'design')
+        const p = output.payload as { summary?: string; sections?: { title: string; content: string }[]; impacts?: string[] }
+        if (req.design) {
+          req.design.summary = p.summary ?? output.detail
+          req.design.sections = (p.sections ?? []).map((s) => ({ ...s }))
+          req.design.impacts = p.impacts ?? []
+          req.design.coverageChecked = false
+          req.design.reviewStatus = 'none'
+          this.touch(req, '采纳 AI 设计草稿候选', `设计章节 ${req.design.sections.length} 个；草稿需人工编辑、覆盖检查与评审（AI 草稿与人工评审独立）`)
+        }
       } else if (task.type === 'design-coverage' && req?.design) {
-        if (!req.design.summary.trim()) {
-          const ids = (req.analysis?.specs ?? []).map((s) => s.id).join('、') || '当前规格'
-          req.design.summary = `基于规格 ${ids} 的初步设计方案：${output.detail}`
-        }
-        if (!req.design.sections.length || output.actionable === 'design') {
-          req.design.sections.push({ title: '设计要点（AI 候选，人工采纳）', content: output.detail })
-        }
-        if (!req.design.impacts.length) {
-          req.design.impacts = (req.analysis?.specs ?? []).map((s) => `${s.title}相关模块`)
-        }
-        req.design.coverageChecked = true
+        const missing = this.designMissingSpecs(req)
+        req.design.coverageChecked = missing.length === 0
         req.design.reviewStatus = 'none'
-        this.touch(req, '采纳 AI 设计覆盖检查', '覆盖检查结论已采纳，补正设计缺口后可提交评审')
-      } else if (task.type === 'test-cases' && output.actionable === 'testcase' && req?.sit) {
+        this.touch(req, '采纳 AI 设计覆盖检查', missing.length ? `存在覆盖缺口：${missing.join('、')}；设计覆盖检查未通过，正式评审保持阻断` : '全部必要规格已被设计章节覆盖，覆盖检查通过；仍需提交设计评审')
+      } else if (task.type === 'dev-context' && output.actionable === 'dev-context' && req?.dev) {
+        const p = output.payload as { note?: string }
+        req.dev.aiContext = p.note ?? output.detail
+        this.touch(req, '采纳 AI 实施上下文', '实施上下文进入开发草稿；代码候选仅建议，不自动修改代码或提交 Git')
+      } else if ((task.type === 'test-cases' || task.type === 'sit-regression') && output.actionable === 'testcase' && req) {
+        this.ensureStageData(req, 'sit')
         const p = output.payload as { title: string; type: TestCase['type']; specRef: string; expected: string }
-        if (!req.sit) this.ensureStageData(req, 'sit')
-        const tcId = `TC-${String(req.sit.cases.length + 1).padStart(2, '0')}`
+        if (!req.sit) return
         if (req.sit.cases.some((c) => c.title === p.title)) return
+        const tcId = `TC-${String(req.sit.cases.length + 1).padStart(2, '0')}`
         req.sit.cases.push({ id: tcId, title: p.title, type: p.type, specRef: p.specRef, expected: p.expected, status: 'candidate' })
-        this.touch(req, '采纳 AI 测试用例候选', `${tcId} ${p.title}（候选，待测试负责人纳入）`)
+        this.touch(req, '采纳 AI 测试用例候选', `${tcId} ${p.title}（候选，待测试负责人纳入；候选不计入通过数量）`)
+      } else if (task.type === 'uat-scenarios' && output.actionable === 'uat-scenario' && req) {
+        this.ensureStageData(req, 'uat')
+        const p = output.payload as { title?: string; standard?: string; scope?: string }
+        if (req.uat && !req.uat.scenarios.some((s) => s.title === (p.title ?? output.title))) {
+          const sid = `UA-${String(req.uat.scenarios.length + 1).padStart(2, '0')}`
+          req.uat.scenarios.push({ id: sid, title: p.title ?? output.title, standard: p.standard ?? 'AT01', scope: p.scope, status: 'pending' })
+          this.touch(req, '采纳 AI 验收场景候选', `${sid} ${p.title ?? output.title}（对应 ${p.standard ?? 'AT01'} · 范围 ${p.scope ?? '当前范围'}，待业务确认）`)
+        }
+      } else if (task.type === 'prep-materials' && output.actionable === 'prep-material' && req) {
+        this.ensureStageData(req, 'prep')
+        const p = output.payload as { name?: string }
+        const name = p.name ?? '投产验证清单（AI 候选）'
+        if (req.prep && !req.prep.materials.some((m) => m.name === name)) {
+          req.prep.materials.push({ name, done: false })
+          req.prep.ready = false
+          this.touch(req, '采纳 AI 交付材料候选', `新增待准备材料：${name}（缺件显式展示，需人工准备并完成）`)
+        }
+      } else if (task.type === 'close-summary' && output.actionable === 'close-summary' && req) {
+        this.ensureStageData(req, 'close')
+        const p = output.payload as { summary?: string }
+        if (req.close) {
+          req.close.summary = p.summary ?? output.detail
+          this.touch(req, '采纳 AI 需求总结候选', '总结进入关闭材料草稿；知识/改进建议保持候选，不自动发布为强制规则')
+        }
+      } else if (task.type === 'maintenance-plan' && output.actionable === 'maintenance-draft') {
+        const m = this.maintenances.find((x) => x.id === task.targetId)
+        const p = output.payload as { text?: string }
+        if (m) {
+          m.aiDraft = `${m.aiDraft ? m.aiDraft + '；' : ''}${p.text ?? output.detail}`
+          this.pushHistory(m, '采纳 AI 维护方案候选', `${output.title}；仅进入草稿，不改变当前脚本/复核/授权`)
+        }
+      } else if (task.type === 'verify-analyze' || task.type === 'team-advice') {
+        this.managementFocus.unshift({ id: `MF-${Date.now().toString().slice(-4)}`, title: output.title.slice(0, 40) + '：' + output.detail.slice(0, 50), source: `AI ${task.id} / ${task.targetId}`, ownerId: this.actorId, status: '跟踪中' })
+        this.log('采纳 AI 建议到管理关注', `${task.id}/${output.id} ${output.title}`)
       } else if (task.type === 'version-readiness') {
         const v = this.versions.find((x) => x.id === task.targetId)
         if (v) {
@@ -1545,7 +2232,33 @@ export const useCraftStore = defineStore('craft', {
             this.auditLog.unshift({ at: now(), actor: this.currentUser.name, action: '采纳 AI 复盘候选', detail: output.title })
           }
         }
+      } else if (output.actionable === 'advice') {
+        this.log('采纳 AI 建议候选', `${task.id}/${output.id} ${output.title}（仅记录采纳，不改变正式状态）`)
       }
+    },
+
+    // ---------- team / capability ----------
+    addUserSkill(userId: string, skill: string, evidence: string): Res {
+      if (!this.can('task.update') && !this.can('settings.manage')) return this.deny('维护人员能力档案')
+      const u = this.users.find((x) => x.id === userId)
+      if (!u) return fail('人员不存在')
+      if (!skill.trim() || !evidence.trim()) return fail('能力项与评价依据/成果证据均不能为空')
+      if (u.skills.includes(skill.trim())) return fail('能力项已存在；变更等级需记录新的评价依据')
+      u.skills.push(skill.trim())
+      u.evidence = u.evidence ?? []
+      u.evidence.unshift(`${skill.trim()}（评价依据：${evidence.trim()}；记录人 ${this.currentUser.name} · ${now()}）`)
+      this.log('更新人员能力档案', `${u.name} 新增能力 ${skill.trim()}：${evidence.trim()}；能力矩阵同步`)
+      return ok(`已更新 ${u.name} 能力档案，能力矩阵同步；能力与业务授权分别管理`)
+    },
+    recordGrowthEvidence(userId: string, evidence: string): Res {
+      if (!this.can('task.update') && !this.can('review.verify')) return this.deny('登记培养成果证据')
+      const u = this.users.find((x) => x.id === userId)
+      if (!u) return fail('人员不存在')
+      if (!evidence.trim()) return fail('请填写培养阶段实际成果/效果证据')
+      u.growthEvidence = u.growthEvidence ?? []
+      u.growthEvidence.unshift(`${now()} ${evidence.trim()}（记录人 ${this.currentUser.name}）`)
+      this.log('登记培养成果', `${u.name}：${evidence.trim()}`)
+      return ok(`已登记 ${u.name} 培养成果证据`)
     },
 
     // ---------- code review / tasks / resources ----------
@@ -1668,6 +2381,32 @@ export const useCraftStore = defineStore('craft', {
         this.pushHistory(v, '重定版批准', `新基线 ${baseline}；材料/测试/ITSM 需重新复核`)
         this.notify('重定版已批准', `${v.id} 新基线 ${baseline}，需重新完成材料复核、测试定版与 ITSM 核验。`, 'warning', 'version', v.id)
         this.recomputeGates()
+      } else if (kind === 'req-close') {
+        const req = this.requirements.find((r) => r.id === a1)
+        if (!req) return fail('需求不存在')
+        this.ensureStageData(req, 'close')
+        const units = req.prep?.units ?? []
+        if (!units.length || !units.every((u) => u.status === '已交付' || u.status === '已验证') || !req.verify?.closed) {
+          return fail('审批依据已变化：必要交付单元验证已不满足，不能通过关闭审批')
+        }
+        req.close!.approval = 'approved'
+        req.close!.approvedBy = this.currentUser.name
+        req.close!.approvedAt = now()
+        this.pushHistory(req, '关闭审批通过', `批准人 ${this.currentUser.name}：${comment || '同意关闭'}；全部必要交付单元已验证`)
+      } else if (kind === 'window-change') {
+        const v = this.versions.find((x) => x.id === a1)
+        if (!v) return fail('版本不存在')
+        if (v.status === '已关闭') return fail('版本已关闭，不可调整投产窗口')
+        const oldWindow = v.window
+        v.window = a2
+        const execNode = v.nodes.find((n) => n.key === 'execute')
+        const verifyNode = v.nodes.find((n) => n.key === 'verify')
+        const closeNode = v.nodes.find((n) => n.key === 'close')
+        if (execNode) execNode.date = a2
+        if (verifyNode) verifyNode.date = a2
+        if (closeNode) closeNode.date = a2
+        this.pushHistory(v, '投产窗口批准调整', `${oldWindow} → ${a2}（审批 ${ap.id}，批准人 ${this.currentUser.name}）；历史计划保留`)
+        this.notify('版本窗口已批准调整', `${v.id} 投产窗口由 ${oldWindow} 调整为 ${a2}。`, 'info', 'version', v.id)
       } else if (kind === 'production-fix') {
         // reserved
       }
@@ -1703,6 +2442,13 @@ export const useCraftStore = defineStore('craft', {
           this.pushHistory(v, '重定版驳回', comment.trim())
         }
       }
+      if (ap.onApprove?.startsWith('req-close:')) {
+        const req = this.requirements.find((r) => r.id === ap.objectId)
+        if (req?.close) {
+          req.close.approval = 'none'
+          this.touch(req, '关闭审批驳回', comment.trim())
+        }
+      }
       this.log('审批驳回', `${ap.id}：${comment.trim()}`)
       this.recomputeGates()
       return ok(`已驳回：${ap.title}`)
@@ -1729,11 +2475,29 @@ export const useCraftStore = defineStore('craft', {
       const inc = this.incidents.find((i) => i.id === incidentId)
       if (!inc) return fail('事件不存在')
       if (!evidence.trim()) return fail('请填写恢复证据')
-      inc.status = '已恢复'
+      if (inc.status === '已关闭') return fail('事件已关闭，不可重复登记恢复')
+      inc.status = '待确认恢复'
       inc.recoveryEvidence = evidence.trim()
-      inc.timeline.push({ at: now(), actor: this.currentUser.name, action: '全部恢复', detail: evidence.trim() })
-      this.log('事件恢复', `${inc.id}：${evidence.trim()}`)
-      return ok('事件已登记恢复；事件恢复不直接关闭根因问题')
+      inc.recoveryProposedBy = this.currentUser.name
+      inc.recoveryConfirmedBy = undefined
+      inc.recoveryConfirmedAt = undefined
+      inc.timeline.push({ at: now(), actor: this.currentUser.name, action: '提交恢复证据（待确认）', detail: evidence.trim() })
+      this.log('事件恢复待确认', `${inc.id}：${evidence.trim()}`)
+      return ok('已提交恢复证据与拟恢复状态，待独立确认人确认；确认前事件为待确认恢复')
+    },
+    verifyIncidentRecovery(incidentId: string, note = '恢复证据核实，确认全部恢复'): Res {
+      if (!this.can('review.verify') && !this.can('version.verify')) return this.deny('确认事件恢复')
+      const inc = this.incidents.find((i) => i.id === incidentId)
+      if (!inc) return fail('事件不存在')
+      if (inc.status !== '待确认恢复') return fail('事件不处于待确认恢复状态')
+      if (!inc.recoveryEvidence) return fail('缺少实际恢复证据，不可确认恢复')
+      if (inc.recoveryProposedBy === this.currentUser.name) return fail('职责分离：恢复登记人不得确认本人提交的恢复')
+      inc.status = '已恢复'
+      inc.recoveryConfirmedBy = this.currentUser.name
+      inc.recoveryConfirmedAt = now()
+      inc.timeline.push({ at: now(), actor: this.currentUser.name, action: '确认全部恢复', detail: note })
+      this.log('确认事件恢复', `${inc.id}：${note}`)
+      return ok('已确认全部恢复（确认人已记录）；事件恢复不直接关闭根因问题')
     },
     confirmHypothesis(problemId: string, index: number): Res {
       if (!this.can('production.rootcause')) return this.deny('确认生产问题根因')
@@ -1747,20 +2511,28 @@ export const useCraftStore = defineStore('craft', {
       this.log('确认根因', `${p.id}：${p.hypotheses[index].text}`)
       return ok('根因已确认（模拟），可生成修复需求候选')
     },
-    createFixRequirement(problemId: string): Res {
+    createFixRequirement(problemId: string, versionId = 'V1.3.0'): Res {
       if (!this.can('req.import') && !this.can('production.rootcause')) return this.deny('创建修复需求候选')
       const p = this.problems.find((x) => x.id === problemId)
       if (!p) return fail('问题不存在')
       if (p.rootCauseStatus !== '根因已确认') return fail('根因未确认，不得直接固化修复需求')
       if (p.fixReqId) return fail(`修复需求已存在：${p.fixReqId}`)
+      const targetVersion = this.versions.find((v) => v.id === versionId)
+      if (!targetVersion) return fail('计划修复版本不存在')
+      if (targetVersion.status === '已关闭') return fail('已关闭的历史版本不可作为新修复需求的计划交付版本')
       const maxNum = Math.max(0, ...this.requirements.map((r) => (/^REQ-2026-(\d+)$/.exec(r.id) ? Number(/^REQ-2026-(\d+)$/.exec(r.id)![1]) : 0)))
       const id = `REQ-2026-${String(maxNum + 1).padStart(3, '0')}`
-      const req: Requirement = { id, title: `修复需求：${p.title}`, systemId: 'sys-a', upstream: p.id, type: '缺陷修复', ownerId: 'u-lin', priority: '高', risk: '高', currentStage: 'receive', delivery: '未计划', quality: '待检查', candidateVersions: ['V1.3.0'], plannedEnd: '2027-01-15', createdAt: today(), rev: 1, rawMaterial: { name: `${p.id} 根因记录（合成）`, source: '生产问题复盘', receivedAt: now(), excerpt: `根因：${p.hypotheses.find((h) => h.confirmed)?.text ?? ''}` }, analysis: { overview: '', scope: '', rules: [], specs: [], acs: [], questions: [], reviewStatus: 'none' }, changes: [], history: [{ at: now(), actor: this.currentUser.name, action: '创建修复需求候选', detail: `来源生产问题 ${p.id}；根因已确认` }] }
+      const unitId = `DU-${id.slice(-3)}-01`
+      const req: Requirement = { id, title: `修复需求：${p.title}`, systemId: 'sys-a', upstream: p.id, type: '缺陷修复', ownerId: 'u-lin', priority: '高', risk: '高', currentStage: 'receive', delivery: '未计划', quality: '待检查', candidateVersions: [versionId], plannedEnd: '2027-01-15', createdAt: today(), rev: 1, rawMaterial: { name: `${p.id} 根因记录（合成）`, source: '生产问题复盘', receivedAt: now(), excerpt: `根因：${p.hypotheses.find((h) => h.confirmed)?.text ?? ''}` }, analysis: { overview: '', scope: '', rules: [], specs: [], acs: [], questions: [], reviewStatus: 'none' }, prep: { units: [{ id: unitId, name: 'DU01 · 永久修复交付单元', versionId, status: '未验证', scope: `永久修复 ${p.id}` }], materials: [{ name: '修复投产说明', done: false }], scriptReviewed: false, ready: false }, changes: [], history: [{ at: now(), actor: this.currentUser.name, action: '创建修复需求候选', detail: `来源生产问题 ${p.id}；根因已确认；计划进入 ${versionId}（交付单元 ${unitId}），待需求生命周期办理` }] }
       this.requirements.push(req)
       p.fixReqId = id
-      this.pushHistory(p, '创建修复需求', id)
-      this.log('创建修复需求', `${p.id} → ${id}`)
-      return ok(`已创建修复需求候选 ${id}，后续按需求生命周期办理`)
+      // 形成候选关系，供后续关联实际修复版本；不等于已完成实际交付
+      if (!targetVersion.candidateReqIds.includes(id)) targetVersion.candidateReqIds.push(id)
+      if (!targetVersion.candidateUnitIds.includes(unitId)) targetVersion.candidateUnitIds.push(unitId)
+      this.pushHistory(p, '创建修复需求', `${id}（候选版本 ${versionId} / 交付单元 ${unitId}）`)
+      this.pushHistory(targetVersion, '新增修复需求候选', `${id} 的交付单元 ${unitId} 加入候选范围（未正式纳入）`)
+      this.log('创建修复需求', `${p.id} → ${id} → 候选 ${versionId}`)
+      return ok(`已创建修复需求候选 ${id}，候选交付单元 ${unitId} 关联 ${versionId}；需经需求与版本生命周期形成实际交付`)
     },
     applyIncident(input: { title: string; systemId: string; service: string; source: string; level: string; impact: string; potentialImpact: string }): Res {
       if (!this.can('incident.manage')) return this.deny('登记生产事件')
@@ -1776,7 +2548,8 @@ export const useCraftStore = defineStore('craft', {
       const inc = this.incidents.find((x) => x.id === incidentId)
       if (!inc) return fail('事件不存在')
       if (!note.trim()) return fail('请填写操作说明/证据')
-      if (status === '已关闭' && inc.status !== '已恢复') return fail('事件尚未全部恢复并确认，不可关闭（恢复也不自动关闭根因问题）')
+      if (status === '已关闭' && (inc.status !== '已恢复' || !inc.recoveryConfirmedBy)) return fail('事件尚未全部恢复并经确认人确认，不可关闭（恢复也不自动关闭根因问题）')
+      if (inc.status === '待确认恢复' && status !== '已关闭') return fail('待确认恢复状态需由独立确认人确认恢复，不可直接变更')
       inc.status = status
       inc.timeline.push({ at: now(), actor: this.currentUser.name, action: status, detail: note.trim() })
       this.log('事件状态更新', `${incidentId} → ${status}`)
@@ -1804,10 +2577,21 @@ export const useCraftStore = defineStore('craft', {
       if (!this.can('production.rootcause') && !this.can('version.verify')) return this.deny('关联实际修复版本')
       const p = this.problems.find((x) => x.id === problemId)
       if (!p) return fail('问题不存在')
-      if (!this.versions.some((v) => v.id === versionId)) return fail('版本不存在')
+      const v = this.versions.find((x) => x.id === versionId)
+      if (!v) return fail('版本不存在')
+      if (!p.fixReqId) return fail('尚未创建修复需求，不能关联修复版本')
+      if (p.closed) return fail('问题已关闭，不可修改修复版本')
+      const fixReq = this.requirements.find((r) => r.id === p.fixReqId)
+      if (!fixReq) return fail('修复需求不存在')
+      const fixUnits = fixReq.prep?.units.map((u) => u.id) ?? []
+      const related = v.candidateReqIds.includes(fixReq.id) || v.formalReqIds.includes(fixReq.id) || fixUnits.some((uid) => v.candidateUnitIds.includes(uid) || v.formalUnitIds.includes(uid))
+      if (!related) {
+        return fail(`版本 ${versionId} 不包含修复需求 ${fixReq.id} 或其交付单元，无实际修复关系，不能认定为修复版本（操作已拒绝）`)
+      }
       p.fixVersionId = versionId
-      this.pushHistory(p, '关联实际修复版本', versionId)
-      return ok(`已关联修复版本 ${versionId}（候选计划不等于实际修复）`)
+      this.pushHistory(p, '关联修复版本', `${versionId}（版本包含修复需求或交付单元关系；实际交付与效果验证仍需执行/验证证据）`)
+      this.log('关联修复版本', `${p.id} → ${versionId}`)
+      return ok(`已关联修复版本 ${versionId}：版本包含 ${fixReq.id} 的候选/正式交付关系；完成实际交付并验证后方可认定效果`)
     },
     verifyProblemEffect(problemId: string): Res {
       if (!this.can('version.verify') && !this.can('review.verify')) return this.deny('验证永久修复效果')
@@ -1817,13 +2601,32 @@ export const useCraftStore = defineStore('craft', {
       if (!p.fixVersionId) return fail('修复需求尚未关联实际修复版本')
       const fixReq = this.requirements.find((r) => r.id === p.fixReqId)
       const fixVer = this.versions.find((v) => v.id === p.fixVersionId)
-      const delivered = Boolean(fixReq && fixVer && fixVer.verification?.closed && fixVer.execution && fixVer.execution.status !== '未执行')
-      if (!delivered) return fail(`修复版本 ${p.fixVersionId} 尚未完成实际投产执行与独立验证，效果不能认定`)
+      if (!fixReq || !fixVer) return fail('修复需求或版本不存在')
+      const fixUnits = fixReq.prep?.units ?? []
+      const actualRelation = fixVer.formalReqIds.includes(fixReq.id) || fixUnits.some((u) => fixVer.formalUnitIds.includes(u.id))
+      if (!actualRelation) return fail(`修复版本 ${fixVer.id} 的正式范围不包含修复需求 ${fixReq.id} 或其交付单元，不具有实际修复交付关系，不能认定修复完成`)
+      const unitVerified = fixUnits.length > 0 && fixUnits.every((u) => {
+        const r = fixVer.verification?.results.find((x) => x.unitId === u.id)
+        return (u.status === '已交付' || u.status === '已验证') && r?.tech && r?.biz
+      })
+      const delivered = fixVer.execution?.status === '全部成功' && Boolean(fixVer.verification?.closed) && unitVerified && (fixReq.verify?.closed || fixReq.delivery === '已验证')
+      if (!delivered) return fail(`修复版本 ${fixVer.id} 尚未针对修复需求完成正式投产、独立技术/业务验证与交付，效果不能认定`)
       p.effectVerified = true
       p.status = '效果已验证'
-      this.pushHistory(p, '效果验证通过', `关联实际版本 ${p.fixVersionId}（独立复核前不可关闭）`)
+      this.pushHistory(p, '效果验证通过', `关联实际交付版本 ${p.fixVersionId}，修复需求 ${fixReq.id} 交付单元验证通过，效果观察确认`)
       this.log('生产问题效果验证', p.id)
-      return ok('修复效果已验证（模拟）；关闭仍需独立复核')
+      return ok('永久修复效果已验证（模拟）；关闭仍需独立复核')
+    },
+    addProblemIncident(problemId: string, incidentId: string): Res {
+      if (!this.can('production.rootcause')) return this.deny('关联生产事件')
+      const p = this.problems.find((x) => x.id === problemId)
+      const inc = this.incidents.find((x) => x.id === incidentId)
+      if (!p || !inc) return fail('问题或事件不存在')
+      if (p.incidentIds.includes(incidentId)) return fail('该事件已关联')
+      p.incidentIds.push(incidentId)
+      if (!inc.relatedProblemIds.includes(problemId)) inc.relatedProblemIds.push(problemId)
+      this.pushHistory(p, '关联生产事件', incidentId)
+      return ok(`已关联事件 ${incidentId}`)
     },
     reviewProblemIndependent(problemId: string): Res {
       if (!this.can('version.verify') && !this.can('review.verify')) return this.deny('生产问题独立复核')
@@ -1896,7 +2699,7 @@ export const useCraftStore = defineStore('craft', {
       this.pushHistory(m, '正式授权', `授权脚本 ${m.scriptVersion}，办理人 ${this.currentUser.name}`)
       return ok('已登记正式授权（模拟）')
     },
-    executeMaintenance(maintenanceId: string, outcome: '执行成功' | '部分成功', note: string): Res {
+    executeMaintenance(maintenanceId: string, outcome: '执行成功' | '部分成功' | '执行失败', note: string): Res {
       if (!this.can('maintenance.execute')) return this.deny('登记维护执行')
       const m = this.maintenances.find((x) => x.id === maintenanceId)
       if (!m) return fail('维护申请不存在')
@@ -1905,14 +2708,16 @@ export const useCraftStore = defineStore('craft', {
       if (!m.reviewValid) return fail('脚本独立复核失效，执行被阻断')
       if (!note.trim()) return fail('请填写执行结果说明')
       if (m.execution.status === '执行成功') return fail('当前维护已执行成功，不可重复执行')
-      if (m.execution.status === '部分成功') return fail('当前为部分成功，请先登记回退/补偿或恢复后再尝试')
+      if (m.execution.status === '部分成功' || m.execution.status === '执行失败') return fail('当前执行存在异常，请先登记回退/补偿或恢复后再尝试')
       const attempts = (m.execution.attempts ?? 0) + 1
       m.execution = { status: outcome, note: note.trim(), at: now(), attempts }
       m.verification = { tech: false, biz: false, data: false, note: '' }
-      if (m.parameters[0]) m.parameters[0].actual = outcome === '执行成功' ? m.parameters[0].target : '部分生效（以实际为准）'
-      this.pushHistory(m, '维护执行记录（模拟）', `第 ${attempts} 次尝试 · ${outcome}：${note.trim()}；脚本 ${m.scriptVersion}`)
-      if (outcome === '部分成功') {
-        this.gates.push({ id: `G-${m.id}-EXEC`, objectType: 'maintenance', objectId: m.id, stage: '执行', rule: '维护执行异常补偿与恢复', compute: 'maintenance-review', status: '阻断', basis: `${m.id} 脚本 ${m.scriptVersion}`, evidence: '执行部分成功，存在未补偿异常', ownerId: m.applicantId, due: today(), reason: '需回退/补偿并恢复验证，不得验证通过或关闭', blocking: true, waivable: false, history: [] })
+      if (m.parameters[0]) m.parameters[0].actual = outcome === '执行成功' ? m.parameters[0].target : outcome === '部分成功' ? '部分生效（以实际为准）' : '未生效/待回退核验'
+      this.pushHistory(m, '维护执行记录（模拟）', `第 ${attempts} 次尝试 · ${outcome}：${note.trim()}；脚本 ${m.scriptVersion}；范围 ${m.scope}`)
+      if (outcome !== '执行成功') {
+        if (!this.gates.some((g) => g.id === `G-${m.id}-EXEC`)) {
+          this.gates.push({ id: `G-${m.id}-EXEC`, objectType: 'maintenance', objectId: m.id, stage: '执行', rule: '维护执行异常补偿与恢复', compute: 'maintenance-review', status: '阻断', basis: `${m.id} 脚本 ${m.scriptVersion}`, evidence: outcome === '部分成功' ? '执行部分成功，存在未补偿异常' : '执行失败，需回退/补偿', ownerId: m.applicantId, due: today(), reason: '需回退/补偿并恢复验证，不得验证通过或关闭', blocking: true, waivable: false, history: [] })
+        }
       }
       return ok(`已登记模拟执行结果：${outcome}`)
     },
@@ -1920,7 +2725,7 @@ export const useCraftStore = defineStore('craft', {
       if (!this.can('maintenance.execute')) return this.deny('登记回退/补偿')
       const m = this.maintenances.find((x) => x.id === maintenanceId)
       if (!m) return fail('维护申请不存在')
-      if (m.execution.status !== '部分成功' && m.execution.status !== '执行成功') return fail('仅已执行修改的维护可回退')
+      if (!['部分成功', '执行成功', '执行失败'].includes(m.execution.status)) return fail('仅已执行修改且存在异常的维护可回退')
       if (!note.trim()) return fail('请填写回退/补偿说明')
       m.execution.status = '已回退'
       m.rollbackNote = note.trim()
@@ -1940,7 +2745,7 @@ export const useCraftStore = defineStore('craft', {
       const m = this.maintenances.find((x) => x.id === maintenanceId)
       if (!m) return fail('维护申请不存在')
       if (m.execution.status === '未执行') return fail('尚未执行，不可验证')
-      if (m.execution.status === '部分成功') return fail('执行部分成功，必须先完成回退/补偿或恢复处置，不得验证通过')
+      if (m.execution.status === '部分成功' || m.execution.status === '执行失败') return fail(`执行状态为「${m.execution.status}」，必须先完成回退/补偿或恢复处置并重新执行成功，不得验证通过或关闭`)
       if (m.execution.status === '已回退') return fail('维护已回退，恢复验证需先重新执行成功')
       if (!note.trim()) return fail('请填写验证说明')
       m.verification = { tech: true, biz: true, data: true, note: note.trim() }
@@ -2107,8 +2912,15 @@ export const useCraftStore = defineStore('craft', {
         s.updatedAt = today()
         s.history = s.history ?? []
         s.history.unshift({ at: now(), actor: this.currentUser.name, action: '审核发布', detail: `发布 ${s.version} 生效，历史版本保留` })
+        if (s.section === 'quality-rules' && (s.kind === 'check' || s.kind === 'checklist')) {
+          for (const g of this.gates) {
+            if (g.status === '合法不适用') continue
+            g.history.unshift({ at: now(), actor: this.currentUser.name, from: g.status, to: g.status, note: `质量规则 ${s.code} ${s.version} 发布，受影响对象需重新核验` })
+          }
+          this.notify('质量规则已更新', `${s.name} ${s.version} 已发布，质量中心相关对象显示重新核验要求。`, 'warning')
+        }
         this.log('审核发布设置', `${s.code} ${s.version}`)
-        return ok(`${s.name} 已审核发布生效（${s.version}）`)
+        return ok(`${s.name} 已审核发布生效（${s.version}）${s.section === 'quality-rules' ? '；相关门禁已标记需重新核验' : ''}`)
       }
       return fail('仅校验通过/待审核或候选配置可审核发布')
     },

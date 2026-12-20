@@ -31,6 +31,11 @@ const rows = computed(() =>
 const totalConflict = computed(() => store.users.reduce((s, u) => s + store.capacity(u.id, week).conflict, 0))
 const devTasks = computed(() => store.tasks.filter((t) => t.week === week))
 const pendingReassign = computed(() => store.approvals.filter((a) => a.status === 'pending' && (a.onApprove ?? '').startsWith('reassign:')))
+const candidatePlanPreviews = computed(() =>
+  store.requirements
+    .filter((r) => (r.plan?.candidates?.length ?? 0) > 0 && !r.plan?.approved)
+    .map((r) => ({ req: r, rows: store.planPreview(r.id).filter((p) => p.candidate > 0 || p.gap > 0) })),
+)
 
 function addDemo8h() {
   const res = store.addTask({ requirementId: 'REQ-2026-003', title: '筛选联调补充（8h 冲突演示）', ownerId: 'u-chen', estimateH: 8, stage: 'dev', deliverable: '联调记录', acceptance: '联调场景验证通过' })
@@ -180,6 +185,16 @@ const previewNewOwner = (taskId: string, currentOwner: string) => {
           </CardContent>
         </Card>
       </div>
+
+      <Card v-if="candidatePlanPreviews.length">
+        <CardHeader class="pb-3"><CardTitle class="flex items-center gap-2 text-sm"><AlertTriangle class="size-4 text-destructive" /> 计划候选资源预演（未批准，不改变正式容量）</CardTitle><CardDescription>AI 拆分的任务候选在计划批准前仅参与预演计算；正式已分配与任务保持不变。</CardDescription></CardHeader>
+        <CardContent class="flex flex-col gap-3 text-sm">
+          <div v-for="cp in candidatePlanPreviews" :key="cp.req.id" class="rounded-md border p-3">
+            <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ cp.req.id }}</span><span class="font-medium">{{ cp.req.title }}</span><Badge variant="outline">计划候选未批准</Badge><Button size="sm" variant="outline" class="ml-auto h-7 text-xs" @click="router.push(`/requirements/${cp.req.id}?stage=plan`)">前往计划预演调整</Button></div>
+            <div v-for="p in cp.rows" :key="p.userId" class="mt-1 text-xs">正式 {{ p.name }} 占用 {{ p.formal }}h ＋ 候选 {{ p.candidate }}h ＝ 预演 {{ p.total }}h / 可用 {{ p.available }}h，<span :class="p.gap > 0 ? 'font-semibold text-destructive' : ''">{{ p.gap > 0 ? `预演缺口 ${p.gap}h` : '无缺口' }}</span></div>
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader class="pb-3"><CardTitle class="flex items-center gap-2 text-sm"><Users class="size-4" /> 本周全部任务占用（2026-12-21 周）</CardTitle></CardHeader>

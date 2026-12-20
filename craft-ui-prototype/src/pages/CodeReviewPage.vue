@@ -26,8 +26,15 @@ const section = computed({
   set: (val) => router.replace({ query: { ...route.query, section: val } }),
 })
 
+function commitReviewStatus(reqId: string, commitId: string, issues: { commitId: string; status: string }[]) {
+  if (issues.some((i) => i.commitId === commitId && i.status === 'open')) return '已阻断'
+  if (issues.some((i) => i.commitId === commitId && i.status === 'fixed')) return '待复核'
+  const rv = store.reviewTasks.find((t) => t.layer === 'Commit' && t.targetId === reqId && t.target.startsWith(`${commitId} `))
+  if (rv) return rv.status === '待执行' ? '待执行' : rv.status === '已阻断' ? '已阻断' : rv.status === '部分覆盖' ? '部分覆盖' : '已覆盖'
+  return '已覆盖'
+}
 const allCommits = computed(() =>
-  store.requirements.flatMap((r) => (r.dev?.commits ?? []).map((c) => ({ ...c, reqId: r.id, reqTitle: r.title, status: (r.dev?.issues ?? []).some((i) => i.commitId === c.id && i.status === 'open') ? '已阻断' : (r.dev?.issues ?? []).some((i) => i.commitId === c.id && i.status === 'fixed') ? '待复核' : '已覆盖' }))),
+  store.requirements.flatMap((r) => (r.dev?.commits ?? []).map((c) => ({ ...c, reqId: r.id, reqTitle: r.title, status: commitReviewStatus(r.id, c.id, r.dev?.issues ?? []) }))),
 )
 const allIssues = computed(() =>
   store.requirements.flatMap((r) => (r.dev?.issues ?? []).map((issue) => ({ ...issue, reqId: r.id, reqTitle: r.title }))),

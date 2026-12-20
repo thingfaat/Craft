@@ -1,12 +1,31 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppSidebar from '@/components/AppSidebar.vue'
 import SiteHeader from '@/components/SiteHeader.vue'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Toaster } from '@/components/ui/sonner'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { cancelGuardPrompt, discardAndProceed, guardState, hasUnsaved, saveAndProceed } from '@/composables/unsavedGuard'
 
 const route = useRoute()
+const router = useRouter()
+
+function saveAll() {
+  saveAndProceed((to) => router.push(to))
+}
+function discardAll() {
+  discardAndProceed((to) => router.push(to))
+}
+function onBeforeUnload(e: BeforeUnloadEvent) {
+  if (hasUnsaved()) {
+    e.preventDefault()
+    e.returnValue = ''
+  }
+}
+onMounted(() => window.addEventListener('beforeunload', onBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', onBeforeUnload))
 const mainRef = ref<HTMLElement | null>(null)
 const positions = new Map<string, number>()
 let prevKey = ''
@@ -46,4 +65,21 @@ watch(
     </SidebarInset>
     <Toaster position="top-center" rich-colors />
   </SidebarProvider>
+
+  <Dialog :open="guardState.open" @update:open="(v) => { if (!v) cancelGuardPrompt() }">
+    <DialogContent class="max-w-md" :show-close-button="false">
+      <DialogHeader>
+        <DialogTitle>存在未保存的编辑内容</DialogTitle>
+        <DialogDescription>离开前请选择保存、放弃或取消。未保存内容：{{ guardState.labels.join('、') }}。</DialogDescription>
+      </DialogHeader>
+      <div class="rounded-md border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
+        保存将写入原型本地模拟草稿（不改变已批准基线）；放弃将丢失本次未保存编辑；取消停留在当前页面继续编辑。刷新或关闭页面时浏览器会提示离开确认。
+      </div>
+      <DialogFooter class="flex flex-wrap gap-2 sm:justify-end">
+        <Button variant="outline" @click="cancelGuardPrompt()">取消</Button>
+        <Button variant="outline" @click="discardAll">放弃更改</Button>
+        <Button @click="saveAll">保存并继续</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 </template>

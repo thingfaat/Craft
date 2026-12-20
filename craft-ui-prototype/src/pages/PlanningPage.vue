@@ -88,6 +88,22 @@ function addTask() {
 
 // 任务详情操作
 const logHours = ref(2)
+const depTarget = ref('')
+const acceptNote = ref('')
+function addDependency() {
+  if (!selectedTask.value) return
+  if (!depTarget.value) {
+    report({ ok: false, message: '请选择前置依赖任务' })
+    return
+  }
+  const res = store.setTaskDependency(selectedTask.value.id, depTarget.value)
+  if (report(res)) depTarget.value = ''
+}
+function acceptDeliverable() {
+  if (!selectedTask.value) return
+  if (report(store.acceptTask(selectedTask.value.id, acceptNote.value))) acceptNote.value = ''
+}
+const depOptions = computed(() => (selectedTask.value ? store.tasks.filter((t) => t.id !== selectedTask.value!.id && !selectedTask.value!.deps.includes(t.id)) : []))
 const logNote = ref('')
 function doLog() {
   if (!selectedTask.value) return
@@ -208,9 +224,10 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
           </SheetHeader>
           <div class="mt-4 flex flex-col gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2"><StatusBadge :status="selectedTask.status" /><Badge variant="outline">{{ store.stageLabel(selectedTask.stage) }}</Badge><Badge v-if="selectedTask.versionId" variant="secondary">{{ selectedTask.versionId }}</Badge><span class="text-xs text-muted-foreground">{{ selectedTask.start }} ~ {{ selectedTask.end }}</span></div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="grid grid-cols-4 gap-2 text-center text-xs">
               <div class="rounded-md border p-2"><div class="text-muted-foreground">预计工量</div><div class="mt-1 text-base font-semibold tabular-nums">{{ selectedTask.estimateH }}h</div></div>
               <div class="rounded-md border p-2"><div class="text-muted-foreground">实际投入</div><div class="mt-1 text-base font-semibold tabular-nums">{{ selectedTask.actualH }}h</div></div>
+              <div class="rounded-md border p-2"><div class="text-muted-foreground">剩余估算</div><div class="mt-1 text-base font-semibold tabular-nums">{{ Math.max(0, selectedTask.estimateH - selectedTask.actualH).toFixed(1) }}h</div></div>
               <div class="rounded-md border p-2"><div class="text-muted-foreground">完成度</div><div class="mt-1 text-base font-semibold tabular-nums">{{ selectedTask.progress }}%</div></div>
             </div>
             <div class="rounded-md border p-3 text-xs">
@@ -221,6 +238,26 @@ const taskAudit = computed(() => (selectedTask.value ? store.auditLog.filter((a)
               <div>前置依赖：{{ depNames(selectedTask) }}</div>
               <div>交付成果：{{ selectedTask.deliverable }}</div>
               <div>验收标准：{{ selectedTask.acceptance }}</div>
+            </div>
+            <div class="rounded-md border p-3">
+              <div class="mb-2 text-sm font-medium">成果验收（与任务执行完成分别记录）</div>
+              <div v-if="selectedTask.accepted" class="text-xs"><Badge variant="default">成果已验收</Badge> {{ selectedTask.acceptanceNote }}</div>
+              <div v-else class="flex flex-wrap gap-2">
+                <Input v-model="acceptNote" class="h-8 min-w-[160px] flex-1 text-sm" placeholder="验收说明（任务完成后方可由负责人验收）" />
+                <Button size="sm" :disabled="selectedTask.status !== '已完成' || (!store.can('task.update') && !store.can('req.review'))" @click="acceptDeliverable">验收任务成果</Button>
+              </div>
+              <p class="mt-1 text-xs text-muted-foreground">任务执行完成不自动等于成果验收通过；验收同步记录到关联需求历史。</p>
+            </div>
+            <div class="rounded-md border p-3">
+              <div class="mb-2 text-sm font-medium">前置依赖（自动检测并阻止循环依赖）</div>
+              <div class="flex flex-wrap gap-2">
+                <Select v-model="depTarget">
+                  <SelectTrigger class="h-8 w-[220px] text-xs"><SelectValue placeholder="选择前置依赖任务" /></SelectTrigger>
+                  <SelectContent><SelectItem v-for="d in depOptions" :key="d.id" :value="d.id">{{ d.id }} {{ d.title }}（{{ d.requirementId }}）</SelectItem></SelectContent>
+                </Select>
+                <Button size="sm" variant="outline" :disabled="!store.can('task.update') && !store.can('plan.approve')" @click="addDependency">添加依赖</Button>
+              </div>
+              <div class="mt-1 text-xs text-muted-foreground">当前依赖：{{ depNames(selectedTask) }}</div>
             </div>
             <div class="rounded-md border p-3">
               <div class="mb-2 text-sm font-medium">登记实际投入（仅叶节点）</div>

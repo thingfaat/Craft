@@ -5,14 +5,17 @@ import { Check, Eye, Search, Users } from '@lucide/vue'
 import PageHeader from '@/components/craft/PageHeader.vue'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import EmptyState from '@/components/craft/EmptyState.vue'
+import AiWorkbench from '@/components/craft/AiWorkbench.vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCraftStore } from '@/stores/craft'
+import { report } from '@/lib/feedback'
 import type { User } from '@/data/types'
 
 const route = useRoute()
@@ -39,6 +42,20 @@ function loadPct(u: User) {
 }
 const focusTasks = computed(() => (focusUser.value ? store.tasks.filter((t) => t.ownerId === focusUser.value!.id || t.collaborators.includes(focusUser.value!.id)) : []))
 const focusCap = computed(() => (focusUser.value ? store.capacity(focusUser.value.id) : null))
+const skillDraft = ref('')
+const skillEvidenceDraft = ref('')
+const growthEvidenceDraft = ref('')
+function addSkill() {
+  if (!focusUser.value) return
+  if (report(store.addUserSkill(focusUser.value.id, skillDraft.value, skillEvidenceDraft.value))) {
+    skillDraft.value = ''
+    skillEvidenceDraft.value = ''
+  }
+}
+function addGrowthEvidence() {
+  if (!focusUser.value) return
+  if (report(store.recordGrowthEvidence(focusUser.value.id, growthEvidenceDraft.value))) growthEvidenceDraft.value = ''
+}
 </script>
 
 <template>
@@ -102,6 +119,11 @@ const focusCap = computed(() => (focusUser.value ? store.capacity(focusUser.valu
         </div>
       </div>
       <p class="text-xs text-muted-foreground">能力矩阵由同一成员档案聚合，不复制能力记录；点击成员查看档案、证据、容量日历与任务。</p>
+
+      <Card>
+        <CardHeader class="pb-3"><CardTitle class="text-sm">AI 人员推荐、能力差距与培养建议（模拟）</CardTitle><CardDescription>基于任务成果、历史能力记录与容量生成候选建议；采纳仅进入管理关注，不自动改变人员或任务分配。</CardDescription></CardHeader>
+        <CardContent><AiWorkbench target-type="team" target-id="team-rd-01" :quick-types="[{ type: 'team-advice', label: '人员推荐与培养建议' }]" /></CardContent>
+      </Card>
     </div>
 
     <Sheet :open="!!focusUser" @update:open="(val) => { if (!val) closeUser() }">
@@ -117,12 +139,18 @@ const focusCap = computed(() => (focusUser.value ? store.capacity(focusUser.valu
               <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">主备关系</div>{{ focusUser.backupOf ? `与 ${store.userName(focusUser.backupOf)} 互备` : '暂未指定主备' }}</div>
             </div>
             <div>
-              <div class="mb-2 font-medium">能力证据（合成）</div>
+              <div class="mb-2 font-medium">能力与评价依据（修改后与能力矩阵同步）</div>
               <div class="flex flex-wrap gap-1"><Badge v-for="s in focusUser.skills" :key="s" variant="secondary">{{ s }}</Badge></div>
               <ul class="mt-2 list-disc pl-5 text-xs text-muted-foreground">
+                <li v-for="(e, i) in focusUser.evidence ?? []" :key="i">{{ e }}</li>
                 <li>参与 REQ-2026-002 续作治理并完成可追溯成果（模拟证据）</li>
                 <li>角色与授权独立于能力等级，不在人员档案中自动授予</li>
               </ul>
+              <div class="mt-2 flex flex-col gap-2">
+                <Input v-model="skillDraft" class="h-8 text-xs" placeholder="新增/调整专业能力项" />
+                <Input v-model="skillEvidenceDraft" class="h-8 text-xs" placeholder="评价依据 / 实际成果证据（必填并留痕）" />
+                <Button size="sm" variant="outline" class="self-start" :disabled="!store.can('task.update') && !store.can('settings.manage')" @click="addSkill">保存能力变更并记录依据</Button>
+              </div>
             </div>
             <div v-if="focusCap">
               <div class="mb-2 font-medium">容量日历（2026-12-21 周）</div>
@@ -150,7 +178,11 @@ const focusCap = computed(() => (focusUser.value ? store.capacity(focusUser.valu
                 <div><span class="text-muted-foreground">培养目标：</span>{{ focusUser.growth || '暂无' }}</div>
                 <div><span class="text-muted-foreground">措施：</span>参与真实（模拟）需求交付 + 结对复核；责任：{{ store.userName(focusUser.backupOf ?? 'u-zhou') }}</div>
                 <div><span class="text-muted-foreground">日期：</span>2027-01-31 前 · 验证证据：独立完成至少 1 次复核并留痕</div>
-                <div><span class="text-muted-foreground">阶段总结：</span>待阶段结束填写</div>
+                <div><span class="text-muted-foreground">阶段总结 / 已登记成果：</span>{{ (focusUser.growthEvidence ?? []).join('；') || '待阶段结束填写' }}</div>
+              </div>
+              <div class="mt-2 flex flex-col gap-2">
+                <Input v-model="growthEvidenceDraft" class="h-8 text-xs" placeholder="登记培养阶段实际成果/效果证据" />
+                <Button size="sm" variant="outline" class="self-start" :disabled="!store.can('task.update') && !store.can('review.verify')" @click="addGrowthEvidence">登记培养成果</Button>
               </div>
             </div>
           </div>

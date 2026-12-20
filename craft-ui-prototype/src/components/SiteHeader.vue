@@ -27,6 +27,7 @@ import EmptyState from '@/components/craft/EmptyState.vue'
 import { useCraftStore } from '@/stores/craft'
 import { useUiStore } from '@/stores/ui'
 import { report } from '@/lib/feedback'
+import { hasUnsaved, openGuardPrompt } from '@/composables/unsavedGuard'
 import type { GlobalSearchResult } from '@/data/types'
 
 const route = useRoute()
@@ -40,8 +41,12 @@ const spaceValue = computed(() => {
 })
 function onSpaceChange(v: unknown) {
   const val = String(v)
-  if (val === 'sys-a' || val === 'sys-b') store.setSpace('system', val)
-  else store.setSpace(val as 'personal' | 'team' | 'all')
+  const apply = () => {
+    if (val === 'sys-a' || val === 'sys-b') store.setSpace('system', val)
+    else store.setSpace(val as 'personal' | 'team' | 'all')
+  }
+  if (hasUnsaved()) openGuardPrompt({ action: apply })
+  else apply()
 }
 
 const crumbs = computed(() => {

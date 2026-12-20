@@ -43,6 +43,11 @@ function recover() {
   if (!focus.value) return
   if (report(store.recoverIncident(focus.value.id, recoverEvidence.value))) recoverEvidence.value = ''
 }
+const confirmNote = ref('恢复证据已核实，确认全部恢复')
+function confirmRecovery() {
+  if (!focus.value) return
+  report(store.verifyIncidentRecovery(focus.value.id, confirmNote.value))
+}
 function setStatus(status: '响应中' | '部分恢复' | '已关闭') {
   if (!focus.value) return
   if (report(store.updateIncidentStatus(focus.value.id, status, statusNote.value || `${status}（模拟登记）`))) statusNote.value = ''
@@ -124,10 +129,18 @@ function adoptHypothesis(text: string) {
               <p class="mt-1 text-xs text-muted-foreground">仅全部恢复后可关闭事件；关闭事件不等于关闭根因问题。当前角色：{{ store.currentUser.name }} · {{ store.currentUser.roleLabel }}。</p>
             </div>
             <div class="rounded-md border p-3">
-              <div class="mb-2 font-medium">恢复证据与确认</div>
-              <div v-if="focus.recoveryEvidence" class="mb-2 text-xs"><Badge variant="secondary">已登记恢复证据</Badge> {{ focus.recoveryEvidence }}</div>
-              <div class="flex flex-col gap-2 sm:flex-row"><Textarea v-model="recoverEvidence" rows="2" class="min-h-8 flex-1 text-xs" placeholder="恢复证据（合成）：积压补跑成功、监控平稳" /><Button size="sm" :disabled="!store.can('incident.manage')" @click="recover">登记全部恢复</Button></div>
-              <p class="mt-2 text-xs text-muted-foreground">事件恢复不等于根因问题关闭；关联根因问题见右侧。</p>
+              <div class="mb-2 font-medium">恢复证据与独立确认</div>
+              <div v-if="focus.recoveryEvidence" class="mb-2 rounded-md border p-2 text-xs">
+                <Badge variant="secondary">恢复证据（登记人 {{ focus.recoveryProposedBy || '韩立' }}）</Badge> {{ focus.recoveryEvidence }}
+                <div v-if="focus.recoveryConfirmedBy" class="mt-1 text-muted-foreground">确认人：{{ store.userName(focus.recoveryConfirmedBy) }} · {{ focus.recoveryConfirmedAt }}（已恢复）</div>
+                <div v-else class="mt-1 text-destructive">待独立确认人确认（登记人不得确认本人提交的恢复）</div>
+              </div>
+              <div class="flex flex-col gap-2 sm:flex-row"><Textarea v-model="recoverEvidence" rows="2" class="min-h-8 flex-1 text-xs" placeholder="恢复证据（合成）：积压补跑成功、监控平稳、受影响的核对结果" /><Button size="sm" :disabled="!store.can('incident.manage') || focus.status === '待确认恢复' || focus.status === '已恢复' || focus.status === '已关闭'" @click="recover">提交恢复证据（待确认）</Button></div>
+              <div v-if="focus.status === '待确认恢复'" class="mt-2 flex flex-col gap-2 rounded-md border border-dashed p-2 sm:flex-row">
+                <Input v-model="confirmNote" class="h-8 flex-1 text-xs" placeholder="独立确认说明" />
+                <Button size="sm" :disabled="false" @click="confirmRecovery">确认全部恢复（独立确认人）</Button>
+              </div>
+              <p class="mt-2 text-xs text-muted-foreground">支持部分恢复、待确认恢复与全部恢复；实际恢复需证据及确认人。事件恢复不等于根因问题关闭，关联根因问题见右侧，事件关闭后仍保留未解决生产问题关联。</p>
             </div>
           </CardContent>
         </Card>

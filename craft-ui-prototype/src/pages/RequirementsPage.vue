@@ -44,6 +44,28 @@ const quick = computed({
   get: () => String(route.query.quick ?? 'all'),
   set: (v) => router.replace({ query: { ...route.query, quick: v === 'all' ? undefined : v } }),
 })
+const ownerFilter = computed({
+  get: () => String(route.query.owner ?? 'all'),
+  set: (v) => router.replace({ query: { ...route.query, owner: v === 'all' ? undefined : v } }),
+})
+const typeFilter = computed({
+  get: () => String(route.query.type ?? 'all'),
+  set: (v) => router.replace({ query: { ...route.query, type: v === 'all' ? undefined : v } }),
+})
+const qualityFilter = computed({
+  get: () => String(route.query.quality ?? 'all'),
+  set: (v) => router.replace({ query: { ...route.query, quality: v === 'all' ? undefined : v } }),
+})
+const deliveryFilter = computed({
+  get: () => String(route.query.delivery ?? 'all'),
+  set: (v) => router.replace({ query: { ...route.query, delivery: v === 'all' ? undefined : v } }),
+})
+const versionFilter = computed({
+  get: () => String(route.query.version ?? 'all'),
+  set: (v) => router.replace({ query: { ...route.query, version: v === 'all' ? undefined : v } }),
+})
+const typeOptions = computed(() => [...new Set(store.requirements.map((r) => r.type))])
+const deliveryOptions = ['未计划', '待交付', '部分交付', '已验证']
 
 const filtered = computed(() => {
   const kw = q.value.trim().toLowerCase()
@@ -51,7 +73,17 @@ const filtered = computed(() => {
     if (kw && !`${r.id} ${r.title} ${r.upstream} ${store.userName(r.ownerId)}`.toLowerCase().includes(kw)) return false
     if (stage.value !== 'all' && r.currentStage !== stage.value) return false
     if (systemFilter.value !== 'all' && r.systemId !== systemFilter.value) return false
-    if (quick.value === 'mine' && r.ownerId !== store.actorId) return false
+    if (ownerFilter.value !== 'all' && r.ownerId !== ownerFilter.value) return false
+    if (typeFilter.value !== 'all' && r.type !== typeFilter.value) return false
+    if (qualityFilter.value !== 'all' && r.quality !== qualityFilter.value) return false
+    if (deliveryFilter.value !== 'all' && r.delivery !== deliveryFilter.value) return false
+    if (versionFilter.value !== 'all') {
+      const v = store.versions.find((x) => x.id === versionFilter.value)
+      const inCand = r.candidateVersions.includes(versionFilter.value)
+      const inFormal = v?.formalReqIds.includes(r.id) || Boolean(r.prep?.units.some((u) => v?.formalUnitIds.includes(u.id)))
+      if (!inCand && !inFormal) return false
+    }
+    if (quick.value === 'mine' && r.ownerId !== store.actorId && !store.tasks.some((t) => t.requirementId === r.id && (t.ownerId === store.actorId || t.collaborators.includes(store.actorId)))) return false
     if (quick.value === 'blocked' && r.quality !== '阻断' && !r.analysis?.questions.some((x) => x.blocking && x.status !== 'confirmed') && !r.dev?.issues.some((x) => x.status === 'open')) return false
     if (quick.value === 'due' && r.plannedEnd > '2027-01-10') return false
     if (quick.value === 'todo' && !(r.ownerId === store.actorId || r.dev?.issues.some((x) => x.status !== 'verified'))) return false
@@ -89,23 +121,28 @@ function saveView() {
 // 导入
 const importOpen = ref(false)
 const importStep = ref<1 | 2>(1)
-const form = reactive({ title: '', systemId: 'sys-a', upstream: '', source: '', materialName: '', excerpt: '' })
+const form = reactive({ title: '', systemId: 'sys-a', ownerId: 'u-lin', upstream: '', source: '', materialName: '', excerpt: '' })
 const parseChecked = ref(false)
+const dupConfirmed = ref(false)
+const duplicateHint = '相似需求提示：未发现完全重复，但与 REQ-2026-001「对账工作台筛选体验优化」主题相似；系统不自动合并，需人工确认后由需求责任人决定关联。'
 const missingFields = computed(() => {
   const miss: string[] = []
   if (!form.title.trim()) miss.push('需求标题')
   if (!form.upstream.trim()) miss.push('上游编号')
   if (!form.excerpt.trim() || form.excerpt.trim().length < 10) miss.push('原始材料原文（至少 10 字）')
   if (!form.source.trim()) miss.push('来源')
+  if (!form.ownerId) miss.push('责任人')
   return miss
 })
 const parsedPreview = computed(() => ({
   title: form.title.trim() || '待补充标题',
   category: form.excerpt.includes('校验') ? '功能优化' : form.excerpt.includes('筛选') ? '体验优化' : '待分类',
   systems: form.systemId === 'sys-a' ? '应用系统 A' : '应用系统 B',
+  owner: store.userName(form.ownerId),
   excerpt: form.excerpt.trim(),
   aiHints: [
-    form.excerpt.includes('筛选') || form.excerpt.includes('待确认') ? '检测到口径歧义，可在进入分析后运行「识别需求疑问」生成候选' : '未识别明显口径歧义，可在分析阶段补充',
+    form.excerpt.includes('筛选') || form.excerpt.includes('待确认') ? '检测到口径歧义，可在进入分析后运行「分析沟通纪要」或「识别需求疑问」生成候选' : '未识别明显口径歧义，可在分析阶段补充',
+    '缺失字段识别：' + (form.excerpt.includes('日期') ? '统计日期取值时点未明确；' : '') + (form.excerpt.includes('状态') ? '状态字典口径未明确' : '必要信息基本完整'),
     '原始材料定位：第 1 段（预览）',
   ],
 }))
@@ -114,6 +151,7 @@ function fillDemo() {
   form.upstream = 'DEMO-BR-004'
   form.source = '业务例会纪要（合成示例）'
   form.materialName = 'DEMO-BR-004-导出格式优化.docx'
+  form.ownerId = 'u-lin'
   form.excerpt = '业务提出对账工作台导出文件需支持按库存状态筛选待确认，统计日期口径尚未明确；导出格式与字段顺序沿用现有模板，是否包含已冻结记录待确认。'
 }
 function toPreview() {
@@ -122,11 +160,16 @@ function toPreview() {
     return
   }
   parseChecked.value = true
+  dupConfirmed.value = false
   importStep.value = 2
 }
 function confirmImport() {
   if (missingFields.value.length) {
     report({ ok: false, message: `缺少必要字段：${missingFields.value.join('、')}` })
+    return
+  }
+  if (!dupConfirmed.value) {
+    report({ ok: false, message: '请先人工确认重复/相似需求处理方式（不自动合并），再创建草稿' })
     return
   }
   const res = store.importRequirement({ ...form, materialName: form.materialName || '合成原始材料.txt' })
@@ -138,7 +181,9 @@ function confirmImport() {
     form.source = ''
     form.materialName = ''
     form.excerpt = ''
-    router.push(`/requirements/${res.id}`)
+    form.ownerId = 'u-lin'
+    dupConfirmed.value = false
+    router.push(`/requirements/${res.id}?from=${encodeURIComponent(route.fullPath)}`)
   }
 }
 function openImport() {
@@ -202,6 +247,45 @@ const boardStages = STAGES
             <SelectContent>
               <SelectItem value="all">全部系统</SelectItem>
               <SelectItem v-for="s in store.systems" :key="s.id" :value="s.id">{{ s.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="ownerFilter">
+            <SelectTrigger class="h-9 w-[130px]"><SelectValue placeholder="责任人" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部责任人</SelectItem>
+              <SelectItem v-for="u in store.users" :key="u.id" :value="u.id">{{ u.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="typeFilter">
+            <SelectTrigger class="h-9 w-[124px]"><SelectValue placeholder="类型" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部类型</SelectItem>
+              <SelectItem v-for="t in typeOptions" :key="t" :value="t">{{ t }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="qualityFilter">
+            <SelectTrigger class="h-9 w-[124px]"><SelectValue placeholder="质量" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部质量</SelectItem>
+              <SelectItem value="阻断">阻断</SelectItem>
+              <SelectItem value="待检查">待检查</SelectItem>
+              <SelectItem value="待复核">待复核</SelectItem>
+              <SelectItem value="SIT通过">SIT通过</SelectItem>
+              <SelectItem value="通过">通过</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="deliveryFilter">
+            <SelectTrigger class="h-9 w-[130px]"><SelectValue placeholder="交付状态" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部交付</SelectItem>
+              <SelectItem v-for="d in deliveryOptions" :key="d" :value="d">{{ d }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="versionFilter">
+            <SelectTrigger class="h-9 w-[140px]"><SelectValue placeholder="候选/正式版本" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">全部版本</SelectItem>
+              <SelectItem v-for="v in store.versions" :key="v.id" :value="v.id">{{ v.id }}</SelectItem>
             </SelectContent>
           </Select>
           <Select v-model="quick">
@@ -391,6 +475,15 @@ const boardStages = STAGES
               <Label>来源</Label>
               <Input v-model="form.source" placeholder="业务例会纪要（合成示例）" />
             </div>
+            <div class="grid gap-1.5">
+              <Label>责任人（接收确认）</Label>
+              <Select v-model="form.ownerId">
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="u in store.users.filter((x) => ['BA', 'PM'].includes(x.role))" :key="u.id" :value="u.id">{{ u.name }} · {{ u.roleLabel }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div class="grid gap-1.5 sm:col-span-2">
               <Label>原始材料文件名（模拟）</Label>
               <Input v-model="form.materialName" placeholder="DEMO-BR-004-需求材料.docx" />
@@ -413,6 +506,7 @@ const boardStages = STAGES
               <div><span class="text-muted-foreground">建议分类：</span>{{ parsedPreview.category }}</div>
               <div><span class="text-muted-foreground">应用系统：</span>{{ parsedPreview.systems }}</div>
               <div><span class="text-muted-foreground">上游编号：</span>{{ form.upstream || '缺失' }}</div>
+              <div><span class="text-muted-foreground">责任人：</span>{{ parsedPreview.owner }}</div>
             </div>
             <div class="mt-2 text-xs text-muted-foreground">原文摘录：{{ parsedPreview.excerpt }}</div>
             <ul class="mt-2 list-disc pl-5 text-xs text-muted-foreground">
@@ -422,12 +516,16 @@ const boardStages = STAGES
           <div v-if="missingFields.length" class="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
             缺失字段：{{ missingFields.join('、') }}。请返回补充后再确认创建草稿。
           </div>
-          <div v-else class="rounded-md border p-3 text-xs text-muted-foreground">
-            查重提示：未发现与现有需求完全重复；相似主题「REQ-2026-001 对账工作台筛选体验优化」不自动合并，接收后可人工关联。
+          <div v-else class="flex flex-col gap-2 rounded-md border p-3 text-xs text-muted-foreground">
+            <div>{{ duplicateHint }}</div>
+            <label class="flex items-start gap-2 text-foreground">
+              <input v-model="dupConfirmed" type="checkbox" class="mt-0.5" />
+              <span>已人工确认：不与相似需求自动合并；创建草稿后由责任人接收并决定是否人工关联（重复待处理不自动合并）。</span>
+            </label>
           </div>
           <DialogFooter>
-            <Button variant="outline" @click="importStep = 1">返回修改</Button>
-            <Button :disabled="!!missingFields.length" @click="confirmImport">确认创建草稿</Button>
+            <Button variant="outline" @click="importStep = 1">返回修改（编辑提取字段）</Button>
+            <Button :disabled="!!missingFields.length || !dupConfirmed" @click="confirmImport">确认创建草稿</Button>
           </DialogFooter>
         </div>
       </DialogContent>

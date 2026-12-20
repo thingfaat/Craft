@@ -11,7 +11,7 @@ import AiWorkbench from '@/components/craft/AiWorkbench.vue'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -73,7 +73,8 @@ const execNote = ref('Runbook 步骤 RB-V1.2.0 执行完成（合成模拟记录
 const rollbackNote = ref('已按回退步骤恢复上一程序版本与配置，补偿异常批次；等待重新授权与再次执行')
 const reversionReason = ref('定版后范围代码新增提交，需基于新基线重定版并重新核验材料、测试与授权')
 const materialNote = ref('调整投产脚本执行顺序与回退检查步骤（合成示例）')
-const verifyDraft = reactive<Record<string, { evidence: string; tech: boolean; biz: boolean }>>({})
+type VerifyStatus = '待验证' | '通过' | '失败' | '延迟验证'
+const verifyDraft = reactive<Record<string, { evidence: string; techStatus: VerifyStatus; bizStatus: VerifyStatus }>>({})
 watch(
   () => v.value?.execution?.status,
   (status) => {
@@ -83,12 +84,28 @@ watch(
   },
 )
 function initDraft(unitId: string) {
-  if (!verifyDraft[unitId]) verifyDraft[unitId] = { evidence: '', tech: false, biz: false }
+  if (!verifyDraft[unitId]) verifyDraft[unitId] = { evidence: '', techStatus: '待验证', bizStatus: '待验证' }
 }
-function setVerify(unitId: string, tech: boolean, biz: boolean, evidence: string) {
-  report(store.verifyVersionUnit(String(route.params.id), unitId, tech, biz, evidence))
+function setVerify(unitId: string) {
+  initDraft(unitId)
+  const d = verifyDraft[unitId]
+  report(store.verifyVersionUnit(String(route.params.id), unitId, d.techStatus === '通过', d.bizStatus === '通过', d.evidence, d.techStatus, d.bizStatus))
 }
-const approvalForScope = computed(() => false)
+const removingUnitId = ref<string | null>(null)
+const residualNote = ref('')
+function openRemove(unitId: string) {
+  removingUnitId.value = unitId
+  residualNote.value = ''
+}
+function confirmRemove() {
+  if (!v.value || !removingUnitId.value) return
+  const ok = report(store.removeFromFormalScope(v.value.id, removingUnitId.value, residualNote.value))
+  if (ok) removingUnitId.value = null
+}
+function scopePending(unitId: string) {
+  const id = v.value?.id ?? ''
+  return store.approvals.some((a) => a.status === 'pending' && (a.onApprove ?? '').startsWith(`scope:${id}:${unitId}:`))
+}
 </script>
 
 <template>
@@ -176,7 +193,11 @@ const approvalForScope = computed(() => false)
                         <TableCell><RouterLink :to="`/requirements/${u.reqId}`" class="text-sm underline-offset-4 hover:underline">{{ u.reqId }}</RouterLink><div class="text-xs text-muted-foreground">{{ u.reqTitle }}</div></TableCell>
                         <TableCell><div class="flex flex-wrap gap-1"><Badge variant="outline">{{ u.reqStage }}</Badge><StatusBadge :status="u.reqQuality" /></div></TableCell>
                         <TableCell class="text-xs"><StatusBadge :status="u.sitPassed ? '通过' : '待检查'" /> <StatusBadge :status="u.uatConfirmed ? '通过' : '待检查'" /></TableCell>
-                        <TableCell><Button v-if="!v.scopeLocked" size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('version.scope')" @click="report(store.removeFromFormalScope(v.id, u.unit.id))">移出</Button><span v-else class="text-xs text-muted-foreground">已锁定</span></TableCell>
+                        <TableCell>
+                          <Button v-if="!v.scopeLocked" size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('version.scope')" @click="openRemove(u.unit.id)">移出（需残留核验）</Button>
+                          <span v-else class="text-xs text-muted-foreground">已锁定</span>
+                          <div v-if="v.residualChecks?.[u.unit.id]" class="mt-1 text-[11px] text-muted-foreground">已核验残留：{{ v.residualChecks[u.unit.id] }}</div>
+                        </TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
@@ -189,7 +210,7 @@ const approvalForScope = computed(() => false)
                   <div v-for="u in notFormalCandidates" :key="u.unit.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2">
                     <span class="font-mono text-xs">{{ u.unit.id }}</span><span class="flex-1 text-sm">{{ u.reqId }} · {{ u.reqTitle }}</span>
                     <Badge variant="outline">{{ u.reqStage }}</Badge><StatusBadge :status="u.reqQuality" />
-                    <Button size="sm" variant="outline" :disabled="v.scopeLocked || !store.can('version.scope')" @click="report(store.addToFormalScope(v.id, u.unit.id))">纳入正式范围</Button>
+                    <Button size="sm" variant="outline" :disabled="v.scopeLocked || !store.can('version.scope') || scopePending(u.unit.id)" @click="report(store.addToFormalScope(v.id, u.unit.id))">{{ scopePending(u.unit.id) ? '纳入审批中' : '纳入正式范围' }}</Button>
                   </div>
                   <div v-if="!notFormalCandidates.length" class="text-xs text-muted-foreground">候选单元均已纳入正式范围。</div>
                 </div>
@@ -351,19 +372,28 @@ const approvalForScope = computed(() => false)
                 <p class="mt-1 text-xs text-muted-foreground">Runbook 实际执行者、开始/结束、实际范围、尝试与异常由授权渠道记录；原型仅模拟登记结果。</p>
                 <Textarea v-model="execNote" rows="2" class="mt-2 text-sm" />
                 <div class="mt-2 flex flex-wrap gap-2">
-                  <ConfirmButton title="确认登记投产执行结果为全部成功？" description="该登记为合成模拟记录，不会调用生产操作；登记后进入独立技术/业务验证，部分交付或验证未通过前不得关闭版本。" confirm-label="登记全部成功" variant="default" :disabled="!store.can('version.execute') || !ready || Boolean(v.execution && v.execution.status !== '未执行' && v.execution.status !== '已回退')" @confirm="report(store.recordExecution(v.id, '全部成功', execNote))"><Play class="size-4" /> {{ v.execution?.status === '已回退' ? '重新登记全部成功' : '登记全部成功' }}</ConfirmButton>
-                  <ConfirmButton title="确认登记为部分成功？" description="部分成功表示仅部分范围生效，必须走异常/回退与恢复处置，不得直接验证通过或关闭版本；不伪造全部成功。" confirm-label="登记部分成功" variant="outline" :disabled="!store.can('version.execute') || !ready || Boolean(v.execution && v.execution.status !== '未执行' && v.execution.status !== '已回退')" @confirm="report(store.recordExecution(v.id, '部分成功', execNote + '（部分成功/异常演练）'))">登记部分成功</ConfirmButton>
+                  <ConfirmButton title="确认登记投产执行结果为全部成功？" description="该登记为合成模拟记录，不会调用生产操作；登记后进入独立技术/业务验证，部分交付或验证未通过前不得关闭版本。" confirm-label="登记全部成功" variant="default" :disabled="!store.can('version.execute') || !ready || Boolean(v.execution && !['未执行', '已回退', '回退失败'].includes(v.execution.status))" @confirm="report(store.recordExecution(v.id, '全部成功', execNote))"><Play class="size-4" /> {{ v.execution && ['已回退', '回退失败'].includes(v.execution.status) ? '重新登记全部成功' : '登记全部成功' }}</ConfirmButton>
+                  <ConfirmButton title="确认登记为部分成功？" description="部分成功表示仅部分范围生效，必须走异常/回退与恢复处置，不得直接验证通过或关闭版本；不伪造全部成功。" confirm-label="登记部分成功" variant="outline" :disabled="!store.can('version.execute') || !ready || Boolean(v.execution && !['未执行', '已回退', '回退失败'].includes(v.execution.status))" @confirm="report(store.recordExecution(v.id, '部分成功', execNote + '（部分成功/异常演练）'))">登记部分成功</ConfirmButton>
+                  <ConfirmButton title="确认登记为执行失败？" description="执行失败将记录实际执行尝试与实际范围，必须回退/补偿并重新授权执行，不得验证通过或关闭版本。" confirm-label="登记执行失败" variant="outline" :disabled="!store.can('version.execute') || !ready || Boolean(v.execution && !['未执行', '已回退', '回退失败'].includes(v.execution.status))" @confirm="report(store.recordExecution(v.id, '执行失败', execNote + '（执行失败/异常演练）'))">登记执行失败</ConfirmButton>
                   <span v-if="!store.can('version.execute')" class="text-xs text-muted-foreground">执行登记需运维人员（韩立）。</span>
                 </div>
               </div>
               <div v-if="v.execution" class="rounded-md border p-3 text-sm">
                 <div class="flex flex-wrap items-center gap-2"><span class="font-medium">执行记录</span><StatusBadge :status="v.execution.status" /><Badge variant="outline">{{ v.execution.runbookVersion }}</Badge><span class="text-xs text-muted-foreground">{{ v.execution.at }} · 尝试 {{ v.execution.attempts }} 次</span></div>
-                <div class="mt-1 text-xs">实际范围：{{ v.execution.actualScope.join('、') }}</div>
+                <div class="mt-1 text-xs">实际范围：{{ v.execution.actualScope.length ? v.execution.actualScope.join('、') : '未形成完整交付单元（部分步骤生效）' }} · 范围：{{ v.execution.actualScope.length }}/{{ v.formalUnitIds.length }} 单元</div>
+                <div v-if="v.execution.failedUnitIds?.length" class="mt-1 text-xs text-destructive">失败/未完成单元：{{ v.execution.failedUnitIds.join('、') }}</div>
                 <div class="mt-1 text-xs text-muted-foreground">{{ v.execution.note }}</div>
-                <div v-if="v.execution.status === '部分成功'" class="mt-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
-                  <div class="mb-1 font-medium text-destructive">执行部分成功：不得验证通过或关闭版本</div>
+                <div v-if="v.execution.status === '部分成功' || v.execution.status === '执行失败'" class="mt-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
+                  <div class="mb-1 font-medium text-destructive">{{ v.execution.status }}：不得验证通过或关闭版本，须完成异常处置</div>
                   <Textarea v-model="rollbackNote" rows="2" class="text-xs" />
-                  <ConfirmButton button-class="mt-2" title="确认登记回退/补偿？" description="将登记回退/补偿并使 ITSM 正式授权失效；需重新登记授权、再次执行成功后，才能进行独立验证与关闭。" confirm-label="登记回退/补偿" :disabled="!store.can('version.execute')" @confirm="report(store.rollbackVersion(v.id, rollbackNote))">登记回退/补偿（模拟）</ConfirmButton>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <ConfirmButton title="确认登记回退成功？" description="将登记回退/补偿并使 ITSM 正式授权失效；需重新登记授权、再次执行成功后，才能进行独立验证与关闭。" confirm-label="登记回退成功" :disabled="!store.can('version.execute')" @confirm="report(store.rollbackVersion(v.id, rollbackNote, '回退成功'))">登记回退成功（模拟）</ConfirmButton>
+                    <ConfirmButton title="确认登记回退失败？" description="回退失败将保持异常阻断状态，需继续补偿/人工处置，不得验证通过或关闭版本；历史实际执行记录保留。" confirm-label="登记回退失败" variant="outline" :disabled="!store.can('version.execute')" @confirm="report(store.rollbackVersion(v.id, rollbackNote, '回退失败'))">登记回退失败（模拟）</ConfirmButton>
+                  </div>
+                </div>
+                <div v-if="v.execution.status === '回退失败'" class="mt-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
+                  <div class="font-medium text-destructive">回退失败：需继续补偿/人工处置并重新核验，不得验证或关闭</div>
+                  <div class="mt-1 text-muted-foreground">可继续登记回退成功，或由版本负责人在「重定版」节点记录原因并重新批准/核验；保留全部实际执行历史。</div>
                 </div>
                 <div v-if="v.execution.status === '已回退'" class="mt-2 rounded-md border border-dashed p-3 text-xs">
                   <div class="font-medium text-foreground">已回退/补偿，正式授权已失效</div>
@@ -380,18 +410,24 @@ const approvalForScope = computed(() => false)
                 <div v-for="u in formalUnits" :key="u.unit.id" class="rounded-md border p-3 text-sm">
                   <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ u.unit.id }}</span><span class="font-medium">{{ u.reqId }} {{ u.reqTitle }}</span><StatusBadge class="ml-auto" :status="v.verification?.results.find((r) => r.unitId === u.unit.id)?.tech && v.verification?.results.find((r) => r.unitId === u.unit.id)?.biz ? '通过' : '待检查'" /></div>
                   <div v-if="v.verification?.results.find((r) => r.unitId === u.unit.id)" class="mt-1 text-xs text-muted-foreground">已验证：{{ v.verification.results.find((r) => r.unitId === u.unit.id)?.evidence }}（{{ store.userName(v.verification.results.find((r) => r.unitId === u.unit.id)?.verifiedBy ?? '') }}）</div>
-                  <div class="mt-2 grid gap-2 md:grid-cols-[auto_auto_1fr_auto] md:items-center">
-                    <label class="flex items-center gap-1.5 text-xs"><Checkbox :model-value="verifyDraft[u.unit.id]?.tech ?? false" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].tech = Boolean(val) }" /> 技术验证通过</label>
-                    <label class="flex items-center gap-1.5 text-xs"><Checkbox :model-value="verifyDraft[u.unit.id]?.biz ?? false" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].biz = Boolean(val) }" /> 业务验证通过</label>
-                    <Input :model-value="verifyDraft[u.unit.id]?.evidence ?? ''" class="h-8 text-xs" placeholder="验证证据（合成，例如：技术验证记录 TV-01 / 业务确认单）" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].evidence = String(val) }" />
-                    <Button size="sm" :disabled="!store.can('version.verify')" @click="initDraft(u.unit.id); setVerify(u.unit.id, verifyDraft[u.unit.id].tech, verifyDraft[u.unit.id].biz, verifyDraft[u.unit.id].evidence)">记录独立验证</Button>
+                  <div class="mt-2 grid gap-2 md:grid-cols-[150px_150px_1fr_auto] md:items-center">
+                    <Select :model-value="verifyDraft[u.unit.id]?.techStatus ?? '待验证'" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].techStatus = String(val) as VerifyStatus }">
+                      <SelectTrigger class="h-8 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent><SelectItem value="待验证">技术验证：待验证</SelectItem><SelectItem value="通过">技术验证：通过</SelectItem><SelectItem value="失败">技术验证：失败</SelectItem><SelectItem value="延迟验证">技术验证：延迟验证</SelectItem></SelectContent>
+                    </Select>
+                    <Select :model-value="verifyDraft[u.unit.id]?.bizStatus ?? '待验证'" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].bizStatus = String(val) as VerifyStatus }">
+                      <SelectTrigger class="h-8 text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent><SelectItem value="待验证">业务验证：待验证</SelectItem><SelectItem value="通过">业务验证：通过</SelectItem><SelectItem value="失败">业务验证：失败</SelectItem><SelectItem value="延迟验证">业务验证：延迟验证</SelectItem></SelectContent>
+                    </Select>
+                    <Input :model-value="verifyDraft[u.unit.id]?.evidence ?? ''" class="h-8 text-xs" placeholder="验证证据与记录编号（必填，独立验证人：版本负责人）" @update:model-value="(val) => { initDraft(u.unit.id); verifyDraft[u.unit.id].evidence = String(val) }" />
+                    <Button size="sm" :disabled="!store.can('version.verify')" @click="setVerify(u.unit.id)">记录独立验证</Button>
                   </div>
                 </div>
                 <EmptyState v-if="!formalUnits.length" title="尚无发布单元" description="需要正式范围与执行记录后才能验证。" />
                 <div class="flex flex-wrap items-center gap-2">
                   <StatusBadge :status="v.verification?.closed ? '通过' : '待检查'" />
                   <span class="text-xs text-muted-foreground">{{ v.verification?.closed ? '全部发布/交付单元验证通过，可关闭版本' : '部分交付或必需验证未通过时不得整体显示成功或关闭' }}</span>
-                  <ConfirmButton v-if="selectedNode === 'verify'" title="确认关闭版本？" description="关闭后固定程序基线、材料版本、测试报告、ITSM 授权、执行记录与独立验证证据包，不再允许普通编辑。" confirm-label="确认关闭版本" :disabled="!store.can('version.close') || !v.verification?.closed" @confirm="report(store.closeVersion(v.id))"><Check class="size-4" /> 关闭版本</ConfirmButton>
+                  <ConfirmButton v-if="selectedNode === 'verify'" title="确认关闭版本？" description="关闭后固定程序基线、材料版本、测试报告、ITSM 授权、执行记录与独立验证证据包，不再允许普通编辑。版本关闭与需求关闭分别满足各自条件。" confirm-label="确认关闭版本" :disabled="!store.can('version.close') || !v.verification?.closed || v.execution?.status !== '全部成功'" @confirm="report(store.closeVersion(v.id))"><Check class="size-4" /> 关闭版本</ConfirmButton>
                 </div>
                 <p class="text-xs text-muted-foreground">独立投产验证由版本负责人办理（非执行人）；验证结果同步到需求阶段，部分交付需求需全部必需验证通过后才可单独关闭。</p>
               </div>
@@ -408,7 +444,7 @@ const approvalForScope = computed(() => false)
                     <div class="rounded-md bg-muted/50 p-2"><div class="text-muted-foreground">材料版本</div>{{ v.materialApprovedVersion || '—' }}</div>
                     <div class="rounded-md bg-muted/50 p-2"><div class="text-muted-foreground">测试报告</div>{{ v.testReportVersion || '—' }}</div>
                   </div>
-                  <ConfirmButton button-class="mt-3" title="确认关闭版本？" description="关闭后固定程序基线、材料版本、测试报告、ITSM 授权、执行记录与独立验证证据包。" confirm-label="确认关闭版本" :disabled="!store.can('version.close') || !v.verification?.closed || v.status === '已关闭'" @confirm="report(store.closeVersion(v.id))"><Check class="size-4" /> 关闭版本</ConfirmButton>
+                  <ConfirmButton button-class="mt-3" title="确认关闭版本？" description="关闭后固定程序基线、材料版本、测试报告、ITSM 授权、执行记录与独立验证证据包。" confirm-label="确认关闭版本" :disabled="!store.can('version.close') || !v.verification?.closed || v.execution?.status !== '全部成功' || v.status === '已关闭'" @confirm="report(store.closeVersion(v.id))"><Check class="size-4" /> 关闭版本</ConfirmButton>
                 </div>
                 <div class="rounded-md border p-3 text-xs text-muted-foreground">交付单元关闭状态：<span v-for="u in formalUnits" :key="u.unit.id" class="mr-2">{{ u.unit.id }}（{{ v.verification?.results.find((r) => r.unitId === u.unit.id)?.tech && v.verification?.results.find((r) => r.unitId === u.unit.id)?.biz ? '已验证' : '未验证' }}）</span></div>
                 <div class="flex flex-wrap gap-2">
@@ -459,6 +495,23 @@ const approvalForScope = computed(() => false)
         </aside>
       </div>
     </div>
+
+    <Dialog :open="!!removingUnitId" @update:open="(val) => { if (!val) removingUnitId = null }">
+      <DialogContent class="max-w-md">
+        <DialogHeader>
+          <DialogTitle>移出交付范围：{{ removingUnitId }}</DialogTitle>
+          <DialogDescription>移除交付范围前需要核验实际程序制品、代码残留及范围差异；仅台账移出不代表实际代码已移除。</DialogDescription>
+        </DialogHeader>
+        <div class="grid gap-2">
+          <label class="text-xs text-muted-foreground">实际程序制品与残留代码核验说明（必填，记录到版本历史）</label>
+          <Textarea v-model="residualNote" rows="3" placeholder="例如：已核验该单元相关提交 C-0x 不包含在当前程序制品中，并确认脚本/配置无残留引用" />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="removingUnitId = null">取消</Button>
+          <Button :disabled="!store.can('version.scope') || !residualNote.trim()" @click="confirmRemove">核验并移出范围</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
   <div v-else class="p-6"><EmptyState title="版本不存在" description="请返回版本列表重新选择。"><Button size="sm" class="mt-2" @click="router.push('/versions')">返回版本管理</Button></EmptyState></div>
 </template>

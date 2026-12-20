@@ -27,7 +27,7 @@ const q = ref('')
 const fType = ref('all')
 const fStatus = ref('all')
 const fOwner = ref('all')
-const activeTab = ref<'all' | 'blocked' | 'checking' | 'rectify' | 'waiver' | 'invalid'>('all')
+const activeTab = ref<'all' | 'blocked' | 'checking' | 'rectify' | 'waiver' | 'invalid' | 'na'>('all')
 
 const typeLabels: Record<string, string> = { requirement: '需求', version: '版本', maintenance: '生产维护', production: '生产事件' }
 const filtered = computed(() =>
@@ -40,6 +40,7 @@ const filtered = computed(() =>
     if (activeTab.value === 'rectify' && g.status !== '阻断' && g.status !== '待复核') return false
     if (activeTab.value === 'waiver' && g.status !== '风险接受') return false
     if (activeTab.value === 'invalid' && g.status !== '失效' && g.status !== '未知') return false
+    if (activeTab.value === 'na' && g.status !== '合法不适用') return false
     return true
   }),
 )
@@ -77,7 +78,7 @@ function goSource(g: Gate) {
   router.push(sourceRoute(g))
 }
 
-const waiverForm = reactive({ scope: '', compensation: '', due: '2026-12-31' })
+const waiverForm = reactive({ scope: '', reason: '', compensation: '', due: '2026-12-31' })
 const waiverOpen = ref<Gate | null>(null)
 function submitWaiver() {
   if (!waiverOpen.value) return
@@ -85,6 +86,7 @@ function submitWaiver() {
   if (report(res)) {
     waiverOpen.value = null
     waiverForm.scope = ''
+    waiverForm.reason = ''
     waiverForm.compensation = ''
   }
 }
@@ -119,7 +121,7 @@ function openWaiver(g: Gate) {
         <Select v-model="fOwner"><SelectTrigger class="h-9 w-[140px]"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">全部责任人</SelectItem><SelectItem v-for="u in store.users" :key="u.id" :value="u.id">{{ u.name }}</SelectItem></SelectContent></Select>
         <Tabs v-model="activeTab" class="ml-auto">
           <TabsList class="flex h-auto flex-wrap">
-            <TabsTrigger value="all">全部</TabsTrigger><TabsTrigger value="blocked">门禁阻断</TabsTrigger><TabsTrigger value="checking">待检查</TabsTrigger><TabsTrigger value="rectify">整改</TabsTrigger><TabsTrigger value="waiver">风险接受</TabsTrigger><TabsTrigger value="invalid">异常/失效</TabsTrigger>
+            <TabsTrigger value="all">全部</TabsTrigger><TabsTrigger value="blocked">已阻断</TabsTrigger><TabsTrigger value="checking">待检查/待复核</TabsTrigger><TabsTrigger value="rectify">整改中</TabsTrigger><TabsTrigger value="waiver">风险接受</TabsTrigger><TabsTrigger value="invalid">失效/未知</TabsTrigger><TabsTrigger value="na">合法不适用</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -159,7 +161,7 @@ function openWaiver(g: Gate) {
           <div class="flex flex-col gap-4 text-sm">
             <div class="flex flex-wrap items-center gap-2"><StatusBadge :status="focusGate.status" /><Badge variant="outline">{{ typeLabels[focusGate.objectType] }}</Badge><Badge variant="secondary">依据 {{ focusGate.basis }}</Badge></div>
             <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">当前证据与结论</div><div class="mt-1">{{ focusGate.evidence }}</div><div v-if="focusGate.reason" class="mt-1 text-xs text-destructive">阻断/异常原因：{{ focusGate.reason }}</div></div>
-            <div v-if="focusGate.waiver" class="rounded-md border p-3 text-xs"><div class="mb-1 font-medium text-foreground">风险接受（非修复、非通过）</div><div>范围：{{ focusGate.waiver.scope }}</div><div>补偿措施：{{ focusGate.waiver.compensation }}</div><div>期限：{{ focusGate.waiver.due }} · 授权人：{{ focusGate.waiver.approvedBy }}</div></div>
+            <div v-if="focusGate.waiver" class="rounded-md border p-3 text-xs"><div class="mb-1 font-medium text-foreground">风险接受（非修复、非通过）</div><div>批准范围：{{ focusGate.waiver.scope }}</div><div>理由：{{ focusGate.waiver.reason || '—' }}</div><div>补偿措施：{{ focusGate.waiver.compensation }}</div><div>期限：{{ focusGate.waiver.due }} · 授权人：{{ focusGate.waiver.approvedBy }}</div></div>
             <div class="rounded-md border p-3 text-xs">
               <div class="mb-1 font-medium text-foreground">核验与历史</div>
               <div v-for="(h, i) in focusGate.history" :key="i" class="py-0.5">{{ h.at }} · {{ h.actor }} · {{ h.from }} → {{ h.to }} · {{ h.note }}</div>
@@ -181,7 +183,8 @@ function openWaiver(g: Gate) {
       <DialogContent class="max-w-md">
         <DialogHeader><DialogTitle>风险接受申请</DialogTitle><DialogDescription>风险接受需明确范围、补偿措施、期限与独立授权，不显示为修复或通过。</DialogDescription></DialogHeader>
         <div class="grid gap-3">
-          <div class="grid gap-1.5"><Label>接受范围</Label><Input v-model="waiverForm.scope" placeholder="例如：仅限非阻断提示项" /></div>
+          <div class="grid gap-1.5"><Label>批准范围</Label><Input v-model="waiverForm.scope" placeholder="例如：仅限非阻断提示项" /></div>
+          <div class="grid gap-1.5"><Label>风险接受理由（必填）</Label><Textarea v-model="waiverForm.reason" rows="2" placeholder="说明接受风险的理由与独立授权依据" /></div>
           <div class="grid gap-1.5"><Label>补偿措施</Label><Textarea v-model="waiverForm.compensation" rows="2" placeholder="补偿控制措施" /></div>
           <div class="grid gap-1.5"><Label>期限</Label><Input v-model="waiverForm.due" type="date" /></div>
         </div>

@@ -1,0 +1,830 @@
+﻿需求ID或临时键,需求名称,需求领域,处置,原视图追踪ID,候选主工作空间或位置,原型页面/组件,映射业务入口,实现状态,说明
+FR:WF-D001,标准业务流程模板管理,公共工作流与审批,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D002,可视化流程配置,公共工作流与审批,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D003,阶段定义及责任角色配置,公共工作流与审批,调整,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D004,人工任务与自动任务节点配置,公共工作流与审批,调整,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D005,条件分支及并行汇聚配置,公共工作流与审批,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D006,阶段准入准出配置,公共工作流与审批,调整,UP-Q01；UP-Q07,系统设置 / 流程与审批 / 流程模板,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D007,模板合法性校验,公共工作流与审批,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D008,流程模板发布及停用,公共工作流与审批,保留,UP-Q01；PG-D06,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D009,流程模板版本管理,公共工作流与审批,保留,UP-Q01；PG-D06,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D010,流程实例启动及绑定,公共工作流与审批,保留,UP-Q03,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D011,流程实例状态管理,公共工作流与审批,保留,UP-Q03,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D012,阶段流转及自动触发,公共工作流与审批,调整,UP-Q03,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D013,流程暂停、恢复及终止,公共工作流与审批,保留,UP-Q03,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D014,阶段退回及撤回,公共工作流与审批,保留,UP-Q03,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D015,流程实例版本迁移,公共工作流与审批,保留,UP-Q03；PG-D07,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D016,流程执行历史及审计,公共工作流与审批,保留,UP-Q03；PG-E06,系统设置 / 流程与审批 / 流程实例,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 流程实例及迁移（源审批实例列表）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WF-D017,流程超时及阻塞预警,公共工作流与审批,保留,UP-Q03；UP-W05；UP-W06,系统设置 / 流程与审批 / 流程实例,src/pages/OverviewPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D001,动态审批角色解析,公共工作流与审批,保留,UP-Q02；UP-Q04；PG-E05,系统设置 / 流程与审批 / 审批规则；全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D002,单人审批,公共工作流与审批,保留,UP-Q02,系统设置 / 流程与审批 / 审批规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 审批规则及必要角色,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D003,会签审批,公共工作流与审批,保留,UP-Q02,系统设置 / 流程与审批 / 审批规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 审批规则及必要角色,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D004,或签审批,公共工作流与审批,保留,UP-Q02,系统设置 / 流程与审批 / 审批规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 审批规则及必要角色,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D005,顺序及条件审批,公共工作流与审批,保留,UP-Q02,系统设置 / 流程与审批 / 审批规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 审批规则及必要角色,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D006,审批意见及证据管理,公共工作流与审批,保留,UP-Q04；PG-E04；PG-E05,全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D007,审批退回及整改,公共工作流与审批,保留,UP-Q04,全局协作 / 统一审批,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D008,审批撤回,公共工作流与审批,保留,UP-Q04,全局协作 / 统一审批,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D009,审批转办及加签,公共工作流与审批,保留,UP-Q04,全局协作 / 统一审批,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D010,审批代理及异常处理,公共工作流与审批,保留,UP-Q04；PG-S10；PG-E05；PG-S09,全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D011,职责分离及权限校验,公共工作流与审批,保留,PG-S09；UP-Q04；UP-Q02；PG-E05,系统设置 / 权限管理 / 职责分离及权限预演；全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D012,审批与业务基线绑定,公共工作流与审批,保留,UP-Q04；PG-E04；PG-E02；PG-E05,全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:APR-D013,审批结果失效及重新审批,公共工作流与审批,保留,UP-Q04；PG-E04；UP-Q09；PG-E05,全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D001,检查模板及版本管理,质量治理,保留,UP-Q05,系统设置 / 质量规则 / 检查模板与继承,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D002,通用与专项模板组合,质量治理,保留,UP-Q05；PG-D05；PG-D06,系统设置 / 质量规则 / 检查模板与继承,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D003,检查项适用条件配置,质量治理,保留,UP-Q05,系统设置 / 质量规则 / 检查模板与继承,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D004,检查项责任角色配置,质量治理,保留,UP-Q05,系统设置 / 质量规则 / 检查模板与继承,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D005,检查项强制性及风险等级配置,质量治理,保留,UP-Q05；PG-D08,系统设置 / 质量规则 / 检查模板与继承,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D006,人员级检查实例管理,质量治理,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D007,需求级检查实例管理,质量治理,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D008,版本级检查实例管理,质量治理,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D009,全员、负责人及分组分配,质量治理,保留,UP-Q05；UP-Q06,系统设置 / 质量规则 / 检查模板与继承,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 质量规则 / 检查模板及继承,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D010,人工及自动检查结果记录,质量治理,调整,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D011,检查证据及说明管理,质量治理,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D012,检查复核及整改任务,质量治理,保留,UP-Q06；PG-T04,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D013,不涉及结果确认,质量治理,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D014,动态补充检查事项,质量治理,调整,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D015,检查结果失效及重新检查,质量治理,保留,UP-Q06；UP-Q09；PG-E04,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:CL-D016,检查历史及质量统计,质量治理,保留,UP-Q06；PG-E06；UP-W09,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D001,门禁规则定义及版本绑定,质量治理,保留,UP-Q07；PG-D05；PG-D06；PG-D07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D002,阶段准入门禁,质量治理,保留,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D003,阶段准出门禁,质量治理,保留,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D004,人员履职结果聚合,质量治理,保留,UP-Q06；UP-Q07,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D005,需求级门禁计算,质量治理,保留,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D006,版本级门禁计算,质量治理,保留,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D007,业务状态及交付物规则校验,质量治理,调整,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D008,外部系统状态校验,质量治理,保留,UP-Q07；PG-I07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D009,当前代码基线及 Review 校验,质量治理,保留,UP-Q07；UP-A11,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D010,门禁组合条件校验,质量治理,保留,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D011,门禁异常状态处理,质量治理,保留,UP-Q07；UP-Q09,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D012,业务变更后的门禁重新计算,质量治理,调整,UP-Q07；PG-R20；UP-Q09；UP-Q06；PG-E04,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象；需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D013,上层门禁失效传播,质量治理,调整,UP-Q07；UP-Q09；PG-E04,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D014,审批前最终门禁校验,质量治理,保留,UP-Q07；UP-Q04,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/OverviewPage.vue / src/pages/QualityPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D015,门禁阻断原因及责任人展示,质量治理,调整,UP-Q07,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:GATE-D016,门禁结果及历史证据快照,质量治理,保留,UP-Q07；PG-E04；PG-E06,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D001,可豁免规则及授权范围配置,质量治理,保留,UP-Q08；PG-S08；UP-A09,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D002,风险豁免申请,质量治理,保留,UP-Q08；UP-A09,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D003,豁免风险及补偿措施评估,质量治理,保留,UP-Q08,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D004,豁免审批及职责分离,质量治理,保留,UP-Q08；PG-S09；UP-Q04；UP-A09,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D005,豁免有效期及范围管理,质量治理,保留,UP-Q08；UP-A09,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D006,豁免到期、撤销及重新检查,质量治理,保留,UP-Q08,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D007,遗留风险整改跟踪,质量治理,保留,UP-Q08；UP-W05；PG-T10,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D008,流程异常待处理中心,质量治理,调整,UP-W06；UP-Q03,全局协作 / 统一待办,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D009,AI 不可用替代审查管理,质量治理,调整,UP-A11；UP-Q08；UP-Q07；PG-O02,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D010,外部系统异常及人工核验,质量治理,保留,PG-I07,系统设置 / 外部集成 / 同步冲突及事件,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 同步冲突及业务事件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:EX-D011,版本交付范围变更影响检查,质量治理,保留,UP-L03；PG-E04；UP-Q07,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-001,需求登记及唯一标识管理,需求生命周期,保留,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-002,行内需求编号关联,需求生命周期,保留,PG-R08；PG-I06,需求管理 / 需求工作空间 / 立项阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 立项阶段（外部状态、材料草稿、可行性 AI）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-003,需求来源及提出方管理,需求生命周期,保留,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-004,多维度需求分类,需求生命周期,保留,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-005,多应用系统需求归属,需求生命周期,保留,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-006,原始需求材料管理,需求生命周期,调整,PG-R02；PG-E01；PG-E02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-007,需求重复检查及关联,需求生命周期,调整,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-REG-008,需求接收、转交及拒绝,需求生命周期,保留,PG-R02,需求管理 / 需求工作空间 / 接收阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 接收阶段（导入、AI 解析预览、查重确认、人工关联）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-001,需求分析责任人员管理,需求生命周期,保留,PG-R04,需求管理 / 需求工作空间 / 分析阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-002,业务范围及业务规则管理,需求生命周期,调整,PG-R04,需求管理 / 需求工作空间 / 分析阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-003,需求规格条目管理,需求生命周期,调整,PG-R05,需求管理 / 需求工作空间 / 分析阶段／工程追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段 + 双向追溯标签 + 规格说明书,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-004,需求疑问及争议管理,需求生命周期,调整,PG-R06,需求管理 / 需求工作空间 / 分析阶段／疑问,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段 / 疑问,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-005,需求影响面初步分析,需求生命周期,调整,PG-R04；PG-R12；PG-R06,需求管理 / 需求工作空间 / 分析阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-006,业务验收标准管理,需求生命周期,调整,PG-R05,需求管理 / 需求工作空间 / 分析阶段／工程追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段 + 双向追溯标签 + 规格说明书,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-007,需求规格说明书及版本管理,需求生命周期,调整,PG-R05；PG-E02,需求管理 / 需求工作空间 / 分析阶段／工程追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 分析阶段 + 双向追溯标签 + 规格说明书,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-008,需求分析评审及质量门禁,需求生命周期,调整,PG-R07；UP-Q07；UP-Q04,需求管理 / 需求工作空间 / 分析阶段／评审办理,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-009,立项材料及外部流程跟踪,需求生命周期,调整,PG-R08；PG-I06,需求管理 / 需求工作空间 / 立项阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 立项阶段（外部状态、材料草稿、可行性 AI）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-ANA-010,需求立项确认,需求生命周期,调整,PG-R08,需求管理 / 需求工作空间 / 立项阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 立项阶段（外部状态、材料草稿、可行性 AI）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-001,需求工作分解及任务关联,需求生命周期,调整,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-002,工作量评估及确认,需求生命周期,调整,PG-T08,团队与资源 / 综合研发计划 / 需求计划／工作量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-003,需求参与角色及人员分配,需求生命周期,保留,PG-R09；PG-T03；PG-S07,需求管理 / 需求工作空间 / 计划阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,系统设置 / 权限管理 / 系统任职及责任交接,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-004,人力容量及资源冲突校验,需求生命周期,调整,PG-H04；PG-H05,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-005,阶段活动计划管理,需求生命周期,保留,PG-R09,需求管理 / 需求工作空间 / 计划阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 计划阶段（AI 任务候选、预演冲突、批准提交）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-006,关键里程碑管理,需求生命周期,保留,PG-R09；PG-T06,需求管理 / 需求工作空间 / 计划阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-007,候选投产版本管理,需求生命周期,调整,PG-R09；UP-L03,需求管理 / 需求工作空间 / 计划阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求详情 / 计划阶段（AI 任务候选、预演冲突、批准提交）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-008,跨系统依赖事项管理,需求生命周期,调整,PG-R10,需求管理 / 需求工作空间 / 计划／跨阶段依赖,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 计划 + 追溯（仅展示与记录，缺少独立依赖台账办理）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-009,研发风险及阻塞管理,需求生命周期,保留,PG-R11,需求管理 / 需求工作空间 / 当前阶段／风险及行动,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 右侧门禁与阻断行动 + 概览/质量中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-PLN-010,研发计划审批及基线管理,需求生命周期,保留,PG-R21；PG-E04；UP-Q04,需求管理 / 需求工作空间 / 跨阶段／版本与追溯,src/pages/OverviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-001,技术设计任务及责任人管理,需求生命周期,保留,PG-R12,需求管理 / 需求工作空间 / 设计阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-002,结构化技术影响面管理,需求生命周期,调整,PG-R12,需求管理 / 需求工作空间 / 设计阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-003,技术方案及交付物管理,需求生命周期,调整,PG-R12；PG-E01,需求管理 / 需求工作空间 / 设计阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-004,专项技术检查动态生成,需求生命周期,调整,PG-R12；UP-Q05；UP-Q06,需求管理 / 需求工作空间 / 设计阶段,src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-005,技术评审及审批,需求生命周期,保留,PG-R12；UP-Q04,需求管理 / 需求工作空间 / 设计阶段,src/pages/OverviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-006,技术设计基线管理,需求生命周期,保留,PG-R12；PG-E04,需求管理 / 需求工作空间 / 设计阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DES-007,设计准入准出管理,需求生命周期,保留,PG-R12；UP-Q07,需求管理 / 需求工作空间 / 设计阶段,src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 设计阶段（章节编辑、覆盖映射、AI 设计候选、评审）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-001,研发任务进度汇总,需求生命周期,调整,PG-R13,需求管理 / 需求工作空间 / 开发阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-002,研发人员级 CheckList 联动,需求生命周期,保留,PG-R13；UP-Q06,需求管理 / 需求工作空间 / 开发阶段,src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-003,代码提交及任务关联,需求生命周期,保留,PG-R13；UP-A03,需求管理 / 需求工作空间 / 开发阶段,src/pages/CodeReviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-004,AI Review 结果及整改联动,需求生命周期,调整,PG-R13；UP-A09,需求管理 / 需求工作空间 / 开发阶段,src/pages/CodeReviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-005,开发自测及联调记录,需求生命周期,调整,PG-R13,需求管理 / 需求工作空间 / 开发阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-006,提测代码基线确认,需求生命周期,保留,PG-R13；UP-A11；PG-E04；PG-R14,需求管理 / 需求工作空间 / 开发阶段,src/pages/CodeReviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-007,提测交付物管理,需求生命周期,保留,PG-R13；PG-E01,需求管理 / 需求工作空间 / 开发阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 开发阶段（任务、自测、联调、Commit、Review、提测门禁）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEV-008,研发准出门禁及审批,需求生命周期,保留,PG-R13；UP-Q07；UP-Q04,需求管理 / 需求工作空间 / 开发阶段,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-001,SIT 测试准入,需求生命周期,保留,PG-R14,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-002,测试计划及进度跟踪,需求生命周期,调整,PG-R14,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-003,外部测试缺陷关联,需求生命周期,保留,PG-R14,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-004,缺陷修复任务及复核关联,需求生命周期,保留,PG-R14；PG-T04；UP-A09,需求管理 / 需求工作空间 / SIT阶段,src/pages/CodeReviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-005,测试阶段代码变更管理,需求生命周期,保留,PG-R14,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-006,测试报告及测试基线管理,需求生命周期,保留,PG-R14；PG-R16；PG-E04,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-007,SIT 测试准出,需求生命周期,保留,PG-R14,需求管理 / 需求工作空间 / SIT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / SIT 阶段（实际结果+证据、缺陷确认/修复/复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-008,UAT 验收标准及结果管理,需求生命周期,调整,PG-R15；PG-R05；PG-R16,需求管理 / 需求工作空间 / UAT阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / UAT 阶段（分场景、范围隔离、业务角色）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-009,UAT 准出及验收审批,需求生命周期,保留,PG-R15；UP-Q04,需求管理 / 需求工作空间 / UAT阶段,src/pages/OverviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-TST-010,需求与测试验收追溯矩阵,需求生命周期,调整,PG-R16,需求管理 / 需求工作空间 / SIT、UAT／覆盖矩阵,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 分析阶段 + 双向追溯标签 + 规格说明书,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-001,需求交付单元管理,需求生命周期,调整,PG-R17,需求管理 / 需求工作空间 / 投产准备／交付范围,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 投产准备 / 交付单元,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-002,需求与投产版本关联,需求生命周期,调整,PG-R17；UP-L03,需求管理 / 需求工作空间 / 投产准备／交付范围,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求详情 / 投产准备 / 交付单元,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-003,需求投产准备事项管理,需求生命周期,调整,PG-R18,需求管理 / 需求工作空间 / 投产准备、投产验证,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 投产验证 / 版本工作区同步,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-004,版本定版结果联动,需求生命周期,调整,PG-R17；UP-L04；UP-L05；UP-L06,需求管理 / 需求工作空间 / 投产准备／交付范围,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求详情 / 投产准备 / 交付单元,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-005,实际投产范围及结果记录,需求生命周期,调整,PG-R18；UP-L09；UP-L11,需求管理 / 需求工作空间 / 投产准备、投产验证,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求详情 / 投产验证 / 版本工作区同步,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-006,生产技术验证管理,需求生命周期,保留,PG-R18,需求管理 / 需求工作空间 / 投产准备、投产验证,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 投产验证 / 版本工作区同步,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-007,业务验证结果管理,需求生命周期,保留,PG-R18,需求管理 / 需求工作空间 / 投产准备、投产验证,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 投产验证 / 版本工作区同步,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-008,分期交付及整体进度汇总,需求生命周期,调整,PG-R17,需求管理 / 需求工作空间 / 投产准备／交付范围,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 投产准备 / 交付单元,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-009,需求关闭及审批,需求生命周期,保留,PG-R19,需求管理 / 需求工作空间 / 关闭阶段,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 关闭阶段（全部单元验证、归档、关闭审批、延后事项）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-DEL-010,交付资料归档及遗留治理,需求生命周期,保留,PG-R19；PG-E01；UP-W05；PG-E02；PG-R23,需求管理 / 需求工作空间 / 关闭阶段,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求详情 / 历史、任务详情、关联生产记录,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-001,需求变更申请及分类,需求生命周期,保留,PG-R20,需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 变更申请标签（批准后受影响依据失效重核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-002,业务变更影响分析,需求生命周期,调整,PG-R20,需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 变更申请标签（批准后受影响依据失效重核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-003,技术变更影响分析,需求生命周期,调整,PG-R20,需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 变更申请标签（批准后受影响依据失效重核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-004,人员及计划变更管理,需求生命周期,调整,PG-R21；PG-T06；PG-H05；PG-T05；PG-R20,需求管理 / 需求工作空间 / 跨阶段／版本与追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-005,需求范围及版本调整,需求生命周期,调整,PG-R20；UP-L03,需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求详情 / 变更申请标签（批准后受影响依据失效重核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-006,变更评审及审批,需求生命周期,保留,PG-R20；UP-Q04,需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/OverviewPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-007,业务基线版本管理,需求生命周期,保留,PG-R21,需求管理 / 需求工作空间 / 跨阶段／版本与追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 计划阶段（AI 任务候选、预演冲突、批准提交）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-009,需求暂停及恢复,需求生命周期,保留,PG-R22,需求管理 / 需求工作空间 / 需求详情／生命周期动作,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情（未提供暂停/恢复/终止独立动作）,未逐项实现,按原视图追踪ID归类承接；同组件复用
+FR:REQ-CHG-010,需求取消及终止,需求生命周期,保留,PG-R22,需求管理 / 需求工作空间 / 需求详情／生命周期动作,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情（未提供暂停/恢复/终止独立动作）,未逐项实现,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-001,需求列表及组合筛选,需求生命周期,调整,PG-R01,需求管理 / 需求工作空间 / 需求集合,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求管理 / 需求集合（列表/看板/时间线/筛选/保存视图）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-002,需求详情及生命周期视图,需求生命周期,调整,PG-R03,需求管理 / 需求工作空间 / 需求详情,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 摘要、十一阶段导航、阶段工作区、右侧行动与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-003,需求风险及延期预警,需求生命周期,保留,PG-R11,需求管理 / 需求工作空间 / 当前阶段／风险及行动,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 右侧门禁与阻断行动 + 概览/质量中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-004,需求工作量及投入汇总,需求生命周期,保留,PG-R23,需求管理 / 需求工作空间 / 跨阶段／投入与生产追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 历史、任务详情、关联生产记录,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-005,需求审批及实施历史,需求生命周期,保留,PG-R03,需求管理 / 需求工作空间 / 需求详情,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 摘要、十一阶段导航、阶段工作区、右侧行动与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-006,需求与生产问题关联,需求生命周期,保留,PG-R23,需求管理 / 需求工作空间 / 跨阶段／投入与生产追溯,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 历史、任务详情、关联生产记录,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REQ-MGT-009,需求追踪及全过程审计,需求生命周期,调整,PG-R03,需求管理 / 需求工作空间 / 需求详情,src/pages/RequirementsPage.vue / RequirementDetailPage.vue,需求详情 / 摘要、十一阶段导航、阶段工作区、右侧行动与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-001,需求工作分解结构管理,研发执行与资源,调整,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-002,工作包及执行任务层级管理,研发执行与资源,保留,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-003,交付单元与任务关联,研发执行与资源,保留,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-004,需求规格条目与任务关联,研发执行与资源,调整,PG-T01；PG-R05,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-005,多来源任务创建,研发执行与资源,保留,PG-T03,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-006,任务分类及模板管理,研发执行与资源,保留,PG-T01；PG-D05,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-007,任务成果与验收标准配置,研发执行与资源,调整,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-WBS-008,父子任务工作量汇总,研发执行与资源,保留,PG-T01；PG-T09,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-001,任务责任人及协作人员管理,研发执行与资源,保留,PG-T03,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-002,任务接收及实施确认,研发执行与资源,保留,PG-T03,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-003,任务执行状态管理,研发执行与资源,保留,PG-T03,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-004,任务暂停、恢复及取消,研发执行与资源,保留,PG-T03,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-005,任务验收及退回整改,研发执行与资源,保留,PG-T04,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-006,任务范围变更管理,研发执行与资源,保留,PG-T05,团队与资源 / 综合研发计划 / 任务详情／范围与交接,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合计划 / 资源调整审批与任务换人（未提供完整任务交接单）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-007,人员调整及任务交接,研发执行与资源,保留,PG-T05；PG-H05；PG-S07,团队与资源 / 综合研发计划 / 任务详情／范围与交接,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合计划 / 资源调整审批与任务换人（未提供完整任务交接单）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-008,任务代码与交付物关联,研发执行与资源,保留,PG-T03；UP-A03；PG-E01,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-009,任务状态及操作历史,研发执行与资源,保留,PG-T03；PG-E06,团队与资源 / 综合研发计划 / 任务详情／阶段及计划入口,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情抽屉（投入、成果、验收、依赖、源对象）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-LIFE-010,任务列表及看板管理,研发执行与资源,调整,PG-T02,团队与资源 / 综合研发计划 / 综合计划／任务视图、个人待办,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 列表与看板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-001,团队成员及系统归属管理,研发执行与资源,保留,PG-H01,团队与资源 / 团队成员 / 人员详情,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,团队成员 / 成员表 + 档案抽屉（能力与评价依据）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-002,人员业务角色管理,研发执行与资源,保留,PG-H01；PG-S07；PG-S08,团队与资源 / 团队成员 / 人员详情,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,系统设置 / 权限管理 / 系统任职及责任交接,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-003,技术能力档案管理,研发执行与资源,调整,PG-H01,团队与资源 / 团队成员 / 人员详情,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,团队成员 / 成员表 + 档案抽屉（能力与评价依据）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-004,业务模块能力档案管理,研发执行与资源,调整,PG-H01,团队与资源 / 团队成员 / 人员详情,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,团队成员 / 成员表 + 档案抽屉（能力与评价依据）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-005,人员能力等级评估,研发执行与资源,调整,PG-H01,团队与资源 / 团队成员 / 人员详情,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,团队成员 / 成员表 + 档案抽屉（能力与评价依据）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-006,团队能力矩阵,研发执行与资源,调整,PG-H02；UP-W03,团队与资源 / 团队成员 / 团队成员／能力矩阵；概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,团队成员 / 能力矩阵（同源集合）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-007,关键模块主备责任人管理,研发执行与资源,保留,PG-H03,团队与资源 / 团队成员 / 人员详情／主备及成长,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,成员档案 / 主备与培养 + 培养成果证据,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-SKILL-008,人员能力培养及交接计划,研发执行与资源,调整,PG-H03,团队与资源 / 团队成员 / 人员详情／主备及成长,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,成员档案 / 主备与培养 + 培养成果证据,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-001,任务初始工作量评估,研发执行与资源,调整,PG-T08,团队与资源 / 综合研发计划 / 需求计划／工作量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-002,任务三点估算,研发执行与资源,调整,PG-T08,团队与资源 / 综合研发计划 / 需求计划／工作量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-003,工作包工作量汇总,研发执行与资源,保留,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-004,工作量基线及审批,研发执行与资源,保留,PG-T08；PG-E04；UP-Q04,团队与资源 / 综合研发计划 / 需求计划／工作量,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-005,实际工作量登记,研发执行与资源,保留,PG-T09,团队与资源 / 综合研发计划 / 任务详情／投入,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-006,剩余工作量估算,研发执行与资源,保留,PG-T09,团队与资源 / 综合研发计划 / 任务详情／投入,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-007,预计完工工作量计算,研发执行与资源,保留,PG-T09,团队与资源 / 综合研发计划 / 任务详情／投入,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-EST-008,工作量偏差及变更记录,研发执行与资源,保留,PG-T09,团队与资源 / 综合研发计划 / 任务详情／投入,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-001,任务计划开始及完成时间,研发执行与资源,保留,PG-T06,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-002,工作日历关联,研发执行与资源,保留,PG-T06；PG-D09,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-003,任务依赖关系配置,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-004,任务循环依赖检测,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-005,提前量及滞后量配置,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-006,任务网络计划计算,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-007,关键路径及时间余量分析,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-008,任务预计完成日期,研发执行与资源,保留,PG-T06,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-009,需求及版本里程碑联动,研发执行与资源,保留,PG-T06,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-PLAN-010,研发甘特图及多需求排期,研发执行与资源,调整,PG-T06；UP-W03；PG-H05,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划；概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-001,人员标准工作容量配置,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-002,人员不可用时间管理,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-003,系统投入比例及预留容量,研发执行与资源,保留,PG-H04；PG-S03,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-004,人员日及周容量计算,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-005,任务计划人力占用管理,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-006,人员能力与任务匹配推荐,研发执行与资源,调整,PG-H05；PG-H01；PG-S08,团队与资源 / 资源调度 / 资源调度／候选预演及正式协调,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 冲突与方案对比审批 + 计划候选预演,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-007,跨需求资源冲突识别,研发执行与资源,调整,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-008,跨系统资源冲突识别,研发执行与资源,调整,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-009,团队人力缺口计算,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-010,资源协调及调整申请,研发执行与资源,调整,PG-H05；UP-W03；UP-Q04；PG-T06,团队与资源 / 资源调度 / 资源调度／候选预演及正式协调；概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-011,人员负荷日历及热力图,研发执行与资源,调整,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-CAP-012,计划外工作容量联动,研发执行与资源,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-001,任务完成进度计算,研发执行与资源,保留,PG-T06,团队与资源 / 综合研发计划 / 综合计划／甘特及需求计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-002,工作包加权进度汇总,研发执行与资源,保留,PG-T01,团队与资源 / 综合研发计划 / 需求计划内WBS、综合计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-003,任务阻塞事项管理,研发执行与资源,保留,PG-T10,团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 容量冲突与阻塞提示,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-004,阻塞责任方及跟进人管理,研发执行与资源,保留,PG-T10,团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 容量冲突与阻塞提示,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-005,任务预计延期预警,研发执行与资源,保留,PG-T10,团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 容量冲突与阻塞提示,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-006,关键路径延期影响分析,研发执行与资源,保留,PG-T07,团队与资源 / 综合研发计划 / 综合计划／依赖与关键路径,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 前置依赖 + 循环依赖阻止,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-007,任务及里程碑风险传播,研发执行与资源,保留,PG-T10；UP-W05,团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 容量冲突与阻塞提示,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-RISK-008,风险协调及处理记录,研发执行与资源,保留,PG-T10,团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 容量冲突与阻塞提示,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-001,任务适用人员 CheckList 关联,研发执行与资源,保留,PG-T04；UP-Q06,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-002,任务交付物及验收证据,研发执行与资源,保留,PG-T04；PG-E01,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-003,Review 整改任务生成及关联,研发执行与资源,保留,PG-T04,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-004,Review 整改任务归并,研发执行与资源,保留,PG-T04,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-005,缺陷修复及增量 Review 联动,研发执行与资源,保留,PG-T04；UP-A09,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/CodeReviewPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-006,任务检查结果失效联动,研发执行与资源,保留,PG-T04；UP-Q09,团队与资源 / 综合研发计划 / 任务详情／验收整改,src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,任务详情 / 成果验收（与执行完成分开）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TASK-QC-007,必需任务与阶段门禁关联,研发执行与资源,保留,UP-Q07；PG-T04,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-001,人员实际工作量汇总,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-002,计划内外工作投入统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-003,工作量估算偏差统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-004,任务交付周期统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-005,任务按时完成率统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-006,阻塞及审批等待时长统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-007,返工工作量统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-008,人员容量及负荷趋势,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-009,关键人员依赖风险统计,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TEAM-EFF-010,团队研发效能分析及报表,管理分析,保留,PG-H06,统计与报告 / 管理分析 / 团队效能,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-001,代码仓库登记及业务归属,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-002,多系统与共享仓库关联,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-003,仓库访问授权管理,质量治理,保留,UP-A02；PG-S08；PG-I05,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-004,分支类型及审查范围配置,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-005,文件及目录审查策略,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-006,初始审查基线管理,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-007,仓库运行状态及历史记录,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-REPO-008,仓库停用及审查范围变更,质量治理,保留,UP-A02,质量治理 / 代码审查 / 代码审查／代码资产,src/pages/CodeReviewPage.vue,代码审查 / 代码资产,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-001,定时 Commit 增量扫描,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-002,新增可达提交及延迟推送识别,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-003,提交变更及父提交记录,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-004,Merge 与集成差异识别,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-005,Cherry-pick、Squash及Rebase处理,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-006,Force Push及Revert识别,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-007,扫描覆盖及审查覆盖独立管理,质量治理,保留,UP-A01,质量治理 / 代码审查 / 代码审查／覆盖概览,src/pages/CodeReviewPage.vue,代码审查 / 覆盖概览,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-008,未完成范围补扫与补审,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-009,历史代码专项扫描,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SCAN-010,重复扫描幂等及提交去重,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-001,Commit 与需求关联,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-002,Commit 与研发任务关联,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-003,Commit 与交付单元关联,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-004,分支及合并请求自动关联,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-005,代码账号与人员映射,质量治理,保留,UP-A03；PG-S06,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-006,跨任务及跨需求代码关联,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-007,未归属代码认领,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-LINK-008,关联纠正及历史记录,质量治理,保留,UP-A03,质量治理 / 代码审查 / 代码审查／提交追溯,src/pages/CodeReviewPage.vue,代码审查 / 提交追溯 + 需求开发提交,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-001,Commit及文件上下文管理,质量治理,保留,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-002,关联代码及调用链上下文,质量治理,保留,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-003,需求规格与技术设计引用,质量治理,调整,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-004,结构化影响面匹配,质量治理,保留,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-005,系统架构及业务知识管理,质量治理,调整,PG-E03；UP-A04,系统设置 / AI 与知识配置 / 研发知识,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-006,工程规范及公共组件知识,质量治理,调整,PG-E03；UP-A04,系统设置 / AI 与知识配置 / 研发知识,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-007,上下文动态补充,质量治理,调整,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-008,上下文不足状态管理,质量治理,调整,UP-A04,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-009,知识版本及适用范围,质量治理,调整,UP-A04；PG-E03,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-CTX-010,审查上下文证据追溯,质量治理,保留,UP-A04；PG-E06,质量治理 / 代码审查 / 代码审查／证据与上下文,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 问题三栏 AI 建议 + 需求 AI 助手知识提示,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-001,审查规则分类及定义,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-002,多层规则继承及组合,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-003,规则适用条件及检查范围,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-004,风险等级及门禁策略配置,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-005,规则上下文要求,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-006,规则误报排除条件,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-007,规则正反示例及验证集,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-008,规则评审及发布,质量治理,保留,UP-A05；PG-D06,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-009,规则版本及停用管理,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-010,规则效果评估,质量治理,保留,UP-A05,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RULE-011,历史生产问题规则沉淀,质量治理,保留,UP-A05；UP-P12,质量治理 / 代码审查 / 代码审查／规则治理,src/pages/CodeReviewPage.vue / src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,代码审查 / 专业规则（候选验证/发布/停用）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-001,授权模型服务管理,AI 全过程赋能,调整,PG-I08,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-002,模型使用范围及版本记录,AI 全过程赋能,调整,PG-I08；UP-P08,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-003,模型审查能力配置,AI 全过程赋能,调整,UP-A06；PG-I08,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-004,按审查类型匹配模型策略,质量治理,调整,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-005,高风险专项及深度审查,质量治理,调整,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-006,模型调用及资源额度管理,AI 全过程赋能,调整,PG-I08,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-007,模型质量评估,AI 全过程赋能,调整,PG-I08；UP-A05；UP-A12；UP-A06,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-MODEL-008,模型异常切换及授权控制,AI 全过程赋能,调整,PG-I08,系统设置 / AI 与知识配置；各阶段AI场景,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-001,夜间审查计划管理,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-002,人工主动审查,质量治理,调整,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-003,审查批次及任务管理,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-004,审查执行尝试记录,质量治理,保留,UP-A07,质量治理 / 代码审查 / 代码审查／实际执行记录,src/pages/CodeReviewPage.vue,代码审查 / 实际执行记录（模拟）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-005,审查任务优先级,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-006,模型调用异常及重试,质量治理,保留,UP-A07；PG-O02,质量治理 / 代码审查 / 代码审查／实际执行记录,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 实际执行记录（模拟）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-007,部分完成及补充上下文处理,质量治理,保留,UP-A07,质量治理 / 代码审查 / 代码审查／实际执行记录,src/pages/CodeReviewPage.vue,代码审查 / 实际执行记录（模拟）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-008,审查任务进度与积压监控,质量治理,调整,UP-A06；UP-A07；PG-O01,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 平台运行中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-009,审查结果有效性验证,质量治理,保留,UP-A07,质量治理 / 代码审查 / 代码审查／实际执行记录,src/pages/CodeReviewPage.vue,代码审查 / 实际执行记录（模拟）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-EXEC-010,审查任务取消及失效,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-001,结构化 Review 问题记录,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-002,代码位置及证据定位,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-003,问题风险分级,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-004,问题证据充分度管理,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-005,问题责任人及归属,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-006,问题发现记录及归并,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-007,跨分支与跨基线问题追踪,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-008,存量与新增问题区分,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-009,问题重新打开及复发管理,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-010,人工问题补充及等级调整,质量治理,保留,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-ISSUE-011,问题列表及组合筛选,质量治理,调整,UP-A08,质量治理 / 代码审查 / 代码审查／问题视图,src/pages/CodeReviewPage.vue,代码审查 / 问题视图（归并/复发为展示级）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-001,开发人员问题确认,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-002,整改事项及任务关联,质量治理,保留,UP-A09；PG-T04,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-003,多个问题合并整改,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-004,修复 Commit 及证据关联,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-005,AI 整改复核,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-006,不整改理由提交,质量治理,保留,UP-A10,质量治理 / 代码审查 / 代码审查／独立裁决,src/pages/CodeReviewPage.vue,代码审查 / 独立复核与退回（提交人不可复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-007,AI 理由复核,质量治理,保留,UP-A10,质量治理 / 代码审查 / 代码审查／独立裁决,src/pages/CodeReviewPage.vue,代码审查 / 独立复核与退回（提交人不可复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-008,误报确认及关闭,质量治理,保留,UP-A10,质量治理 / 代码审查 / 代码审查／独立裁决,src/pages/CodeReviewPage.vue,代码审查 / 独立复核与退回（提交人不可复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-009,人工争议裁决,质量治理,保留,UP-A10,质量治理 / 代码审查 / 代码审查／独立裁决,src/pages/CodeReviewPage.vue,代码审查 / 独立复核与退回（提交人不可复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-010,独立复核及职责分离,质量治理,保留,UP-A09；PG-S09；UP-A10,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-012,问题状态及整改历史,质量治理,保留,UP-A09,质量治理 / 代码审查 / 代码审查／专业证据与整改,src/pages/CodeReviewPage.vue,代码审查 / 问题三栏（文件结构/差异证据/办理裁决）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-FIX-013,无新增证据的重复复核控制,质量治理,保留,UP-A10,质量治理 / 代码审查 / 代码审查／独立裁决,src/pages/CodeReviewPage.vue,代码审查 / 独立复核与退回（提交人不可复核）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-001,Commit级审查,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-002,Task级综合审查,质量治理,保留,UP-A06,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue,代码审查 / 审查任务（四层）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-003,Requirement级基线审查,质量治理,保留,UP-A11,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-004,Version级基线审查,质量治理,保留,UP-A11,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-005,审查结果适用性及复用,质量治理,保留,UP-A11,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-006,交付范围与代码一致性校验,质量治理,保留,UP-L03；UP-A11；UP-L04；UP-Q07,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-007,当前基线审查覆盖校验,质量治理,保留,UP-A11,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-008,阻断问题及确认状态校验,质量治理,保留,UP-A11,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-009,需求与版本门禁联动,质量治理,保留,UP-Q07；UP-A11,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-010,重定版增量审查,质量治理,保留,UP-A06；UP-L08；UP-A11,质量治理 / 代码审查 / 代码审查／审查任务,src/pages/CodeReviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-BASE-011,审查结果失效及重新计算,质量治理,保留,UP-A11；PG-E04；UP-Q09,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-001,个人审查日报,质量治理,调整,UP-A12,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue,代码审查 / 趋势报告,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-002,技术负责人质量报告,质量治理,调整,UP-A12,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue,代码审查 / 趋势报告,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-003,系统负责人交付风险报告,质量治理,调整,UP-A12,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue,代码审查 / 趋势报告,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-005,审查失败及积压预警,质量治理,保留,UP-A12；UP-A07；UP-W05；UP-W07,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-006,质量问题趋势分析,质量治理,保留,UP-A12,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue,代码审查 / 趋势报告,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-007,规则及模型效果统计,质量治理,保留,UP-A12,质量治理 / 代码审查 / 代码审查／趋势报告,src/pages/CodeReviewPage.vue,代码审查 / 趋势报告,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-008,技术债及风险接受跟踪,质量治理,保留,UP-Q08；UP-A09；PG-T03；UP-A12,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/CodeReviewPage.vue / src/pages/QualityPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-009,生产问题反向质量治理,质量治理,保留,UP-P12；UP-A12；UP-A05,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/CodeReviewPage.vue / src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-RPT-010,研发治理任务及团队成长联动,质量治理,保留,PG-H03；PG-T01；UP-A12；PG-T03,团队与资源 / 团队成员 / 人员详情／主备及成长,src/pages/CodeReviewPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,成员档案 / 主备与培养 + 培养成果证据,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-001,代码及文档访问权限控制,公共安全与审计,保留,PG-S08；UP-A02；PG-E01,系统设置 / 权限管理 / 角色及授权,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-003,敏感信息识别及保护,公共安全与审计,调整,PG-I08；PG-O04,系统设置 / AI 与知识配置 / AI模型、场景和验证,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-004,防止被审查内容修改审查指令,公共安全与审计,调整,PG-I08,系统设置 / AI 与知识配置 / AI模型、场景和验证,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 公共AI模型治理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-005,审查过程证据留存,公共安全与审计,保留,PG-E06；UP-A07,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/CodeReviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-006,整改、裁决及豁免审计,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-007,质量门禁放行依据追溯,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:ACR-SEC-009,审查数据归档及保留策略,公共安全与审计,保留,PG-E03,系统设置 / AI 与知识配置 / 研发知识,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 研发知识及归档资料,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-001,应用版本创建及唯一标识管理,版本交付,保留,UP-L01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-002,投产窗口管理,版本交付,保留,UP-L02,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-003,版本分类及流程模板匹配,版本交付,保留,UP-L01；UP-Q01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-004,版本责任角色配置,版本交付,保留,UP-L01；PG-S08；UP-Q02,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-005,应用系统及跨系统发布关系,版本交付,保留,UP-L01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-006,版本生命周期及状态管理,版本交付,调整,UP-L01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-007,版本列表及组合筛选,版本交付,调整,UP-L01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-CORE-008,版本操作及变更历史,版本交付,保留,UP-L01,版本管理 / 版本工作空间 / 版本集合及详情,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本管理 / 版本列表（筛选、新建候选）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-001,候选需求交付单元管理,版本交付,调整,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-002,正式版本范围确认,版本交付,调整,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-003,需求交付单元与发布单元关联,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-004,版本范围锁定及基线管理,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-005,需求纳入版本审批,版本交付,保留,UP-L03；UP-Q04,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-006,需求移出版本审批,版本交付,保留,UP-L03；UP-Q04,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-007,移出需求实际交付内容核验,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-SCOPE-008,版本范围变化影响传播,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-001,正常投产流程模板,版本交付,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-002,特殊定版流程模板,版本交付,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-003,紧急投产流程模板,版本交付,保留,UP-Q01,系统设置 / 流程与审批 / 流程模板,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 工作流模板及编排,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-004,投产节点相对日期配置,版本交付,保留,UP-L02,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-005,工作日历及节假日规则,版本交付,保留,PG-D09；UP-L02,系统设置 / 基础配置 / 日历及工量单位,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,系统设置 / 基础配置 / 工作日历及工作量单位,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-006,版本计划节点自动生成,版本交付,保留,UP-L02,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-007,计划及里程碑基线管理,版本交付,保留,UP-L02；PG-E04,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-008,定版责任及任务自动分配,版本交付,保留,UP-L02；PG-T03,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-009,投产窗口调整及计划重算,版本交付,保留,UP-L02,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-PLAN-010,版本日历及多版本排期,版本交付,调整,UP-L02,版本管理 / 投产日历 / 日历及滚动节点计划,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,投产日历（周/月、调整预览、窗口调整审批）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-001,程序及代码基线确认,版本交付,保留,UP-L04,版本管理 / 版本工作空间 / 程序定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 程序定版（基线、Review、重定版失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-002,多仓库及发布单元管理,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-003,程序制品与代码版本追溯,版本交付,保留,UP-L04,版本管理 / 版本工作空间 / 程序定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 程序定版（基线、Review、重定版失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-004,实际程序交付范围核验,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-005,未归属及残留代码检查,版本交付,保留,UP-L04,版本管理 / 版本工作空间 / 程序定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 程序定版（基线、Review、重定版失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-006,版本级AI Review联动,版本交付,保留,UP-L04；UP-A11,版本管理 / 版本工作空间 / 程序定版,src/pages/CodeReviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-007,程序定版门禁及审批,版本交付,保留,UP-L04；UP-Q07；UP-Q04,版本管理 / 版本工作空间 / 程序定版,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-BASE-008,程序定版记录及历史基线,版本交付,保留,UP-L04,版本管理 / 版本工作空间 / 程序定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 程序定版（基线、Review、重定版失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-001,版本投产材料模板,版本交付,调整,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-002,投产材料及附件版本管理,版本交付,调整,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-003,数据库脚本及配置变更清单,版本交付,保留,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-004,脚本独立复核及检查证据,版本交付,保留,UP-L05；UP-Q06；PG-S09,版本管理 / 版本工作空间 / 材料定版,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-005,投产操作及回退材料管理,版本交付,调整,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-006,材料与程序基线一致性核验,版本交付,调整,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-007,材料定版门禁及审批,版本交付,保留,UP-L05；UP-Q07；UP-Q04,版本管理 / 版本工作空间 / 材料定版,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-MAT-008,材料定版记录及历史基线,版本交付,保留,UP-L05,版本管理 / 版本工作空间 / 材料定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 材料定版（脚本变更使复核/授权失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-001,版本测试范围汇总,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-002,SIT及UAT结果引用,版本交付,保留,UP-L06；PG-R14；PG-R15,版本管理 / 版本工作空间 / 测试定版,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-003,测试缺陷及遗留风险核验,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-004,测试程序基线确认,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-005,测试报告及审批凭证管理,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-006,当前测试结果适用性核验,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-007,测试定版门禁及审批,版本交付,保留,UP-L06；UP-Q07；UP-Q04,版本管理 / 版本工作空间 / 测试定版,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-TEST-008,测试基线历史及失效管理,版本交付,保留,UP-L06,版本管理 / 版本工作空间 / 测试定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 测试定版（SIT/UAT 结果门槛）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-001,投产时间流程申请跟踪,版本交付,保留,UP-L07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-002,正式投产流程申请跟踪,版本交付,保留,UP-L07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-003,外部申请编号及凭证管理,版本交付,保留,UP-L07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-004,外部流程状态及异常处理,版本交付,保留,UP-L07；PG-I07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-005,外部审批与交付基线关联,版本交付,保留,UP-L07；PG-E04,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-006,外部审批有效性重新核验,版本交付,保留,UP-L07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-007,特殊定版申请及审批,版本交付,保留,UP-L07；UP-L02；UP-Q04,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-008,紧急投产申请及授权管理,版本交付,保留,UP-L07；UP-L02；UP-Q04；UP-L05,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ITSM-009,外部平台协同及人工核验,版本交付,保留,UP-L07,版本管理 / 版本工作空间 / ITSM及就绪,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / ITSM 与就绪（授权依据指纹）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-001,定版后关键变更识别,版本交付,保留,UP-L08,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-002,重定版申请及原因分类,版本交付,保留,UP-L08,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-003,重定版影响面评估,版本交付,调整,UP-L08,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-004,重定版审批及实施跟踪,版本交付,保留,UP-L08；UP-Q04,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-005,受影响检查及审批失效联动,版本交付,保留,UP-L08；PG-E04；UP-Q09,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-006,新旧程序及材料基线对比,版本交付,调整,UP-L08,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-007,重定版增量Review及测试联动,版本交付,调整,UP-L08；UP-A11；UP-L06,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/CodeReviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-REFREEZE-008,重定版次数及历史管理,版本交付,保留,UP-L08,版本管理 / 版本工作空间 / 版本变更／重新定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 对应节点,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-001,投产操作计划及步骤管理,版本交付,保留,UP-L09,版本管理 / 版本工作空间 / 投产执行,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-002,投产步骤依赖及人员安排,版本交付,保留,UP-L09,版本管理 / 版本工作空间 / 投产执行,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-003,正式投产准入确认,版本交付,保留,UP-Q07；UP-L07；UP-L09,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-004,投产执行状态及结果登记,版本交付,保留,UP-L09,版本管理 / 版本工作空间 / 投产执行,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-005,投产异常及风险决策记录,版本交付,保留,UP-L10,版本管理 / 版本工作空间 / 投产异常／回退及恢复,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-006,回退及替代处置方案管理,版本交付,保留,UP-L10,版本管理 / 版本工作空间 / 投产异常／回退及恢复,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-007,回退执行及恢复验证记录,版本交付,保留,UP-L10,版本管理 / 版本工作空间 / 投产异常／回退及恢复,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产执行与异常回退补偿重授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-DEPLOY-008,分批发布及实际交付范围确认,版本交付,保留,UP-L03,版本管理 / 版本工作空间 / 计划、范围确认,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 计划与范围（纳入审批、锁定、残留核验移出）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-001,技术验证模板及影响面匹配,版本交付,保留,UP-L11；UP-Q05,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-002,生产技术验证任务管理,版本交付,保留,UP-L11,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-003,生产业务验证管理,版本交付,保留,UP-L11,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-004,延迟验证及跟踪提醒,版本交付,保留,UP-L11；UP-W06,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/OverviewPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-005,各发布及交付单元结果汇总,版本交付,保留,UP-L11,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-006,版本遗留问题及生产问题关联,版本交付,保留,UP-L11；UP-P04,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-007,版本关闭及终止审批,版本交付,保留,UP-L11,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-VERIFY-008,版本最终交付档案管理,版本交付,调整,UP-L11,版本管理 / 版本工作空间 / 投产验证、关闭,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 投产验证与关闭（技术/业务/延迟/失败/待验证）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-001,定版考核规则及版本管理,版本交付,保留,UP-L12；PG-D06；PG-D10,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-002,考核对象及统计周期配置,版本交付,保留,UP-L12；PG-D10,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-003,正常及特殊定版考核认定,版本交付,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-004,重定版考核属性管理,版本交付,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-005,正常定版率及扣分计算,版本交付,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-006,特殊情况及排除依据管理,版本交付,保留,UP-L12；UP-L02；PG-E06,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-007,定版考核预测及预警,版本交付,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-ASSESS-008,定版考核结果及历史报告,版本交付,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-001,版本阶段准入准出配置,版本交付,保留,UP-Q07；UP-Q01；PG-D06,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-002,人员与需求级检查汇总,版本交付,保留,UP-Q06,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-003,版本独立CheckList管理,版本交付,保留,UP-Q06；UP-Q05,质量治理 / 质量中心 / 源业务阶段／检查、集中检查视图,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,质量中心 + 源业务阶段检查 / 系统设置质量规则,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-004,多类型交付基线一致性检查,版本交付,保留,UP-L04,版本管理 / 版本工作空间 / 程序定版,src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,版本详情 / 程序定版（基线、Review、重定版失效）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-005,最终投产门禁及再次校验,版本交付,保留,UP-Q07；UP-L07；UP-L09,质量治理 / 质量中心 / 阶段门禁及质量中心／受阻对象,src/pages/QualityPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,质量中心 / 对应检查与门禁,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-006,版本风险预警及通知联动,版本交付,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:REL-GATE-007,投产审批、基线及执行审计追溯,版本交付,保留,PG-E06；UP-L01,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-001,生产事件多来源登记,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-002,事件基础信息及业务归属,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-003,事件分类及模板管理,生产治理,保留,UP-P01；PG-D05,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-004,事件现象及证据附件管理,生产治理,保留,UP-P01；PG-E01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-005,事件发生、发现及登记时间管理,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-006,事件负责人及协作人员管理,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-007,事件生命周期及状态管理,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-CORE-008,事件列表及历史记录,生产治理,保留,UP-P01,生产治理 / 生产事件 / 事件集合、事件详情,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-001,生产事件分级规则配置,生产治理,保留,PG-D08；UP-P01；UP-P02,系统设置 / 基础配置 / 公共业务配置,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-002,多维度影响范围评估,生产治理,调整,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-003,资金及业务影响独立记录,生产治理,保留,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-004,已确认与潜在影响区分,生产治理,保留,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-005,影响范围动态更新,生产治理,保留,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-006,事件等级调整及升级记录,生产治理,保留,UP-P02；UP-P03；PG-E06,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-007,跨系统影响及依赖管理,生产治理,保留,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-IMPACT-008,事件风险传播及提醒,生产治理,保留,UP-P02,生产治理 / 生产事件 / 事件详情／影响评估,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-001,事件责任分派及响应确认,生产治理,保留,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-002,事件响应及恢复时限配置,生产治理,保留,PG-D08；PG-D09；UP-P03,系统设置 / 基础配置 / 公共业务配置,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-003,应急协作人员及职责管理,生产治理,保留,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-004,事件处理时间线管理,生产治理,调整,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-005,应急方案及授权记录,生产治理,保留,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-006,应急维护申请关联,生产治理,保留,UP-P03；UP-P06,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-007,事件部分恢复及影响控制记录,生产治理,保留,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-008,恢复结果及验证证据,生产治理,保留,UP-P03,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-009,事件升级及状态更新提醒,生产治理,保留,UP-P03；UP-W07,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:INC-RESP-010,事件关闭门禁及归档,生产治理,保留,UP-P03；UP-Q07,生产治理 / 生产事件 / 事件详情／应急与恢复,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/QualityPage.vue,生产事件 / 登记、响应、恢复确认、关闭、AI 时间线与假设,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-001,独立生产问题登记,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-002,多个事件与生产问题关联,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-003,共性问题识别及归并,生产治理,调整,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-004,根因分类及促成因素管理,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-005,根因假设及验证记录,生产治理,调整,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-006,根因分析证据及结论管理,生产治理,调整,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-007,跨系统根因协调及责任跟进,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-008,根因分析时限管理,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-009,问题生命周期及风险状态,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-CORE-010,历史问题复发及重开管理,生产治理,保留,UP-P04,生产治理 / 生产问题 / 问题集合、根因工作区,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-001,应急处置与永久修复独立管理,生产治理,保留,UP-P05,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-002,生产问题关联修复需求,生产治理,保留,UP-P05；PG-R03,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-003,修复任务及治理任务关联,生产治理,保留,UP-P05；PG-T01,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-004,修复计划及交付风险跟踪,生产治理,保留,UP-P05,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-005,疑似及确认引入版本追溯,生产治理,调整,UP-P05,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-006,实际修复版本及基线关联,生产治理,保留,UP-P05；UP-L01,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-007,永久修复效果及观察验证,生产治理,保留,UP-P05,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产问题 / 根因假设确认、修复需求、关联版本、效果验证、独立复核、关闭,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-008,风险接受及遗留问题管理,生产治理,保留,UP-Q08；UP-P05,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-FIX-009,生产问题关闭审批及归档,生产治理,保留,UP-P05；UP-Q04,生产治理 / 生产问题 / 问题详情／永久修复与效果,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-001,生产问题复盘模板管理,生产治理,保留,UP-P12,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-002,复盘报告及审核,生产治理,调整,UP-P12,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-003,复盘行动项责任及计划管理,生产治理,保留,UP-P12,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-004,研发质量控制缺口分析,生产治理,调整,UP-P12,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-005,生产问题生成候选CheckList,生产治理,调整,UP-P12；UP-Q05,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-006,生产问题生成候选AI Review规则,生产治理,调整,UP-P12；UP-A05,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/CodeReviewPage.vue / src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-007,生产问题生成候选测试场景,生产治理,调整,UP-P12；PG-R14,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-008,生产问题及应急知识沉淀,生产治理,调整,UP-P12；PG-E03,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-009,共性问题专项治理任务,生产治理,保留,UP-P12；PG-T01,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:PRB-RCA-010,治理规则效果及复发跟踪,生产治理,调整,UP-P12,生产治理 / 复盘改进 / 复盘及行动事项,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,复盘与改进 / 缺口、行动候选、审核发布同步、知识提示与效果跟踪,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-001,生产维护申请登记,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-002,维护来源及业务对象关联,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-003,维护操作类型及原因分类,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-004,正常维护及紧急维护流程,生产治理,保留,UP-P06；UP-Q01；UP-Q03,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-005,维护必要性及业务背景确认,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-006,维护对象及操作范围管理,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-007,维护风险及影响评估,生产治理,调整,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-008,维护责任角色及职责分离,生产治理,保留,UP-P06；PG-S09,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-009,维护计划及窗口管理,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-CORE-010,维护生命周期及状态管理,生产治理,保留,UP-P06,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-001,业务参数维护记录,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-002,参数原值、申请值及实际值管理,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-003,参数合法范围及生效条件,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-004,临时参数及恢复期限管理,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-005,数据维护对象及范围确认,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-006,查询类与变更类操作区分,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-007,跨系统数据及状态影响核验,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-PARAM-008,维护对象冲突及并发操作提示,生产治理,保留,UP-P07,生产治理 / 生产维护 / 维护详情／参数与数据,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-001,维护脚本独立业务对象管理,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-002,脚本分类及操作用途管理,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-003,脚本版本及内容基线管理,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-004,多个脚本执行顺序及依赖,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-005,脚本编写及独立复核,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-006,脚本专项CheckList及证据,生产治理,保留,UP-P08；UP-Q06,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/QualityPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-007,脚本AI Review及问题关联,生产治理,调整,UP-P08；UP-A11；UP-A06；UP-A09；PG-I08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/CodeReviewPage.vue / src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求开发门禁 + 版本程序定版 + 质量中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-008,预计影响及允许偏差管理,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-009,脚本变更及复核失效管理,生产治理,保留,UP-P08；UP-Q09；PG-E04,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-010,脚本历史版本及访问权限,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SCRIPT-011,回退脚本及补偿方案管理,生产治理,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-001,维护申请内部审批,生产治理,保留,UP-P06；UP-Q04,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-002,风险等级及审批路径配置,生产治理,保留,UP-Q02；PG-D08；UP-P06；UP-P09,系统设置 / 流程与审批 / 审批规则,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 审批规则及必要角色,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-003,关键维护独立审核约束,生产治理,保留,UP-P08；PG-S09；UP-P09；UP-Q04,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-004,正式ITSM维护申请跟踪,生产治理,保留,UP-P09；PG-I06,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-005,多个外部流程及凭证关联,生产治理,保留,UP-P09；PG-I06,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-006,外部审批与维护基线绑定,生产治理,保留,UP-P09；PG-E04,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-007,审批变更及有效性核验,生产治理,保留,UP-P09,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-APP-008,紧急维护授权及补充材料管理,生产治理,保留,UP-P09,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-001,维护执行前最终门禁,生产治理,保留,UP-P09；UP-Q07；UP-P10,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/QualityPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-002,实际数据范围及前置条件核验,生产治理,保留,UP-P09,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-003,实际脚本基线一致性检查,生产治理,保留,UP-P09；UP-P08,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-004,生产操作授权及执行人确认,生产治理,保留,UP-P09；UP-P10；PG-S09,生产治理 / 生产维护 / 维护详情／正式授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-005,维护执行步骤及实际结果,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-006,执行尝试及重试历史,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-007,实际影响数据分类统计,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-008,部分成功及操作异常管理,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-009,维护停止及应急处置记录,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-010,回退及补偿执行跟踪,生产治理,保留,UP-P10,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EXEC-011,操作失败关联生产事件,生产治理,保留,UP-P10；UP-P01,生产治理 / 生产维护 / 维护详情／执行及补偿,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-001,维护结果验证模板,生产治理,保留,UP-P11；UP-Q05,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-002,数据及参数变更结果核验,生产治理,保留,UP-P11,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-003,关联业务及系统状态验证,生产治理,保留,UP-P11,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-004,实际影响与批准范围核对,生产治理,调整,UP-P11；UP-P10；UP-P06,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-005,延迟验证及待办跟踪,生产治理,保留,UP-P11；UP-W06,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-006,回退后恢复结果验证,生产治理,保留,UP-P11,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-007,临时维护措施恢复验证,生产治理,保留,UP-P11；UP-P07；UP-W06,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-008,维护关闭门禁及审批,生产治理,保留,UP-P11；UP-Q07；UP-Q04,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/OverviewPage.vue / src/pages/QualityPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-VERIFY-009,维护档案及授权更正管理,生产治理,保留,UP-P11,生产治理 / 生产维护 / 维护详情／独立验证与关闭,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-001,生产事件及维护任务关联,管理分析,保留,UP-P06；PG-T01,生产治理 / 生产维护 / 维护集合、申请与风险,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-003,计划外运维容量占用联动,管理分析,保留,PG-H04,团队与资源 / 资源调度 / 资源调度、人员详情／容量,src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,资源调度 / 周容量表 + 人员×日期热力,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-004,生产事件响应及恢复指标,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-005,生产问题修复及复发指标,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-006,维护操作及原因分类统计,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-007,维护实际影响及异常统计,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-008,研发容量与运维投入分析,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-EFF-009,生产稳定性趋势及治理报表,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-001,生产事件及维护业务权限,公共安全与审计,保留,PG-S08；UP-P01；UP-P06,系统设置 / 权限管理 / 角色及授权,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-002,生产脚本及证据访问控制,公共安全与审计,保留,UP-P08,生产治理 / 生产维护 / 维护详情／脚本复核,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue,生产维护 / 申请、脚本、独立复核、正式授权、执行/失败/回退、独立验证、关闭、AI 方案候选,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-003,敏感数据识别及脱敏要求,公共安全与审计,保留,PG-O04,系统设置 / 审计与运行管理 / 安全及敏感资料,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 安全及敏感数据管理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-005,生产操作授权及职责审计,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-006,生产处理时间线及证据追溯,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-007,维护基线及审批历史审计,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:OPS-SEC-008,生产档案及数据保留策略,公共安全与审计,保留,PG-O04；PG-E03；PG-E06；UP-P11,系统设置 / 审计与运行管理 / 安全及敏感资料,src/pages/IncidentsPage.vue / ProblemsPage.vue / MaintenancePage.vue / RetroPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 安全及敏感数据管理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-001,个人工作台及角色默认视图,工作台与协作,调整,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-002,今日工作及优先事项组织,工作台与协作,调整,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-003,个人研发及运维任务汇总,工作台与协作,调整,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-004,个人质量检查及Review待办,工作台与协作,调整,UP-W01；UP-W06；UP-Q06,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/QualityPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-005,个人周计划及预计完成跟踪,工作台与协作,保留,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-006,个人容量及工作量展示,工作台与协作,保留,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-007,个人能力成长及培养计划展示,工作台与协作,保留,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PER-008,个人关注对象及常用入口管理,工作台与协作,保留,UP-W01,概览 / 工作台 / 个人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-001,系统综合管理工作台,工作台与协作,调整,UP-W02,概览 / 工作台 / 系统负责人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-002,需求交付及重点里程碑视图,工作台与协作,保留,UP-W02,概览 / 工作台 / 系统负责人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-003,版本定版及投产日历视图,工作台与协作,保留,UP-W02；UP-L02,概览 / 工作台 / 系统负责人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-004,系统质量及门禁风险视图,工作台与协作,保留,UP-W02；UP-Q07,概览 / 工作台 / 系统负责人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/QualityPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-005,生产稳定性及治理积压视图,工作台与协作,保留,UP-W02；UP-P13,概览 / 工作台 / 系统负责人工作台,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-006,系统人员容量及资源冲突视图,工作台与协作,保留,UP-W02；PG-H04,概览 / 工作台 / 系统负责人工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-007,管理关注事项及介入决策管理,工作台与协作,调整,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-SYS-008,管理协调措施及源业务流程联动,工作台与协作,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-001,团队人员负载及容量分析,工作台与协作,保留,UP-W03,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-002,个人容量缺口及跨系统占用展示,工作台与协作,保留,UP-W03,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-004,核心领域主备责任覆盖分析,工作台与协作,保留,UP-W03；PG-H03,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,成员档案 / 主备与培养 + 培养成果证据,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-005,团队任务分布及依赖分析,工作台与协作,保留,UP-W03,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-007,实际投入及研发运维结构分析,工作台与协作,保留,UP-W03；PG-T09,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,AI 任务拆解估算 + 任务详情预计/实际/剩余,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-TEAM-008,团队培养及治理任务跟踪,工作台与协作,保留,UP-W03；PG-H03,概览 / 工作台 / 团队工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,成员档案 / 主备与培养 + 培养成果证据,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-001,多应用系统综合工作台,工作台与协作,保留,UP-W04,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-002,系统及团队管理范围切换,工作台与协作,保留,UP-W04；PG-S03；PG-S08,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-003,跨系统人员及容量去重汇总,工作台与协作,保留,UP-W04,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-004,跨系统需求及交付对象汇总,工作台与协作,保留,UP-W04,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-005,共享组件及跨系统风险分析,工作台与协作,保留,UP-W04,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-006,多系统投产窗口及计划协调,工作台与协作,保留,UP-W04；UP-L02,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/VersionsPage.vue / VersionDetailPage.vue / CalendarPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-007,多系统统计指标对比,工作台与协作,保留,UP-W04,概览 / 工作台 / 多系统工作台,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 个人·团队·系统负责人·多系统工作台模板,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-MULTI-008,跨系统管理协调事项跟踪,工作台与协作,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-001,阶段执行质量交付进度独立展示,管理分析,调整,UP-W08,统计与报告 / 管理分析 / 研发交付分析,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-002,需求里程碑基线及偏差分析,管理分析,保留,UP-W08,统计与报告 / 管理分析 / 研发交付分析,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-003,关键路径及交付延期预测展示,管理分析,保留,UP-W08；PG-T06,统计与报告 / 管理分析 / 研发交付分析,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,综合研发计划 / 任务列表-看板-甘特 + 需求计划候选,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-004,质量门禁阻断及趋势分析,管理分析,保留,UP-W09,统计与报告 / 管理分析 / 质量分析,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-005,AI Review质量及治理综合分析,管理分析,保留,UP-W09,统计与报告 / 管理分析 / 质量分析,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-006,版本及定版考核预测分析,管理分析,保留,UP-L12,统计与报告 / 管理分析 / 版本考核,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-007,生产稳定性及重复维护分析,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-PROG-008,运维投入与研发交付影响分析,管理分析,保留,UP-P13,统计与报告 / 管理分析 / 生产稳定性及运维投入,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-001,多业务来源风险登记及识别,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-002,风险分类及等级规则管理,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-003,风险证据及影响范围管理,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-004,风险归并及根源关系管理,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-005,风险影响传播及重新评估,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-006,风险责任及处置计划管理,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-007,风险接受失效及重开联动,质量治理,保留,UP-Q08；UP-W05,质量治理 / 质量中心 / 源对象／豁免风险、质量中心,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/QualityPage.vue,质量中心 / 风险接受申请（范围、理由、补偿、期限、授权）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RISK-CORE-008,风险生命周期及管理历史追溯,质量治理,保留,UP-W05,概览 / 工作台 / 风险中心及管理关注,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 当前行动、管理关注（源对象办理）,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-001,多业务来源待办统一汇集,工作台与协作,保留,UP-W06；UP-A09；UP-A10,全局协作 / 统一待办,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-002,待办分类及责任人管理,工作台与协作,保留,UP-W06,全局协作 / 统一待办,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-003,待办优先级及处理时限管理,工作台与协作,保留,UP-W06,全局协作 / 统一待办,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-004,个人及团队待办筛选,工作台与协作,保留,UP-W06,全局协作 / 统一待办,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-005,待办与源业务操作结果联动,工作台与协作,保留,UP-W06；UP-A09；UP-A10,全局协作 / 统一待办,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-006,待办转交及失效管理,工作台与协作,保留,UP-W06；UP-Q04；PG-E05,全局协作 / 统一待办,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-007,待办重复识别及幂等处理,工作台与协作,保留,UP-W06；PG-T10；UP-W07,全局协作 / 统一待办；团队与资源 / 综合研发计划 / 任务详情／阻塞风险,src/pages/OverviewPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:TODO-CORE-008,待办逾期升级及历史追溯,工作台与协作,保留,UP-W06,全局协作 / 统一待办,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-001,站内消息及通知中心,工作台与协作,保留,UP-W07,全局协作 / 消息通知,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-002,通知类型及业务触发配置,工作台与协作,保留,PG-D10；PG-T10；UP-W06；UP-W07；PG-D08；UP-A09；UP-A10,系统设置 / 统计与通知配置 / 指标、报告及通知规则；团队与资源 / 综合研发计划 / 任务详情／阻塞风险；全局协作 / 统一待办,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-003,通知责任范围及接收人匹配,工作台与协作,保留,PG-D10；UP-W07；PG-S08,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-004,消息去重及同类汇总,工作台与协作,保留,UP-W07；PG-T10；UP-W06；UP-A09；UP-A10,全局协作 / 消息通知；团队与资源 / 综合研发计划 / 任务详情／阻塞风险；全局协作 / 统一待办,src/pages/CodeReviewPage.vue / src/pages/OverviewPage.vue / src/pages/TeamPage.vue / PlanningPage.vue / ResourcesPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-005,临期提醒及超期升级,工作台与协作,保留,UP-W07,全局协作 / 消息通知,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-006,消息已读及发送状态管理,工作台与协作,保留,UP-W07,全局协作 / 消息通知,src/pages/OverviewPage.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-007,授权外部通知渠道及异常处理,工作台与协作,保留,UP-W07；PG-I05；PG-I07；PG-D10,全局协作 / 消息通知,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MSG-CORE-008,消息偏好及强制通知约束,工作台与协作,保留,UP-W07；UP-W12；PG-D10,全局协作 / 消息通知,src/pages/OverviewPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-001,统一统计指标目录,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-002,指标业务定义及统计对象管理,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-003,统计公式及分子分母管理,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-004,时间状态范围及去重规则,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-005,指标汇总方式及单位配置,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-006,指标目标值及预警阈值管理,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-007,指标审核发布及版本管理,管理分析,保留,PG-D10；PG-D06,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-CORE-008,无数据及数据质量状态管理,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-001,关键时点业务及统计快照,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-002,每日每周每月历史趋势,管理分析,保留,UP-W08,统计与报告 / 管理分析 / 研发交付分析,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理分析 / 对应主题,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-003,历史指标版本及口径保留,管理分析,保留,PG-D10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-004,历史数据统一口径重算,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-005,当时已知状态及当前事实回顾,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-006,统计指标到业务明细下钻,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-007,下钻统计上下文及数据一致性,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:MET-HIST-008,历史数据授权修正及统计影响追溯,管理分析,保留,UP-W11,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 指标快照及数据可信度,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-001,管理报告模板及范围配置,管理分析,保留,PG-D10；UP-W10,系统设置 / 统计与通知配置 / 指标、报告及通知规则,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 统计与通知配置 / 统计指标及报告配置,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-002,日报周报月报生成,管理分析,保留,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-003,需求质量版本及生产专项报告,管理分析,保留,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-004,报告数据快照及指标版本绑定,管理分析,保留,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-005,报告人工补充及审核发布,管理分析,保留,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-006,报告导出归档及更正管理,管理分析,保留,UP-W10；PG-I03；PG-E06,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-007,AI管理摘要及有依据风险分析,管理分析,调整,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:RPT-CORE-008,AI治理建议与授权业务流程联动,管理分析,调整,UP-W10,统计与报告 / 管理报告 / 报告工作区,src/pages/AnalyticsPage.vue / ReportsPage.vue,管理报告 / 报告工作区,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-001,角色及多层工作台模板,工作台与协作,调整,UP-W12；PG-D05；PG-D06；PG-D07,概览 / 工作台 / 工作台偏好,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-002,工作台组件布局及个性化配置,工作台与协作,调整,UP-W12,概览 / 工作台 / 工作台偏好,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-003,强制管理项及常用筛选管理,工作台与协作,调整,UP-W12,概览 / 工作台 / 工作台偏好,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-004,工作台及系统数据权限,工作台与协作,保留,PG-S08；UP-W12；UP-W01；UP-W02；UP-W03；UP-W04,系统设置 / 权限管理 / 角色及授权,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-005,指标汇总及明细下钻权限,工作台与协作,保留,PG-S08；UP-W11；UP-W12,系统设置 / 权限管理 / 角色及授权,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-006,报告导出及敏感数据保护,工作台与协作,保留,PG-I03；PG-S08；UP-W10；UP-W12,系统设置 / 文档与数据 / 导出及记录,src/pages/AnalyticsPage.vue / ReportsPage.vue / src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-007,数据更新时间及来源异常展示,工作台与协作,保留,UP-W11；UP-W02；UP-W12,系统设置 / 统计与通知配置 / 快照及数据可信度,src/pages/OverviewPage.vue / SiteHeader.vue / CollaborationPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,概览 / 模板切换 + 主题/侧栏偏好（工作台组件自定义未完整实现）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:WB-CONF-008,统计权限及报告操作审计,工作台与协作,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-001,多应用系统及系统档案管理,公共基础与集成,保留,PG-S03,系统设置 / 组织与系统 / 应用系统,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 应用系统档案,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-002,管理组织及组织层级管理,公共基础与集成,保留,PG-S01,系统设置 / 组织与系统 / 组织机构,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 组织机构管理,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-003,研发团队及系统关联管理,公共基础与集成,保留,PG-S02,系统设置 / 组织与系统 / 研发团队,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 研发团队管理,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-004,业务领域模块及应用组件管理,公共基础与集成,保留,PG-S04,系统设置 / 组织与系统 / 业务模块及组件,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 业务领域模块及组件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-005,应用系统责任角色及主备管理,公共基础与集成,保留,PG-S03；PG-S07,系统设置 / 组织与系统 / 应用系统,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 系统任职及责任交接,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-006,系统环境及外围依赖登记,公共基础与集成,保留,PG-S05,系统设置 / 组织与系统 / 环境及外围依赖,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 环境及外围依赖,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-007,组织系统关系历史及生命周期管理,公共基础与集成,保留,PG-S03,系统设置 / 组织与系统 / 应用系统,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 应用系统档案,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-ORG-008,跨系统管理范围及共享关系管理,公共基础与集成,保留,PG-S03,系统设置 / 组织与系统 / 应用系统,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 组织与系统 / 应用系统档案,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-001,人员及登录账号独立管理,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-002,组织成员及系统任职关系管理,公共基础与集成,保留,PG-S07,系统设置 / 权限管理 / 系统任职及交接,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 系统任职及责任交接,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-003,内部外包及临时人员类型管理,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-004,人员及账号生命周期管理,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-005,人员调岗离岗及责任交接,公共基础与集成,保留,PG-S07,系统设置 / 权限管理 / 系统任职及交接,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 系统任职及责任交接,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-006,授权身份平台及组织人员关联,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-007,服务身份及自动化身份管理,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-USER-008,人员唯一标识及历史身份追溯,公共基础与集成,保留,PG-S06,系统设置 / 权限管理 / 人员及账号,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 人员档案及账号身份,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-001,平台系统及动态业务角色管理,公共安全与审计,保留,PG-S08,系统设置 / 权限管理 / 角色及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-002,菜单操作及业务对象授权,公共安全与审计,保留,PG-S08,系统设置 / 权限管理 / 角色及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-003,系统团队组织数据范围授权,公共安全与审计,保留,PG-S08,系统设置 / 权限管理 / 角色及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-004,字段附件及敏感数据访问权限,公共安全与审计,保留,PG-S08；PG-I08；PG-O04；PG-E01；PG-I03,系统设置 / 权限管理 / 角色及授权；系统设置 / AI 与知识配置 / AI模型、场景和验证,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-005,状态条件及有效期授权约束,公共安全与审计,保留,PG-S08,系统设置 / 权限管理 / 角色及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-006,关键业务职责分离规则,公共安全与审计,保留,PG-S09,系统设置 / 权限管理 / 职责分离及权限预演,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 职责分离及权限预演,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-007,临时授权审批代理及撤销,公共安全与审计,保留,PG-S10,系统设置 / 权限管理 / 临时授权及代理,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 临时授权及审批代理,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUTH-008,权限审核变更及有效性核验,公共安全与审计,保留,PG-S08,系统设置 / 权限管理 / 角色及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 权限管理 / 角色及有效授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-001,平台及系统多层数据字典,公共基础与集成,保留,PG-D01,系统设置 / 基础配置 / 字典,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 统一数据字典,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-002,字典项编码及语义重复检查,公共基础与集成,保留,PG-D01,系统设置 / 基础配置 / 字典,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 统一数据字典,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-003,字典使用关系及历史保留,公共基础与集成,保留,PG-D01,系统设置 / 基础配置 / 字典,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 统一数据字典,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-004,业务元数据目录管理,公共基础与集成,保留,PG-D02,系统设置 / 基础配置 / 业务元数据,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 元数据及数据标准,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-005,数据定义格式单位及值域管理,公共基础与集成,保留,PG-D02,系统设置 / 基础配置 / 业务元数据,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 元数据及数据标准,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-006,数据敏感级别及来源属性管理,公共基础与集成,保留,PG-D02,系统设置 / 基础配置 / 业务元数据,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 元数据及数据标准,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-007,行内数据标准及外部编码映射,公共基础与集成,保留,PG-D03,系统设置 / 基础配置 / 外部标准映射,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 外部标准映射,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DATA-008,数据标准与需求质量治理联动,公共基础与集成,保留,PG-D04,系统设置 / 基础配置 / 数据标准质量联动,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 数据标准质量联动,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-001,统一业务模板及规则目录,公共基础与集成,保留,PG-D05,系统设置 / 流程与审批 / 公共模板目录,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 公共模板及规则目录,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-002,多层模板继承及规则组合,公共基础与集成,保留,PG-D05；UP-Q05,系统设置 / 流程与审批 / 公共模板目录,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 公共模板及规则目录,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-003,强制规则及下级覆盖限制,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-004,模板规则完整性及冲突验证,公共基础与集成,保留,PG-D06,系统设置 / 流程与审批 / 模板校验与发布,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 模板验证及版本发布,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-005,模板规则审核发布及停用,公共基础与集成,保留,PG-D06,系统设置 / 流程与审批 / 模板校验与发布,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 模板验证及版本发布,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-006,版本生效范围及实例绑定,公共基础与集成,保留,PG-D07,系统设置 / 流程与审批 / 模板生效与迁移,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 模板生效及实例迁移,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-007,历史实例保留及授权迁移,公共基础与集成,保留,PG-D07,系统设置 / 流程与审批 / 模板生效与迁移,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 模板生效及实例迁移,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-TPL-008,规则变更影响及历史引用追溯,公共基础与集成,保留,PG-D07；PG-E04；UP-Q09,系统设置 / 流程与审批 / 模板生效与迁移,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 流程与审批 / 模板生效及实例迁移,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-001,公共业务配置分类及目录,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-002,平台组织系统分层配置,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-003,业务配置生效优先级管理,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-004,工作日历及工作量单位配置,公共基础与集成,保留,PG-D09,系统设置 / 基础配置 / 日历及工量单位,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 工作日历及工作量单位,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-005,配置授权及风险分类,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-006,关键配置变更审核及版本管理,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-007,配置实际生效依据查询,公共基础与集成,保留,PG-D08,系统设置 / 基础配置 / 公共业务配置,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-CONF-008,配置冲突失效及历史审计,公共基础与集成,保留,PG-D08；PG-E06；UP-Q09；PG-D07,系统设置 / 基础配置 / 公共业务配置,src/pages/QualityPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 基础配置 / 公共业务配置中心,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-001,业务文档及附件统一管理,工程产物与知识,调整,PG-E01,系统设置 / 文档与数据 / 文档资产,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共文档及附件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-002,文档分类及业务对象关联,工程产物与知识,调整,PG-E01,系统设置 / 文档与数据 / 文档资产,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共文档及附件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-003,文档版本及内容完整性管理,工程产物与知识,调整,PG-E02,系统设置 / 文档与数据 / 文档版本与证据,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 文档证据及版本引用,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-004,业务基线及审批文档引用,工程产物与知识,保留,PG-E02；UP-Q04；PG-E04；PG-E05,系统设置 / 文档与数据 / 文档版本与证据；全局协作 / 统一审批,src/pages/OverviewPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-005,文档预览及授权解析管理,工程产物与知识,调整,PG-E01,系统设置 / 文档与数据 / 文档资产,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共文档及附件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-006,敏感附件查看下载及访问控制,工程产物与知识,保留,PG-E01,系统设置 / 文档与数据 / 文档资产,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共文档及附件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-007,研发知识及正式资料分类管理,工程产物与知识,调整,PG-E03,系统设置 / AI 与知识配置 / 研发知识,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 研发知识及归档资料,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-DOC-008,文档归档保留及授权清理,工程产物与知识,保留,PG-E03；PG-O04；PG-E06,系统设置 / AI 与知识配置 / 研发知识,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / AI 与知识配置 / 研发知识及归档资料,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-001,多业务对象基线统一管理,工程产物与知识,保留,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-002,基线版本及批准依据记录,工程产物与知识,保留,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-003,基线引用及适用关系管理,工程产物与知识,调整,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-004,关键业务变更申请及审批,工程产物与知识,保留,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-005,变更影响范围及依赖评估,工程产物与知识,调整,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-006,受影响检查审批及基线失效联动,工程产物与知识,调整,PG-E04；PG-R20；UP-Q09；UP-Q04；UP-Q06；UP-Q07,系统设置 / 文档与数据 / 基线及变更索引；需求管理 / 需求工作空间 / 跨阶段／变更,src/pages/OverviewPage.vue / src/pages/QualityPage.vue / src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,原型对应工作空间,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-007,基线重新确认及有效状态管理,工程产物与知识,保留,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-BASE-008,历史基线对比及变更追溯,工程产物与知识,保留,PG-E04,系统设置 / 文档与数据 / 基线及变更索引,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 公共基线及变更索引,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-003,业务操作审计统一管理,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-004,安全及权限变更审计,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-005,敏感数据访问及导出审计,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-006,AI使用及人工裁决审计,公共安全与审计,调整,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-007,关联业务操作及执行历史追溯,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-AUD-008,历史记录授权更正及审计保护,公共安全与审计,保留,PG-E06,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-001,Excel业务数据导入模板,公共基础与集成,保留,PG-I01；PG-R24；PG-I03；PG-I02,系统设置 / 文档与数据 / Excel导入；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-002,导入字段映射及数据预检查,公共基础与集成,调整,PG-I01；PG-R24；PG-I03；PG-I02,系统设置 / 文档与数据 / Excel导入；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-003,导入预览重复冲突及合并策略,公共基础与集成,调整,PG-I02；PG-R24；PG-I01；PG-I03,系统设置 / 文档与数据 / 导入冲突及结果；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-004,导入批次结果及异常记录,公共基础与集成,保留,PG-I02,系统设置 / 文档与数据 / 导入冲突及结果,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 文档与数据 / 导入冲突及批次结果,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-005,按授权范围及统计上下文导出,公共基础与集成,保留,PG-I03；PG-R24；PG-S08；PG-O04；PG-I01；PG-I02,系统设置 / 文档与数据 / 导出及记录；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-006,历史数据来源及缺失属性管理,公共基础与集成,保留,PG-I04；PG-R24,系统设置 / 文档与数据 / 迁移及接管；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-007,在途历史业务接管及核验,公共基础与集成,保留,PG-I04；PG-R24,系统设置 / 文档与数据 / 迁移及接管；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-IMP-008,迁移结果对账及来源数据追溯,公共基础与集成,保留,PG-I04；PG-R24,系统设置 / 文档与数据 / 迁移及接管；需求管理 / 需求工作空间 / 需求集合／导入,src/pages/RequirementsPage.vue / RequirementDetailPage.vue / src/pages/SettingsPage.vue + src/components/settings/*.vue,需求管理 / 导入需求（合成材料 → 解析预览 → 草稿）,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-001,外部平台及集成授权配置,公共基础与集成,保留,PG-I05,系统设置 / 外部集成 / 外部平台及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 外部平台及集成授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-002,外部业务对象及编号关联,公共基础与集成,保留,PG-I06,系统设置 / 外部集成 / 外部对象及字段映射,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 外部对象及字段映射,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-003,字段级权威来源及映射管理,公共基础与集成,保留,PG-I06,系统设置 / 外部集成 / 外部对象及字段映射,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 外部对象及字段映射,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-004,外部数据同步状态及异常处理,公共基础与集成,保留,PG-I07；PG-O01；PG-O02,系统设置 / 外部集成 / 同步冲突及事件,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 平台运行中心,部分模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-005,外部结果人工核验及证据关联,公共基础与集成,保留,PG-I06；PG-I07；PG-E02,系统设置 / 外部集成 / 外部对象及字段映射,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 外部对象及字段映射,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-006,授权开放查询及业务操作能力,公共基础与集成,保留,PG-I05,系统设置 / 外部集成 / 外部平台及授权,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 外部平台及集成授权,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-007,公共业务事件及跨模块联动,公共基础与集成,保留,PG-I07；PG-O03；PG-O02,系统设置 / 外部集成 / 同步冲突及事件,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 外部集成 / 同步冲突及业务事件,已模拟,按原视图追踪ID归类承接；同组件复用
+FR:SYS-INT-008,外部调用身份及操作审计,公共基础与集成,保留,PG-E06；PG-I05,系统设置 / 审计与运行管理 / 审计及历史更正,src/pages/SettingsPage.vue + src/components/settings/*.vue,系统设置 / 审计与运行管理 / 统一审计及历史更正,已模拟,按原视图追踪ID归类承接；同组件复用
+NFR:NFR-CONS-001,关键业务流转及状态一致性保障,非功能保障,保留,PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-CONS-002,正式操作与当前有效基线一致性,非功能保障,保留,PG-O03；PG-E04,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-CONS-003,并发业务修改及冲突保护,非功能保障,保留,PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-CONS-004,重复业务请求及操作幂等保障,非功能保障,保留,PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-CONS-005,跨模块数据最终一致性及异常核验,非功能保障,保留,PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-CONS-006,历史事实及业务证据完整性保障,非功能保障,保留,PG-E02；PG-E06；PG-E04,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-001,核心管理业务可用性保障,非功能保障,保留,PG-O01；PG-O05,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-002,外部依赖异常及业务影响隔离,非功能保障,保留,PG-O01,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-003,后台任务执行失败重试及恢复,非功能保障,调整,PG-O02；PG-T03；PG-O01,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-004,部分成功及重复执行风险控制,非功能保障,保留,PG-O02,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-005,AI不可用及授权替代审查保障,非功能保障,调整,UP-A11；PG-O02；UP-Q08,质量治理 / 代码审查 / 开发及版本当前门禁／合法替代,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-REL-006,关键业务异常后的状态核验及恢复,非功能保障,保留,PG-O02；PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-001,普通业务查询及提交响应目标,非功能保障,保留,,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-002,综合工作台及统计分析性能目标,非功能保障,保留,UP-W11,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-003,多系统人员及业务数据容量保障,非功能保障,保留,,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-004,批量导入导出及后台任务容量保障,非功能保障,保留,PG-O02；PG-I03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-005,AI审查吞吐积压及资源限制管理,非功能保障,调整,UP-A07；UP-A06；PG-I08,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-PERF-006,数据增长及性能容量持续评估,非功能保障,保留,PG-O01,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-001,身份认证会话及访问控制安全,非功能保障,保留,PG-O04；PG-S06,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-002,数据分类脱敏及传输存储保护,非功能保障,保留,PG-O04,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-003,不可信输入文件及接口安全控制,非功能保障,保留,PG-O04,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-004,敏感数据导出日志及审计安全,非功能保障,保留,PG-O04；PG-I03；PG-E06,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-005,AI输入授权指令隔离及输出核验,非功能保障,调整,PG-I08；UP-A04；UP-P08,系统设置 / AI 与知识配置 / AI模型、场景和验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-SEC-006,模型资源数据保留及使用边界控制,非功能保障,调整,PG-O04,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-001,业务规则及配置可维护性保障,非功能保障,保留,PG-D05；PG-D06；PG-D08,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-002,应用系统及业务能力可扩展性,非功能保障,保留,PG-S03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-003,业务异常及运行状态统一观测,非功能保障,保留,PG-O03；PG-O01,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-004,后台任务模型及外部集成监控,非功能保障,调整,PG-E06；PG-O02；PG-O01,系统设置 / 审计与运行管理 / 审计及历史更正,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-005,业务操作与运行异常关联追踪,非功能保障,调整,PG-E06；PG-O03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-MAINT-006,数据质量异常及运行告警管理,非功能保障,保留,PG-D04；UP-Q09,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-001,核心数据文档及审计备份保障,非功能保障,保留,PG-O05；PG-E06；PG-E01,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-002,RPO及RTO目标与恢复验证,非功能保障,保留,PG-O05；PG-O02,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-003,历史归档及数据保留制度支持,非功能保障,保留,PG-O04；PG-E03,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-004,个人研发与银行环境数据隔离,非功能保障,保留,PG-O06,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-005,银行内网离线交付及依赖治理,非功能保障,保留,PG-O06,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+NFR:NFR-DEP-006,系统升级配置迁移及回退保障,非功能保障,保留,PG-O06,全产品 / 横切质量属性及代表性场景验证,全产品（非功能约束）,各页面模拟状态/权限/模拟标识,部分模拟,非功能约束未正式验证
+SRS-NFR-UX-001,常用操作可理解,非功能保障,保留,,全产品 / 代表角色实际任务及高风险办理,全产品,全产品交互与可访问性,非交互/待核验,可用性/效率/可访问性正式测量未执行
+SRS-NFR-UX-002,复杂流程及状态可理解,非功能保障,保留,,全产品 / 代表角色实际任务及高风险办理,全产品,全产品交互与可访问性,非交互/待核验,可用性/效率/可访问性正式测量未执行
+SRS-NFR-UX-003,错误预防及恢复,非功能保障,保留,,全产品 / 代表角色实际任务及高风险办理,全产品,全产品交互与可访问性,非交互/待核验,可用性/效率/可访问性正式测量未执行
+SRS-NFR-UX-004,查询、筛选及追溯一致,非功能保障,保留,,全产品 / 代表角色实际任务及高风险办理,全产品,全产品交互与可访问性,非交互/待核验,可用性/效率/可访问性正式测量未执行
+SRS-NFR-UX-005,高风险操作清晰确认,非功能保障,保留,,全产品 / 代表角色实际任务及高风险办理,全产品,全产品交互与可访问性,非交互/待核验,可用性/效率/可访问性正式测量未执行
+临时:FR-01,阶段AI场景目录,AI 全过程赋能,新增,,系统设置 / AI 与知识配置的场景目录；各阶段AI入口,见对应页面/组件（系统设置/AI与知识配置 + 各阶段 AI 入口）,系统设置/AI与知识配置 + 各阶段 AI 入口,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-02,工程上下文清单,AI 全过程赋能,新增,,全局AI / 当前对象上下文清单、缺证及版本,见对应页面/组件（全局 AI 记录中心 + AiWorkbench 材料/缺证）,全局 AI 记录中心 + AiWorkbench 材料/缺证,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-03,跨阶段成果继承与重新核验,AI 全过程赋能,新增,,全局AI / 上游成果引用及过期重核,见对应页面/组件（AiWorkbench 输入版本过期禁止采纳 + 源变更失效）,AiWorkbench 输入版本过期禁止采纳 + 源变更失效,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-04,AI专业工作委托与取消,AI 全过程赋能,新增,,全局AI / 阶段操作委托、异步任务及取消,见对应页面/组件（AI 运行/模拟失败/模拟取消（同步模拟，无真实队列））,AI 运行/模拟失败/模拟取消（同步模拟，无真实队列）,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-05,候选成果差异及选择性采纳,AI 全过程赋能,新增,,全局AI / 差异预览、编辑、部分采纳及源草稿,见对应页面/组件（AiWorkbench 编辑候选/差异/部分采纳/驳回）,AiWorkbench 编辑候选/差异/部分采纳/驳回,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-06,AI结论、证据及不确定性,AI 全过程赋能,新增,,全局AI / 分析证据、事实与候选提示,见对应页面/组件（AiWorkbench 来源/事实/假设/缺证）,AiWorkbench 来源/事实/假设/缺证,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-07,AI工作记录及成果追溯,AI 全过程赋能,新增,,全局AI / 本人工作记录及源对象候选历史,见对应页面/组件（全局 AI 抽屉 + /collaboration/ai + 源对象 AI 助手）,全局 AI 抽屉 + /collaboration/ai + 源对象 AI 助手,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-08,主动阶段质量辅助检查,AI 全过程赋能,新增,,质量治理 / 源阶段质量区；AI检查建议,见对应页面/组件（质量中心门禁重核 + 代码审查 AI 复核建议；无独立主动扫描）,质量中心门禁重核 + 代码审查 AI 复核建议；无独立主动扫描,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-09,分场景AI质量验证集,AI 全过程赋能,新增,,系统设置 / AI 与知识配置的评估工作区,见对应页面/组件（AI 与知识配置验证集/场景测试样例（小样本模拟））,AI 与知识配置验证集/场景测试样例（小样本模拟）,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-10,原始业务材料结构化抽取,需求生命周期,新增,,需求管理 / 接收阶段材料预览与智能登记,见对应页面/组件（导入需求解析预览（不解析真实文件））,导入需求解析预览（不解析真实文件）,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-11,需求沟通纪要与待确认事项,需求生命周期,新增,,需求管理 / 分析阶段纪要及疑问,见对应页面/组件（分析沟通纪要 AI 摘要 + 疑问流程）,分析沟通纪要 AI 摘要 + 疑问流程,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-12,规格差异及疑问闭环辅助,需求生命周期,新增,,需求管理 / 分析阶段规格差异、跨阶段变更,见对应页面/组件（AI 规格差异候选 + 疑问闭环 + 变更申请）,AI 规格差异候选 + 疑问闭环 + 变更申请,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-13,规范化规格文档生成与对账,需求生命周期,新增,,需求管理 / 分析阶段同源规格编辑及文档生成,见对应页面/组件（结构化规格/SRS 模拟文档/版本历史与双向追溯；无完整文档编辑对账）,结构化规格/SRS 模拟文档/版本历史与双向追溯；无完整文档编辑对账,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-14,技术可行性研究辅助,需求生命周期,新增,,需求管理 / 分析与立项阶段可行性研究,见对应页面/组件（立项 AI 可行性/方案对比/估算候选 + 可编辑立项材料）,立项 AI 可行性/方案对比/估算候选 + 可编辑立项材料,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-15,立项材料自动草拟,需求生命周期,新增,,需求管理 / 立项阶段材料及外部授权,见对应页面/组件（立项材料草稿/AI 材料候选；自动草拟范围有限）,立项材料草稿/AI 材料候选；自动草拟范围有限,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-16,阶段任务分解及成果覆盖建议,需求生命周期,新增,,需求管理 / 计划阶段WBS与成果覆盖,见对应页面/组件（计划阶段 AI 任务候选 → 预演 → 调整 → 批准提交）,计划阶段 AI 任务候选 → 预演 → 调整 → 批准提交,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-17,基于历史依据的工量估计建议,研发执行与资源,新增,,团队与资源 / 综合计划及需求计划估算,见对应页面/组件（AI 任务估算区间 + 预计/实际/剩余；无历史依据统计分析）,AI 任务估算区间 + 预计/实际/剩余；无历史依据统计分析,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-18,基于成果的能力培养建议,研发执行与资源,新增,,团队与资源 / 人员详情及培养,见对应页面/组件（团队成员 AI 培养建议 + 培养成果证据登记）,团队成员 AI 培养建议 + 培养成果证据登记,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-19,技术设计辅助编写,需求生命周期,新增,,需求管理 / 设计阶段技术方案编辑,见对应页面/组件（设计章节编辑 + AI 设计草稿候选 + 评审）,设计章节编辑 + AI 设计草稿候选 + 评审,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-20,规格与设计一致性检查,需求生命周期,新增,,需求管理 / 设计阶段规格覆盖和质量检查,见对应页面/组件（设计覆盖与一致性检查（按章节规格映射））,设计覆盖与一致性检查（按章节规格映射）,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-21,研发实施上下文包,研发执行与资源,新增,,需求管理 / 开发阶段及任务详情实施上下文,见对应页面/组件（AI 实施上下文草稿进入开发 + 任务/规格关联）,AI 实施上下文草稿进入开发 + 任务/规格关联,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-22,基于规格的测试用例生成候选,需求生命周期,新增,,需求管理 / 分析允许准备及SIT的测试用例,见对应页面/组件（SIT/UAT AI 测试用例候选 → 纳入 → 显式实际结果与证据）,SIT/UAT AI 测试用例候选 → 纳入 → 显式实际结果与证据,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-23,测试变更影响及回归建议,需求生命周期,新增,,需求管理 / SIT及UAT的修复影响和回归,见对应页面/组件（AI 回归范围与用例候选；测试依据变化失效重核）,AI 回归范围与用例候选；测试依据变化失效重核,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-24,业务验收场景及缺口建议,需求生命周期,新增,,需求管理 / UAT业务验收场景,见对应页面/组件（UAT 分场景/分范围、AI 验收场景候选；AI 缺口分析有限）,UAT 分场景/分范围、AI 验收场景候选；AI 缺口分析有限,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-25,版本就绪候选分析,版本交付,新增,,版本管理 / 版本工作空间就绪及质量区,见对应页面/组件（版本 AI 就绪分析 + 阻断对象定位）,版本 AI 就绪分析 + 阻断对象定位,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-26,投产材料一致性辅助检查,版本交付,新增,,版本管理 / 材料定版及投产准备,见对应页面/组件（材料变更失效/复核/授权联动 + 就绪分析；无 AI 材料差异专用比对）,材料变更失效/复核/授权联动 + 就绪分析；无 AI 材料差异专用比对,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-27,生产事件上下文辅助关联,生产治理,新增,,生产治理 / 事件及问题分析,见对应页面/组件（事件 AI 时间线与假设候选、关联问题、采纳为待验证假设）,事件 AI 时间线与假设候选、关联问题、采纳为待验证假设,已模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-28,历史生产经验主动匹配,生产治理,新增,,各阶段AI / 研发知识与历史问题关联,见对应页面/组件（已发布工程知识在需求 AI 面板提示；未实现各阶段主动匹配引擎）,已发布工程知识在需求 AI 面板提示；未实现各阶段主动匹配引擎,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-29,AI提效与工程成果质量观察,管理分析,新增,,统计与报告 / 管理分析的AI提效和质量观察,见对应页面/组件（管理分析/AI 提效（任务/采纳/驳回/过期、人工编辑标记）；任务耗时/质量评估缺测仍标缺证）,管理分析/AI 提效（任务/采纳/驳回/过期、人工编辑标记）；任务耗时/质量评估缺测仍标缺证,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:NFR-01,工程过程易用性与任务效率验收,非功能保障,新增,,全产品 / 代表性端到端任务易用性与效率验收,见对应页面/组件（未做正式可用性与效率测量）,未做正式可用性与效率测量,未执行,AI/新增需求临时追踪键；按相关页面能力承接
+临时:NFR-02,全阶段AI成果质量评估,非功能保障,新增,,系统设置 / AI质量评估及各专业场景验收,见对应页面/组件（验证集/场景测试样例与管理分析 AI 提效；无完整全阶段评估体系）,验证集/场景测试样例与管理分析 AI 提效；无完整全阶段评估体系,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-30,受控研发实现候选与编码助手协作,研发执行与资源,新增,,需求管理 / 开发及任务详情编码助手候选,见对应页面/组件（AI 实施上下文与代码候选（仅草稿建议）+ Review 建议；无完整编码助手）,AI 实施上下文与代码候选（仅草稿建议）+ Review 建议；无完整编码助手,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-31,投产验证结果辅助分析,版本交付,新增,,版本管理 / 投产验证及需求独立验证,见对应页面/组件（技术/业务独立验证状态、实际范围、验证缺口 AI 分析；AI 差异识别有限）,技术/业务独立验证状态、实际范围、验证缺口 AI 分析；AI 差异识别有限,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-32,需求关闭及工程知识总结辅助,需求生命周期,新增,,需求管理 / 关闭阶段及归档知识,见对应页面/组件（关闭 AI 总结候选 + 知识/改进候选 + 复盘发布；自动知识提取有限）,关闭 AI 总结候选 + 知识/改进候选 + 复盘发布；自动知识提取有限,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接
+临时:FR-33,维护方案与回退辅助生成,生产治理,新增,,生产治理 / 维护申请及方案、回退准备,见对应页面/组件（维护 AI 方案/回退/验证候选进入 aiDraft；不自动改写正式脚本）,维护 AI 方案/回退/验证候选进入 aiDraft；不自动改写正式脚本,部分模拟,AI/新增需求临时追踪键；按相关页面能力承接

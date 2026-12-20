@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import EmptyState from '@/components/craft/EmptyState.vue'
@@ -24,10 +25,14 @@ const tasks = computed(() =>
   store.aiTasks.filter((t) => t.targetType === props.targetType && t.targetId === props.targetId),
 )
 const activeId = ref<string>('')
+let prevTopId = ''
 watch(
   tasks,
   (list) => {
-    if (!list.some((t) => t.id === activeId.value)) activeId.value = list[0]?.id ?? ''
+    const top = list[0]?.id ?? ''
+    if (top && top !== prevTopId) activeId.value = top
+    else if (!list.some((t) => t.id === activeId.value)) activeId.value = top
+    prevTopId = top
   },
   { immediate: true },
 )
@@ -60,6 +65,24 @@ function adopt(ids?: string[]) {
     return
   }
   report(store.adoptAi(active.value.id, list))
+}
+
+const editingId = ref<string | null>(null)
+const editTitle = ref('')
+const editDetail = ref('')
+const editAfter = ref('')
+function startEdit(o: { id: string; title: string; detail: string; after?: string }) {
+  editingId.value = o.id
+  editTitle.value = o.title
+  editDetail.value = o.detail
+  editAfter.value = o.after ?? ''
+}
+function saveEdit(o: { id: string }) {
+  if (!active.value) return
+  const patch: { title?: string; detail?: string; after?: string } = { title: editTitle.value, detail: editDetail.value }
+  if (editAfter.value) patch.after = editAfter.value
+  const res = store.editAiOutput(active.value.id, o.id, patch)
+  if (report(res)) editingId.value = null
 }
 
 const rejectReason = ref('')
@@ -181,9 +204,30 @@ function expiredLabel(t: AiTask) {
               <CardDescription class="mt-1">{{ o.detail }}</CardDescription>
             </div>
             <Badge v-if="o.adopted" variant="default">已采纳</Badge>
+            <Badge v-if="o.edited" variant="secondary">已人工编辑</Badge>
+            <Button v-if="editingId !== o.id && active.status === 'completed' && !o.adopted && active.decision !== 'rejected' && !expired" size="sm" variant="outline" class="h-7 text-xs" @click="startEdit(o)">编辑候选</Button>
           </div>
         </CardHeader>
         <CardContent class="flex flex-col gap-2 text-xs">
+          <template v-if="editingId === o.id">
+            <div class="flex flex-col gap-2 rounded-md border border-dashed p-3">
+              <label class="text-muted-foreground">候选标题</label>
+              <Input v-model="editTitle" class="h-8 text-sm" />
+              <label class="text-muted-foreground">候选内容（人工修改将保留编辑标记并随采纳进入源草稿）</label>
+              <Textarea v-model="editDetail" rows="3" class="text-sm" />
+              <template v-if="o.after !== undefined">
+                <label class="text-muted-foreground">差异后文本（规格/差异候选）</label>
+                <Textarea v-model="editAfter" rows="2" class="text-sm" />
+              </template>
+              <div class="flex gap-2">
+                <Button size="sm" class="h-7 text-xs" @click="saveEdit(o)">保存修改</Button>
+                <Button size="sm" variant="outline" class="h-7 text-xs" @click="editingId = null">取消编辑</Button>
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <div class="text-sm">{{ o.detail }}</div>
+          </template>
           <div v-if="o.before || o.after" class="grid gap-2 md:grid-cols-2">
             <div class="rounded-md border bg-muted/40 p-2">
               <div class="mb-1 font-medium text-muted-foreground">变更前</div>
@@ -191,7 +235,7 @@ function expiredLabel(t: AiTask) {
             </div>
             <div class="rounded-md border p-2">
               <div class="mb-1 font-medium text-muted-foreground">候选（变更后）</div>
-              <div class="-mx-1 rounded bg-primary/10 px-1 py-0.5">{{ o.after }}</div>
+              <div class="-mx-1 rounded bg-primary/10 px-1 py-0.5">{{ editingId === o.id ? editAfter : o.after }}</div>
             </div>
           </div>
           <div class="flex flex-wrap gap-1">

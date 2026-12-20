@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Activity, AlertTriangle, Check, Clock, ExternalLink, Rocket, Sparkles, Users } from '@lucide/vue'
+import { Activity, AlertTriangle, Bug, Check, Clock, ExternalLink, Rocket, Sparkles, Users } from '@lucide/vue'
 import PageHeader from '@/components/craft/PageHeader.vue'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
@@ -31,6 +31,11 @@ const openIssues = computed(() => store.requirements.flatMap((r) => (r.dev?.issu
 const nextVersion = computed(() => store.versions.slice().sort((a, b) => a.window.localeCompare(b.window))[0])
 const systemReqs = computed(() => store.requirements.filter((r) => r.systemId === store.systemFocus))
 const systemVersions = computed(() => store.versions.filter((v) => v.systemId === store.systemFocus))
+const systemStageDist = computed(() => STAGES.map((s) => ({ key: s.key, label: s.label, count: systemReqs.value.filter((r) => r.currentStage === s.key).length })).filter((x) => x.count > 0))
+const systemBlockingGates = computed(() =>
+  store.gates.filter((g) => (g.status === '阻断' || g.status === '失效' || g.status === '待复核') && ((g.objectType === 'requirement' && systemReqs.value.some((r) => r.id === g.objectId)) || (g.objectType === 'version' && systemVersions.value.some((v) => v.id === g.objectId)))),
+)
+const systemProblems = computed(() => store.problems.filter((p) => p.incidentIds.some((iid) => store.incidents.some((i) => i.id === iid && i.systemId === store.systemFocus))))
 
 const todaySummary = ref('')
 function genSummary() {
@@ -197,8 +202,8 @@ const allTasks = computed(() => store.tasks)
           <Card>
             <CardHeader class="pb-3"><CardTitle class="text-sm">{{ store.systemName(store.systemFocus) }} · 需求阶段分布</CardTitle><CardDescription>来源：需求管理；仅统计当前授权系统</CardDescription></CardHeader>
             <CardContent class="flex flex-wrap gap-2 text-sm">
-              <button v-for="s in stageDist" :key="s.key" class="rounded-md border px-3 py-2 hover:bg-accent" @click="router.push({ path: '/requirements', query: { stage: s.key, system: store.systemFocus } })"><div class="text-xs text-muted-foreground">{{ s.label }}</div><div class="text-lg font-semibold tabular-nums">{{ s.count }}</div></button>
-              <div v-if="!stageDist.length" class="text-xs text-muted-foreground">当前系统暂无需求</div>
+              <button v-for="s in systemStageDist" :key="s.key" class="rounded-md border px-3 py-2 hover:bg-accent" @click="router.push({ path: '/requirements', query: { stage: s.key, system: store.systemFocus } })"><div class="text-xs text-muted-foreground">{{ s.label }}</div><div class="text-lg font-semibold tabular-nums">{{ s.count }}</div></button>
+              <div v-if="!systemStageDist.length" class="text-xs text-muted-foreground">当前系统暂无需求</div>
             </CardContent>
           </Card>
           <Card>
@@ -214,15 +219,16 @@ const allTasks = computed(() => store.tasks)
           <Card>
             <CardHeader class="pb-3"><CardTitle class="text-sm">实际阻塞、质量与容量</CardTitle></CardHeader>
             <CardContent class="flex flex-col gap-2 text-sm">
-              <button v-for="g in blockingGates" :key="g.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2.5 text-left hover:bg-accent" @click="router.push('/quality')"><AlertTriangle class="size-4 text-destructive" /><span class="font-medium">{{ g.objectId }}</span><span class="text-xs">{{ g.rule }}</span><StatusBadge class="ml-auto" :status="g.status" /></button>
+              <button v-for="g in systemBlockingGates" :key="g.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2.5 text-left hover:bg-accent" @click="router.push({ path: '/quality', query: { gate: g.id } })"><AlertTriangle class="size-4 text-destructive" /><span class="font-medium">{{ g.objectId }}</span><span class="text-xs">{{ g.rule }}</span><StatusBadge class="ml-auto" :status="g.status" /></button>
               <button v-for="c in conflicts" :key="c.user.id" class="rounded-md border p-2.5 text-left text-xs text-destructive hover:bg-accent" @click="router.push('/resources')">{{ c.user.name }} 容量缺口 {{ c.cap.conflict }}h（来源：资源调度）</button>
-              <div v-if="!blockingGates.length && !conflicts.length" class="text-xs text-muted-foreground">当前无阻断</div>
+              <div v-if="!systemBlockingGates.length && !conflicts.length" class="text-xs text-muted-foreground">当前系统范围无阻断</div>
             </CardContent>
           </Card>
           <Card>
             <CardHeader class="pb-3"><CardTitle class="text-sm">生产事件与管理关注</CardTitle></CardHeader>
             <CardContent class="flex flex-col gap-2 text-sm">
-              <button v-for="i in store.incidents" :key="i.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2.5 text-left hover:bg-accent" @click="router.push({ path: '/production/incidents', query: { focus: i.id } })"><Activity class="size-4" /><span class="font-medium">{{ i.id }}</span><span class="text-xs text-muted-foreground">{{ i.title }}</span><StatusBadge class="ml-auto" :status="i.status" /></button>
+              <button v-for="i in store.incidents.filter((x) => x.systemId === store.systemFocus)" :key="i.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2.5 text-left hover:bg-accent" @click="router.push({ path: '/production/incidents', query: { focus: i.id } })"><Activity class="size-4" /><span class="font-medium">{{ i.id }}</span><span class="text-xs text-muted-foreground">{{ i.title }}</span><StatusBadge class="ml-auto" :status="i.status" /></button>
+              <button v-for="p in systemProblems" :key="p.id" class="flex flex-wrap items-center gap-2 rounded-md border p-2.5 text-left hover:bg-accent" @click="router.push({ path: '/production/problems', query: { focus: p.id } })"><Bug class="size-4" /><span class="font-medium">{{ p.id }}</span><span class="text-xs text-muted-foreground">{{ p.title }}</span><StatusBadge class="ml-auto" :status="p.rootCauseStatus === '根因已确认' ? '根因已确认' : '假设待确认'" /></button>
               <div v-for="f in store.managementFocus" :key="f.id" class="rounded-md border p-2.5 text-xs"><div class="flex items-center gap-2"><span class="font-medium text-foreground">{{ f.title }}</span><StatusBadge class="ml-auto" :status="f.status === '跟踪中' ? '进行中' : '待答复'" /></div><div class="mt-1 text-muted-foreground">来源 {{ f.source }} · 责任 {{ store.userName(f.ownerId) }}</div><Button size="sm" variant="outline" class="mt-1 h-7 text-xs" @click="router.push(focusRoute(f.source))">下钻源对象</Button></div>
             </CardContent>
           </Card>

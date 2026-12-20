@@ -195,7 +195,7 @@ function reset() {
                   <CollapsibleContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem v-for="child in item.children" :key="child.url">
-                        <SidebarMenuSubButton as-child :is-active="isActive(child.url)">
+                        <SidebarMenuSubButton as-child :is-active="isActive(child.url)" class="w-full">
                           <RouterLink :to="child.url">
                             <span>{{ child.title }}</span>
                           </RouterLink>

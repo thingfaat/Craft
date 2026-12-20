@@ -113,11 +113,24 @@ const aiType = ref<AiType>('question-detect')
 const aiTargets = computed(() => aiTargetType.value === 'requirement' ? store.requirements.map((r) => ({ value: r.id, label: `${r.id} ${r.title}` })) : aiTargetType.value === 'version' ? store.versions.map((v) => ({ value: v.id, label: `${v.id} ${v.window}` })) : store.problems.map((p) => ({ value: p.id, label: `${p.id} ${p.title}` })))
 const typeOptions: { value: AiType; label: string }[] = [
   { value: 'question-detect', label: '识别需求疑问' },
+  { value: 'minutes-analyze', label: '分析沟通纪要与歧义' },
+  { value: 'spec-generate', label: '生成规格与验收标准候选' },
   { value: 'spec-diff', label: '规格差异候选' },
+  { value: 'feasibility', label: '可行性与立项材料候选' },
   { value: 'task-split', label: '任务拆解候选' },
+  { value: 'design-draft', label: '技术设计候选草稿' },
   { value: 'design-coverage', label: '设计覆盖检查' },
+  { value: 'dev-context', label: '实施上下文与代码候选' },
+  { value: 'code-review', label: 'Review 复核建议' },
   { value: 'test-cases', label: '测试用例候选' },
+  { value: 'sit-regression', label: '测试覆盖与回归建议' },
+  { value: 'uat-scenarios', label: '业务验收场景候选' },
+  { value: 'prep-materials', label: '交付范围与材料缺件分析' },
+  { value: 'verify-analyze', label: '验证差异与缺口分析' },
+  { value: 'close-summary', label: '需求总结与知识改进候选' },
   { value: 'version-readiness', label: '版本就绪风险' },
+  { value: 'team-advice', label: '人员推荐与培养建议' },
+  { value: 'maintenance-plan', label: '维护方案与回退候选' },
   { value: 'retro', label: '复盘行动候选' },
 ]
 function onTypeTarget(v: unknown) {

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { consumeBypass, hasUnsaved, openGuardPrompt } from '@/composables/unsavedGuard'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,6 +26,16 @@ const router = createRouter({
     { path: '/production', redirect: '/production/incidents' },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
+})
+
+router.beforeEach((to, from) => {
+  if (to.fullPath === from.fullPath) return true
+  if (consumeBypass()) return true
+  if (hasUnsaved()) {
+    openGuardPrompt({ to: to.fullPath })
+    return false
+  }
+  return true
 })
 
 export default router

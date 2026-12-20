@@ -41,6 +41,8 @@ export interface User {
   opsReserveHours: number
   backupOf?: string
   growth?: string
+  evidence?: string[]
+  growthEvidence?: string[]
 }
 
 export interface SystemInfo {
@@ -71,6 +73,7 @@ export interface SpecItem {
   text: string
   sourceRef: string
   version: number
+  history?: { version: number; text: string; at: string; reason?: string }[]
 }
 
 export interface AcceptanceItem {
@@ -88,16 +91,31 @@ export interface AnalysisData {
   questions: Question[]
   reviewStatus: 'none' | 'submitted' | 'approved'
   reviewComment?: string
+  srsVersion?: string
+  srsHistory?: { version: string; at: string; actor: string; specVersions: string }[]
 }
 
 export interface ProjectData {
   feasibility: string
   estimates: string
   externalId?: string
-  externalStatus: '未发起' | '待审批' | '已批准' | '未知'
+  externalStatus: '未发起' | '待审批' | '已批准' | '已拒绝' | '未知'
   materials: string[]
   approved: boolean
   earlyPrepAllowed: boolean
+}
+
+export interface PlanCandidate {
+  id: string
+  title: string
+  ownerId: string
+  estimateH: number
+  start: string
+  end: string
+  deliverable: string
+  acceptance: string
+  stage: StageKey
+  week: string
 }
 
 export interface PlanData {
@@ -105,6 +123,7 @@ export interface PlanData {
   milestones: string[]
   approved: boolean
   originalApprovedAt?: string
+  candidates?: PlanCandidate[]
 }
 
 export interface DesignData {
@@ -147,6 +166,7 @@ export interface DevData {
   issues: ReviewIssue[]
   submitStatus: 'idle' | 'blocked' | 'submitted' | 'passed'
   integrationTested: boolean
+  aiContext?: string
 }
 
 export interface TestCase {
@@ -156,21 +176,36 @@ export interface TestCase {
   specRef: string
   expected: string
   actual?: string
+  evidence?: string
   status: 'candidate' | 'pending' | 'passed' | 'failed'
   executor?: string
+  executedAt?: string
+}
+
+export interface Defect {
+  id: string
+  title: string
+  severity: string
+  status: 'open' | 'confirmed' | 'fixed' | 'verified'
+  blocking?: boolean
+  caseId?: string
+  ownerId?: string
+  history?: HistoryEntry[]
 }
 
 export interface SitData {
   env: string
   cases: TestCase[]
-  defects: { id: string; title: string; severity: string; status: 'open' | 'fixed' | 'verified' }[]
+  defects: Defect[]
   reportVersion?: string
   passed: boolean
   passedAt?: string
+  basisInvalidated?: boolean
+  invalidatedReason?: string
 }
 
 export interface UatData {
-  scenarios: { id: string; title: string; standard: string; status: 'pending' | 'passed' | 'failed'; confirmedBy?: string; evidence?: string }[]
+  scenarios: { id: string; title: string; standard: string; scope?: string; status: 'pending' | 'passed' | 'failed'; confirmedBy?: string; evidence?: string; confirmedAt?: string }[]
   confirmed: boolean
   confirmedBy?: string
 }
@@ -179,7 +214,7 @@ export interface DeliveryUnit {
   id: string
   name: string
   versionId: string
-  status: '未验证' | 'SIT通过' | '已验证' | '已交付'
+  status: '未验证' | 'SIT通过' | '待投产' | '已验证' | '已交付'
   scope: string
 }
 
@@ -192,7 +227,7 @@ export interface PrepData {
 
 export interface VerifyData {
   actualVersion?: string
-  results: { unitId: string; techDone: boolean; bizDone: boolean; evidence: string; verifiedBy?: string }[]
+  results: { unitId: string; techDone: boolean; bizDone: boolean; techStatus?: '通过' | '失败' | '待验证' | '延迟验证'; bizStatus?: '通过' | '失败' | '待验证' | '延迟验证'; evidence: string; verifiedBy?: string; verifiedAt?: string }[]
   closed: boolean
 }
 
@@ -231,6 +266,7 @@ export interface Requirement {
   createdAt: string
   rev: number
   rawMaterial?: { name: string; source: string; excerpt: string; receivedAt: string }
+  duplicateOf?: string
   analysis?: AnalysisData
   project?: ProjectData
   plan?: PlanData
@@ -240,7 +276,7 @@ export interface Requirement {
   uat?: UatData
   prep?: PrepData
   verify?: VerifyData
-  close?: { archived: boolean; summary?: string; legacy?: string; closed: boolean; closedAt?: string }
+  close?: { archived: boolean; summary?: string; legacy?: string; closed: boolean; closedAt?: string; approval?: 'none' | 'submitted' | 'approved'; approvedBy?: string; approvedAt?: string }
   changes: ChangeRecord[]
   history: HistoryEntry[]
 }
@@ -266,6 +302,8 @@ export interface Task {
   deliverable: string
   acceptance: string
   source: string
+  accepted?: boolean
+  acceptanceNote?: string
 }
 
 export type VersionNodeKey =
@@ -312,8 +350,9 @@ export interface Version {
   testApproved?: boolean
   testReportVersion?: string
   itsm: { ticket: string; status: '未申请' | '待正式批准' | '已授权' | '已失效'; authBaseline?: string; authExpires?: string; source?: string }
-  execution?: { runbookVersion: string; status: '未执行' | '执行中' | '全部成功' | '部分成功' | '已回退'; actualScope: string[]; attempts: number; note: string; at?: string }
-  verification?: { results: { unitId: string; tech: boolean; biz: boolean; evidence: string; verifiedBy?: string }[]; closed: boolean }
+  execution?: { runbookVersion: string; status: '未执行' | '执行中' | '全部成功' | '部分成功' | '执行失败' | '已回退' | '回退失败'; actualScope: string[]; failedUnitIds?: string[]; attempts: number; note: string; at?: string }
+  verification?: { results: { unitId: string; tech: boolean; biz: boolean; techStatus?: '通过' | '失败' | '待验证' | '延迟验证'; bizStatus?: '通过' | '失败' | '待验证' | '延迟验证'; evidence: string; verifiedBy?: string; verifiedAt?: string }[]; closed: boolean }
+  residualChecks?: Record<string, string>
   reversion?: { reason: string; newBaseline: string; approved: boolean; submittedAt?: string; approvedAt?: string }
   nodes: VersionNode[]
   history: HistoryEntry[]
@@ -325,8 +364,8 @@ export interface Gate {
   objectId: string
   stage: string
   rule: string
-  compute: 'req-analysis' | 'req-dev' | 'req-sit' | 'req-uat' | 'req-close' | 'version-program' | 'version-test' | 'version-itsm' | 'maintenance-review' | 'requirement-verify'
-  status: '待检查' | '通过' | '阻断' | '待复核' | '失效' | '未知' | '风险接受'
+  compute: 'req-analysis' | 'req-dev' | 'req-sit' | 'req-uat' | 'req-close' | 'version-program' | 'version-test' | 'version-itsm' | 'maintenance-review' | 'requirement-verify' | 'not-applicable' | 'advisory'
+  status: '待检查' | '通过' | '阻断' | '待复核' | '失效' | '未知' | '风险接受' | '合法不适用'
   basis: string
   evidence: string
   ownerId: string
@@ -334,18 +373,30 @@ export interface Gate {
   reason: string
   blocking: boolean
   waivable: boolean
-  waiver?: { scope: string; compensation: string; due: string; approvedBy: string }
+  waiver?: { scope: string; reason?: string; compensation: string; due: string; approvedBy: string }
   history: { at: string; actor: string; from: string; to: string; note: string }[]
 }
 
 export type AiType =
   | 'question-detect'
+  | 'minutes-analyze'
+  | 'spec-generate'
   | 'spec-diff'
+  | 'feasibility'
   | 'task-split'
+  | 'design-draft'
   | 'design-coverage'
-  | 'test-cases'
-  | 'version-readiness'
+  | 'dev-context'
   | 'code-review'
+  | 'test-cases'
+  | 'sit-regression'
+  | 'uat-scenarios'
+  | 'prep-materials'
+  | 'verify-analyze'
+  | 'close-summary'
+  | 'version-readiness'
+  | 'team-advice'
+  | 'maintenance-plan'
   | 'retro'
 
 export interface AiOutput {
@@ -358,8 +409,9 @@ export interface AiOutput {
   facts: string[]
   assumptions: string[]
   gaps: string[]
-  actionable?: 'question' | 'spec' | 'task' | 'design' | 'testcase' | 'advice' | 'review-suggestion'
+  actionable?: 'question' | 'spec' | 'spec-new' | 'task' | 'design' | 'design-draft' | 'project-draft' | 'dev-context' | 'testcase' | 'uat-scenario' | 'prep-material' | 'close-summary' | 'maintenance-draft' | 'advice' | 'review-suggestion'
   adopted?: boolean
+  edited?: boolean
   payload?: Record<string, unknown>
 }
 
@@ -367,7 +419,7 @@ export interface AiTask {
   id: string
   type: AiType
   title: string
-  targetType: 'requirement' | 'version' | 'production' | 'code'
+  targetType: 'requirement' | 'version' | 'production' | 'code' | 'team'
   targetId: string
   stageLabel: string
   inputVersion: string
@@ -421,9 +473,12 @@ export interface Incident {
   impact: string
   potentialImpact: string
   ownerId: string
-  status: '已登记' | '响应中' | '部分恢复' | '已恢复' | '已关闭'
+  status: '已登记' | '响应中' | '部分恢复' | '待确认恢复' | '已恢复' | '已关闭'
   timeline: HistoryEntry[]
   recoveryEvidence?: string
+  recoveryProposedBy?: string
+  recoveryConfirmedBy?: string
+  recoveryConfirmedAt?: string
   relatedProblemIds: string[]
 }
 
@@ -463,8 +518,9 @@ export interface Maintenance {
   itSM: string
   authStatus: '未申请' | '待授权' | '已授权' | '已失效'
   authScriptVersion?: string
-  execution: { status: '未执行' | '执行成功' | '部分成功' | '已回退'; note: string; at?: string; attempts?: number }
+  execution: { status: '未执行' | '执行成功' | '部分成功' | '执行失败' | '已回退'; note: string; at?: string; attempts?: number }
   rollbackNote?: string
+  aiDraft?: string
   verification: { tech: boolean; biz: boolean; data: boolean; note: string }
   closed?: boolean
   closedAt?: string

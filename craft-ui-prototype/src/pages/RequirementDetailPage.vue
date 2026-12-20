@@ -1,21 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  AlertTriangle,
-  Check,
-  CircleCheck,
-  CircleDashed,
-  Clock,
-  ExternalLink,
-  FileText,
-  History,
-  Plus,
-  RefreshCw,
-  Send,
-  Sparkles,
-  X,
-} from '@lucide/vue'
+import { AlertTriangle, Check, CircleCheck, CircleDashed, Clock, ExternalLink, FileText, History, Plus, RefreshCw, Send, Sparkles, X } from '@lucide/vue'
 import PageHeader from '@/components/craft/PageHeader.vue'
 import StatusBadge from '@/components/craft/StatusBadge.vue'
 import EmptyState from '@/components/craft/EmptyState.vue'
@@ -26,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -34,14 +21,15 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useCraftStore } from '@/stores/craft'
 import { report } from '@/lib/feedback'
+import { useUnsaved } from '@/composables/unsavedGuard'
 import { STAGES } from '@/data/types'
-import type { AiType, ReviewIssue, StageKey, TestCase } from '@/data/types'
+import type { AiType, StageKey } from '@/data/types'
 
 const route = useRoute()
 const router = useRouter()
 const store = useCraftStore()
-
-const req = computed(() => store.requirements.find((r) => r.id === String(route.params.id)))
+const reqId = computed(() => String(route.params.id))
+const req = computed(() => store.requirements.find((r) => r.id === reqId.value))
 const analysis = computed(() => req.value?.analysis)
 const project = computed(() => req.value?.project)
 const plan = computed(() => req.value?.plan)
@@ -88,19 +76,48 @@ const stageStateNote = computed(() =>
   isCurrent.value ? '当前阶段：可办理下列动作；模拟条件与角色权限实时校验。' : isPast.value ? '历史节点：只读查看当时产物与证据；办理历史保留。' : '后续计划预览：正式办理以当前阶段及模拟条件为准。',
 )
 
-const reqGates = computed(() => store.requirementGates(String(route.params.id)))
+const reqGates = computed(() => store.requirementGates(reqId.value))
 const blockers = computed(() => reqGates.value.filter((g) => ['阻断', '失效', '待复核', '未知'].includes(g.status)))
-const reqTasks = computed(() => store.tasks.filter((t) => t.requirementId === String(route.params.id)))
-const relatedVersions = computed(() => store.versions.filter((v) => v.candidateReqIds.includes(String(route.params.id)) || v.formalReqIds.includes(String(route.params.id))))
+const reqTasks = computed(() => store.tasks.filter((t) => t.requirementId === reqId.value))
+const stageTasks = computed(() => reqTasks.value.filter((t) => t.stage === req.value?.currentStage))
+const relatedVersions = computed(() => store.versions.filter((v) => v.candidateReqIds.includes(reqId.value) || v.formalReqIds.includes(reqId.value)))
+const knowledgeList = computed(() => store.settings.filter((s) => s.section === 'ai-knowledge' && s.kind === 'knowledge' && s.status === '启用'))
 
-const aiQuick: { type: AiType; label: string }[] = [
-  { type: 'question-detect', label: '识别需求疑问' },
-  { type: 'spec-diff', label: '生成规格差异候选' },
-  { type: 'task-split', label: 'AI 拆解研发任务' },
-  { type: 'design-coverage', label: '分析设计覆盖' },
-  { type: 'test-cases', label: '生成测试用例候选' },
-]
+const aiQuickMap: Record<StageKey, { type: AiType; label: string }[]> = {
+  receive: [{ type: 'minutes-analyze', label: '解析原始材料/纪要' }],
+  analysis: [
+    { type: 'minutes-analyze', label: '分析沟通纪要与待确认事项' },
+    { type: 'question-detect', label: '识别需求疑问' },
+    { type: 'spec-generate', label: '生成规格与验收标准候选' },
+    { type: 'spec-diff', label: '生成规格差异候选' },
+  ],
+  project: [{ type: 'feasibility', label: '可行性与立项材料候选' }],
+  plan: [{ type: 'task-split', label: 'AI 拆解研发任务（生成计划候选）' }],
+  design: [
+    { type: 'design-draft', label: '生成技术设计候选草稿' },
+    { type: 'design-coverage', label: '检查规格覆盖与一致性' },
+  ],
+  dev: [
+    { type: 'dev-context', label: '生成实施上下文与代码候选' },
+    { type: 'code-review', label: '生成 Review 复核建议' },
+  ],
+  sit: [
+    { type: 'test-cases', label: '生成测试用例候选' },
+    { type: 'sit-regression', label: '测试覆盖与回归范围建议' },
+  ],
+  uat: [{ type: 'uat-scenarios', label: '生成业务验收场景候选' }],
+  prep: [{ type: 'prep-materials', label: '分析交付范围与材料缺件' }],
+  verify: [{ type: 'verify-analyze', label: '验证结果差异与缺口分析' }],
+  close: [{ type: 'close-summary', label: '需求总结与知识改进候选' }],
+}
+const aiQuick = computed(() => aiQuickMap[req.value?.currentStage ?? 'receive'] ?? [])
 function goAi() {
+  tab.value = 'ai'
+}
+function runQuick(type: AiType) {
+  if (!req.value) return
+  const res = store.runAi(type, 'requirement', req.value.id)
+  report(res)
   tab.value = 'ai'
 }
 
@@ -108,36 +125,120 @@ function goAi() {
 const answerDraft = reactive<Record<string, string>>({})
 const newQuestion = ref('')
 const newQuestionBlocking = ref(true)
+const duplicateTarget = ref('')
+const legacyDraft = ref(close.value?.legacy ?? '')
+function saveLegacy() {
+  if (!req.value) return
+  if (report(store.saveCloseLegacy(req.value.id, legacyDraft.value))) legacyDraft.value = req.value.close?.legacy ?? ''
+}
 const externalId = ref(project.value?.externalId ?? 'EXT-DEMO-2026-001')
-const externalStatus = ref<'待审批' | '已批准' | '未知'>(project.value?.externalStatus === '已批准' ? '已批准' : '待审批')
-const reassignTarget = reactive<Record<string, string>>({})
-const designSummary = ref(design.value?.summary ?? '')
-const designExtra = ref('')
+const externalStatus = ref<'待审批' | '已批准' | '已拒绝' | '未知'>(project.value?.externalStatus === '已批准' ? '已批准' : project.value?.externalStatus === '已拒绝' ? '已拒绝' : '待审批')
+const projectForm = reactive({ feasibility: project.value?.feasibility ?? '', estimates: project.value?.estimates ?? '', materialNote: '' })
+const designSummary = ref('')
+const designSections = reactive<{ title: string; content: string }[]>([])
+const designImpacts = ref('')
+const designDirty = ref(false)
 const commitMsg = ref('')
 const fixReason = reactive<Record<string, string>>({})
 const verifyComment = reactive<Record<string, string>>({})
 const actualMap = reactive<Record<string, string>>({})
-const uatEvidence = ref('')
+const evidenceMap = reactive<Record<string, string>>({})
+const defectNote = reactive<Record<string, string>>({})
+const uatEvidence = reactive<Record<string, string>>({})
 const changeForm = reactive({ title: '', reason: '', after: '' })
+const changeDirty = ref(false)
+const srsOpen = ref(false)
+const srsDraft = ref('')
 
-const conflictOwners = computed(() =>
-  store.users
-    .map((u) => ({ user: u, cap: store.capacity(u.id) }))
-    .filter((x) => x.cap.conflict > 0),
-)
-const devGate = computed(() => reqGates.value.find((g) => g.compute === 'req-dev'))
-
-function selectNextStage() {
-  const s = req.value?.currentStage
-  if (!s) return
-  const next = store.nextStage(s)
-  if (next) selectStage(next)
+const designSignature = computed(() => JSON.stringify({ s: design.value?.summary ?? '', sec: design.value?.sections ?? [], imp: design.value?.impacts ?? [] }))
+function syncDesignDraft() {
+  designSummary.value = design.value?.summary ?? ''
+  designSections.splice(0, designSections.length, ...(design.value?.sections ?? []).map((s) => ({ ...s })))
+  designImpacts.value = (design.value?.impacts ?? []).join('、')
+  designDirty.value = false
 }
+watch(
+  designSignature,
+  () => {
+    if (!designDirty.value) syncDesignDraft()
+  },
+  { immediate: true },
+)
+function markDesignDirty() {
+  designDirty.value = true
+}
+function addDesignSection() {
+  designSections.push({ title: `新增章节 ${designSections.length + 1}`, content: '' })
+  designDirty.value = true
+}
+function removeDesignSection(idx: number) {
+  designSections.splice(idx, 1)
+  designDirty.value = true
+}
+function saveDesignDraft(): boolean {
+  if (!req.value) return false
+  const ok = report(
+    store.saveDesignDocument(req.value.id, {
+      summary: designSummary.value,
+      sections: designSections.map((s) => ({ title: s.title, content: s.content })),
+      impacts: designImpacts.value.split(/[、,，\n]/).map((s) => s.trim()).filter(Boolean),
+    }),
+  )
+  if (ok) {
+    designDirty.value = false
+    syncDesignDraft()
+  }
+  return ok
+}
+function discardDesignDraft() {
+  syncDesignDraft()
+}
+useUnsaved(`req-design-${route.params.id}`, '设计文档草稿', designDirty, saveDesignDraft, discardDesignDraft)
+
+watch(
+  changeForm,
+  () => {
+    changeDirty.value = Boolean(changeForm.title.trim() || changeForm.reason.trim() || changeForm.after.trim())
+  },
+  { deep: true },
+)
+function clearChangeForm() {
+  changeForm.title = ''
+  changeForm.reason = ''
+  changeForm.after = ''
+  changeDirty.value = false
+}
+function saveChangeForm(): boolean {
+  if (!req.value) return false
+  const ok = report(store.addChange(req.value.id, { ...changeForm }))
+  if (ok) clearChangeForm()
+  return ok
+}
+useUnsaved(`req-change-${route.params.id}`, '变更申请草稿', changeDirty, saveChangeForm, clearChangeForm)
+
+const designMissing = computed(() => {
+  if (!req.value?.design) return []
+  const text = (design.value?.sections ?? []).map((s) => `${s.title} ${s.content}`).join('\n')
+  return (analysis.value?.specs ?? []).filter((s) => !text.includes(s.id) && !text.includes(s.title)).map((s) => s.id)
+})
+const planPreview = computed(() => (req.value ? store.planPreview(req.value.id).filter((p) => p.candidate > 0 || p.gap > 0) : []))
+const planCandidates = computed(() => plan.value?.candidates ?? [])
+const latestCommit = computed(() => {
+  const list = dev.value?.commits ?? []
+  return list[list.length - 1] ?? null
+})
+const currentReview = computed(() => {
+  if (!latestCommit.value) return null
+  return store.reviewTasks.find((t) => t.layer === 'Commit' && t.targetId === reqId.value && t.target.startsWith(`${latestCommit.value!.id} `)) ?? null
+})
+const devGate = computed(() => reqGates.value.find((g) => g.compute === 'req-dev'))
+const sitScopedDefects = computed(() => sit.value?.defects ?? [])
+const uatScoped = computed(() => (req.value ? store.uatScopedApplicable(req.value) : []))
 
 const taceRows = computed(() => {
   const r = req.value
   if (!r?.analysis) return []
-  const designText = JSON.stringify(r.design ?? {})
+  const designText = (r.design?.sections ?? []).map((x) => `${x.title} ${x.content}`).join('\n')
   return r.analysis.specs.map((s) => {
     const designHit = designText.includes(s.id) || designText.includes(s.title)
     const tasks = reqTasks.value.length > 0
@@ -157,11 +258,60 @@ const missingTrace = computed(() => {
   }
   return out
 })
-const closeReady = computed(() => {
+const closeMissing = computed(() => {
   const r = req.value
-  if (!r?.verify) return false
-  return r.verify.closed && r.verify.results.every((x) => x.techDone && x.bizDone) && Boolean(r.close?.archived)
+  if (!r) return []
+  const reasons: string[] = []
+  const units = r.prep?.units ?? []
+  if (!units.length) reasons.push('缺少交付单元')
+  const unverified = units.filter((u) => u.status !== '已交付' && u.status !== '已验证')
+  if (unverified.length) reasons.push(`交付单元未完成实际投产/验证：${unverified.map((u) => `${u.id}（${u.status}）`).join('、')}`)
+  if (!r.verify?.closed) reasons.push('需求级验证尚未全部闭环')
+  if (!r.close?.archived) reasons.push('归档目录未确认')
+  if (r.close?.approval !== 'approved') reasons.push(`关闭审批${r.close?.approval === 'submitted' ? '待研发负责人批准' : '未提交'}`)
+  return reasons
 })
+const closeReady = computed(() => closeMissing.value.length === 0)
+
+function openSrs() {
+  const a = analysis.value
+  if (!a) return
+  const lines: string[] = []
+  lines.push(`# 需求规格说明书（模拟） ${a.srsVersion ? `当前版本 ${a.srsVersion}` : '草稿预览'}`)
+  lines.push('')
+  lines.push(`需求：${req.value?.id} ${req.value?.title}（上游 ${req.value?.upstream}，系统 ${req.value ? store.systemName(req.value.systemId) : ''}）`)
+  lines.push('')
+  lines.push('## 1. 概述'); lines.push(a.overview || '（待补充）'); lines.push('')
+  lines.push('## 2. 范围'); lines.push(a.scope || '（待补充）'); lines.push('')
+  lines.push('## 3. 业务规则'); a.rules.forEach((r) => lines.push(`- ${r}`)); lines.push('')
+  lines.push('## 4. 结构化规格与追溯')
+  a.specs.forEach((sp) => lines.push(`- ${sp.id} ${sp.title}（v${sp.version}，来源 ${sp.sourceRef}）：${sp.text}`))
+  lines.push('')
+  lines.push('## 5. 验收标准（双向定位）')
+  a.acs.forEach((ac) => lines.push(`- ${ac.id} ${ac.text}（对应规格：${ac.specIds.join('、')}）`))
+  lines.push('')
+  lines.push('## 6. 疑问与确认')
+  a.questions.forEach((q) => lines.push(`- ${q.id} [${q.status === 'confirmed' ? '已确认' : q.status === 'answered' ? '已答复待确认' : '待答复'}${q.blocking ? '·阻断' : ''}] ${q.text}${q.answer ? `；答复：${q.answer}` : ''}`))
+  srsDraft.value = lines.join('\n')
+  srsOpen.value = true
+}
+function confirmSrs() {
+  if (!req.value) return
+  if (report(store.generateSrs(req.value.id))) srsOpen.value = false
+}
+function saveProjectDraft() {
+  if (!req.value) return
+  if (report(store.saveProject(req.value.id, { ...projectForm }))) projectForm.materialNote = ''
+}
+function addTestEvidence(tcId: string, result: 'passed' | 'failed') {
+  if (!req.value) return
+  const res = store.recordTestResult(req.value.id, tcId, result, actualMap[tcId] || '', evidenceMap[tcId] || '')
+  report(res)
+}
+function savePlanCandidateOwner(candidateId: string, ownerId: unknown) {
+  if (!req.value) return
+  report(store.updatePlanCandidate(req.value.id, candidateId, { ownerId: String(ownerId) }))
+}
 </script>
 
 <template>
@@ -237,7 +387,19 @@ const closeReady = computed(() => {
       </Tabs>
 
       <!-- AI 助手 -->
-      <div v-if="tab === 'ai'">
+      <div v-if="tab === 'ai'" class="flex flex-col gap-4">
+        <Card v-if="knowledgeList.length">
+          <CardHeader class="pb-2"><CardTitle class="text-sm">已发布工程知识提示</CardTitle><CardDescription>来源于审核发布的工程知识（仅作建议依据，未经审核规则不产生强制约束）</CardDescription></CardHeader>
+          <CardContent class="flex flex-wrap gap-2">
+            <Badge v-for="k in knowledgeList" :key="k.id" variant="secondary" :title="k.note">{{ k.name }} · {{ k.version }} · {{ k.data?.scope }}</Badge>
+          </CardContent>
+        </Card>
+        <div class="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
+          当前对象：{{ req.id }} · 当前阶段：{{ store.stageLabel(req.currentStage) }}；AI 仅生成候选，采纳进入源草稿，正式计划/评审/质量结论/审批/投产与验证仍在源阶段办理。快捷操作：
+          <span class="mt-1 flex flex-wrap gap-1">
+            <Button v-for="q in aiQuick" :key="q.type" size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('ai.run')" @click="runQuick(q.type)"><Sparkles class="size-3" /> {{ q.label }}</Button>
+          </span>
+        </div>
         <AiWorkbench target-type="requirement" :target-id="req.id" :quick-types="aiQuick" />
       </div>
 
@@ -398,9 +560,14 @@ const closeReady = computed(() => {
                 </div>
                 <div class="rounded-md border p-3 text-xs text-muted-foreground">
                   查重提示：相似主题需求存在时不自动合并，由需求责任人人工关联。接收前必须确认来源与责任；转交/拒绝需留痕（模拟入口）。
+                  <div v-if="req.duplicateOf" class="mt-2 flex flex-wrap items-center gap-2"><Badge variant="secondary">已人工关联相似需求 {{ req.duplicateOf }}（不合并）</Badge></div>
+                  <div v-else class="mt-2 flex flex-wrap items-center gap-2">
+                    <Select v-model="duplicateTarget"><SelectTrigger class="h-8 w-[240px] text-xs"><SelectValue placeholder="选择相似需求（人工关联，不自动合并）" /></SelectTrigger><SelectContent><SelectItem v-for="r in store.requirements.filter((x) => x.id !== reqId)" :key="r.id" :value="r.id">{{ r.id }} {{ r.title }}（{{ store.stageLabel(r.currentStage) }}）</SelectItem></SelectContent></Select>
+                    <Button size="sm" variant="outline" class="h-8 text-xs" :disabled="!duplicateTarget || !store.can('req.edit')" @click="report(store.linkDuplicateRequirement(req.id, duplicateTarget)); duplicateTarget = ''">人工关联相似需求</Button>
+                  </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <Button v-if="isCurrent" size="sm" @click="report(store.acceptRequirement(req.id))"><Check class="size-4" /> 接收并进入分析</Button>
+                  <Button v-if="isCurrent" size="sm" :disabled="!store.can('req.edit')" @click="report(store.acceptRequirement(req.id))"><Check class="size-4" /> 接收并进入分析</Button>
                   <Button v-else size="sm" disabled>已接收</Button>
                   <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> AI 解析材料</Button>
                 </div>
@@ -414,30 +581,48 @@ const closeReady = computed(() => {
                     <div class="rounded-md border p-3 text-sm"><div class="mb-1 text-xs text-muted-foreground">范围</div>{{ analysis.scope || '待填写' }}</div>
                   </div>
                   <div>
-                    <div class="mb-2 text-sm font-medium">业务规则与规格条目</div>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium">业务规则与规格条目</span><Badge v-if="analysis.srsVersion" variant="secondary">规格说明书 {{ analysis.srsVersion }}</Badge></div>
+                      <div class="flex flex-wrap gap-1">
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('minutes-analyze')"><Sparkles class="size-4" /> 分析沟通纪要</Button>
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('spec-generate')"><Sparkles class="size-4" /> 生成规格与验收标准候选</Button>
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('spec-diff')"><Sparkles class="size-4" /> 生成规格差异候选</Button>
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('req.edit')" @click="openSrs">生成需求规格说明书</Button>
+                      </div>
+                    </div>
                     <div class="mb-2 flex flex-wrap gap-1"><Badge v-for="r in analysis.rules" :key="r" variant="secondary">{{ r }}</Badge><span v-if="!analysis.rules.length" class="text-xs text-muted-foreground">暂无规则</span></div>
-                    <Table>
-                      <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>规格标题</TableHead><TableHead>规格描述</TableHead><TableHead>版本</TableHead><TableHead>原文定位</TableHead></TableRow></TableHeader>
-                      <TableBody>
-                        <TableRow v-for="s in analysis.specs" :key="s.id">
-                          <TableCell class="font-mono text-xs">{{ s.id }}</TableCell>
-                          <TableCell class="text-sm font-medium">{{ s.title }}</TableCell>
-                          <TableCell class="text-sm">{{ s.text }}</TableCell>
-                          <TableCell><Badge variant="outline">v{{ s.version }}</Badge></TableCell>
-                          <TableCell class="text-xs text-muted-foreground">{{ s.sourceRef }}</TableCell>
-                        </TableRow>
-                      </TableBody>
-                    </Table>
+                    <div class="overflow-x-auto rounded-md border">
+                      <Table>
+                        <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>规格标题</TableHead><TableHead>规格描述</TableHead><TableHead>版本</TableHead><TableHead>原文定位</TableHead></TableRow></TableHeader>
+                        <TableBody>
+                          <TableRow v-for="s in analysis.specs" :key="s.id">
+                            <TableCell class="font-mono text-xs">{{ s.id }}</TableCell>
+                            <TableCell class="text-sm font-medium">{{ s.title }}</TableCell>
+                            <TableCell class="text-sm">{{ s.text }}</TableCell>
+                            <TableCell><Badge variant="outline">v{{ s.version }}</Badge><Badge v-if="s.history?.length" variant="secondary" class="ml-1">保留 {{ s.history.length }} 个旧版本</Badge></TableCell>
+                            <TableCell class="text-xs text-muted-foreground">{{ s.sourceRef }}</TableCell>
+                          </TableRow>
+                        </TableBody>
+                      </Table>
+                    </div>
+                    <div v-if="analysis.specs.some((s) => s.history?.length)" class="mt-2 flex flex-col gap-1 rounded-md border border-dashed p-3 text-xs">
+                      <div class="font-medium text-foreground">规格版本历史与差异（修改规格后保留旧版本）</div>
+                      <template v-for="s in analysis.specs" :key="`h-${s.id}`">
+                        <div v-for="h in s.history ?? []" :key="`${s.id}-v${h.version}`" class="border-l-2 pl-2">
+                          <span class="font-mono">{{ s.id }} v{{ h.version }}（旧）</span>：{{ h.text }} <span class="text-muted-foreground">→ 当前 v{{ s.version }}：{{ s.text }}（{{ h.at }} · {{ h.reason }}）</span>
+                        </div>
+                      </template>
+                    </div>
                     <div class="mt-2 flex flex-wrap gap-2">
                       <span class="text-xs text-muted-foreground">验收标准：</span>
-                      <Badge v-for="a in analysis.acs" :key="a.id" variant="outline">{{ a.id }} {{ a.text }}</Badge>
+                      <Badge v-for="a in analysis.acs" :key="a.id" variant="outline">{{ a.id }} {{ a.text }} <span class="ml-1 text-muted-foreground">↔ {{ a.specIds.join('/') }}</span></Badge>
                     </div>
                   </div>
 
                   <div>
                     <div class="mb-2 flex items-center justify-between">
                       <div class="text-sm font-medium">需求疑问（{{ analysis.questions.length }}）</div>
-                      <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> 识别需求疑问</Button>
+                      <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('question-detect')"><Sparkles class="size-4" /> 识别需求疑问</Button>
                     </div>
                     <div class="flex flex-col gap-2">
                       <div v-for="q in analysis.questions" :key="q.id" class="rounded-md border p-3 text-sm" :class="q.blocking && q.status !== 'confirmed' ? 'border-destructive/40' : ''">
@@ -475,7 +660,6 @@ const closeReady = computed(() => {
                     </div>
                     <div class="mt-2 flex flex-wrap gap-2">
                       <Button v-if="isCurrent && analysis.reviewStatus === 'none'" size="sm" :disabled="!store.can('req.submit')" @click="report(store.submitAnalysisReview(req.id))"><Send class="size-4" /> 提交分析评审</Button>
-                      <Button v-if="analysis.reviewStatus === 'none'" size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> 生成规格差异候选</Button>
                       <span v-if="!store.can('req.submit')" class="text-xs text-muted-foreground">当前角色 {{ store.currentUser.roleLabel }} 不可提交（需 BA/需求责任人）。</span>
                     </div>
                     <div class="mt-2"><ApprovalInline :object-id="req.id" prefix="analysis-approve:" /></div>
@@ -488,11 +672,19 @@ const closeReady = computed(() => {
               <!-- 立项 -->
               <template v-else-if="selectedStage === 'project'">
                 <div v-if="project" class="flex flex-col gap-4">
-                  <div class="grid gap-3 md:grid-cols-2 text-sm">
+                  <div class="grid gap-3 text-sm md:grid-cols-2">
                     <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">初步方案与可行性</div>{{ project.feasibility || '待填写' }}</div>
                     <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">估算区间</div>{{ project.estimates || '待估算' }}</div>
-                    <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">立项材料</div><div class="mt-1 flex flex-wrap gap-1"><Badge v-for="m in project.materials" :key="m" variant="secondary">{{ m }}</Badge></div></div>
-                    <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">提前准备许可</div>{{ project.earlyPrepAllowed ? '已许可' : '未许可（未知/拒绝状态阻断正式实施）' }}</div>
+                    <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">立项材料（{{ project.materials.length }}）</div><div class="mt-1 flex flex-wrap gap-1"><Badge v-for="m in project.materials" :key="m" variant="secondary">{{ m }}</Badge><span v-if="!project.materials.length" class="text-xs text-muted-foreground">暂无材料</span></div></div>
+                    <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">提前准备许可</div>{{ project.earlyPrepAllowed ? '已许可' : '未许可（待批准/已拒绝/未知状态阻断正式实施）' }}</div>
+                  </div>
+                  <div v-if="isCurrent" class="rounded-md border border-dashed p-3">
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-medium">编辑立项材料草稿（可编辑并提交立项）</div><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('feasibility')"><Sparkles class="size-4" /> AI 可行性与立项材料候选</Button></div>
+                    <div class="grid gap-2 md:grid-cols-2">
+                      <Textarea v-model="projectForm.feasibility" rows="3" class="text-sm" placeholder="技术可行性、初步方案与备选方案比较" />
+                      <Textarea v-model="projectForm.estimates" rows="3" class="text-sm" placeholder="初步工作量估算区间与依据" />
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-2"><Input v-model="projectForm.materialNote" class="h-8 max-w-xs text-xs" placeholder="新增立项材料名称（如 立项申请材料）" /><Button size="sm" :disabled="!store.can('req.edit') && !store.can('req.review')" @click="saveProjectDraft">保存立项材料草稿</Button><span class="self-center text-xs text-muted-foreground">保存为草稿，不自动批准立项</span></div>
                   </div>
                   <div class="rounded-md border p-3">
                     <div class="mb-2 text-sm font-medium">外部立项状态（模拟）</div>
@@ -503,6 +695,7 @@ const closeReady = computed(() => {
                         <SelectContent>
                           <SelectItem value="待审批">待审批</SelectItem>
                           <SelectItem value="已批准">已批准</SelectItem>
+                          <SelectItem value="已拒绝">已拒绝</SelectItem>
                           <SelectItem value="未知">未知</SelectItem>
                         </SelectContent>
                       </Select>
@@ -511,13 +704,12 @@ const closeReady = computed(() => {
                     <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       <span class="text-muted-foreground">当前登记：</span>
                       <Badge variant="outline">{{ project.externalId || '未登记' }}</Badge>
-                      <StatusBadge :status="project.externalStatus === '已批准' ? '已批准' : project.externalStatus === '待审批' ? '待审批' : '未知'" />
-                      <span v-if="project.externalStatus !== '已批准'" class="text-destructive">未知/未批准状态阻断正式实施。</span>
+                      <StatusBadge :status="project.externalStatus === '已批准' ? '已批准' : project.externalStatus === '已拒绝' ? '已拒绝' : project.externalStatus === '待审批' ? '待审批' : '未知'" />
+                      <span v-if="project.externalStatus !== '已批准'" class="text-destructive">待审批 / 已拒绝 / 未知状态分别显示，且均阻断正式实施。</span>
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <Button v-if="isCurrent" size="sm" :disabled="!store.can('req.review')" @click="report(store.approveProject(req.id))"><Check class="size-4" /> 批准立项并进入计划</Button>
-                    <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> AI 生成立项材料建议</Button>
                     <span v-if="!store.can('req.review')" class="text-xs text-muted-foreground">立项批准需研发负责人（周宁）办理。</span>
                     <Badge v-if="project.approved" variant="default">立项已批准</Badge>
                   </div>
@@ -528,47 +720,49 @@ const closeReady = computed(() => {
               <!-- 计划 -->
               <template v-else-if="selectedStage === 'plan'">
                 <div class="flex flex-col gap-4">
-                  <div class="grid gap-3 md:grid-cols-2 text-sm">
+                  <div class="grid gap-3 text-sm md:grid-cols-2">
                     <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">计划目标</div>{{ plan?.objective || '待制定计划；候选版本不等于正式纳入' }}</div>
                     <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">里程碑与候选版本</div><div class="mt-1 flex flex-wrap gap-1"><Badge v-for="m in plan?.milestones ?? []" :key="m" variant="secondary">{{ m }}</Badge><Badge v-for="v in req.candidateVersions" :key="v" variant="outline">候选 {{ v }}</Badge></div></div>
                   </div>
-                  <div v-if="conflictOwners.length" class="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
-                    <div class="flex items-center gap-2 font-medium text-destructive"><AlertTriangle class="size-4" /> 资源容量冲突</div>
-                    <div v-for="c in conflictOwners" :key="c.user.id" class="text-xs">
-                      {{ c.user.name }}（{{ c.user.roleLabel }}）2026-12-21 周：标准 {{ c.cap.standard }}h，不可用 {{ c.cap.unavailable }}h，运维预留 {{ c.cap.reserve }}h，已分配 {{ c.cap.allocated }}h，缺口 <span class="font-semibold text-destructive">{{ c.cap.conflict }}h</span>。可提交调整审批，批准前不改变正式分配。
+                  <div v-if="planPreview.length" class="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                    <div class="flex items-center gap-2 font-medium text-destructive"><AlertTriangle class="size-4" /> 候选资源占用预演（未批准，不改变正式任务与容量）</div>
+                    <div v-for="p in planPreview" :key="p.userId" class="text-xs">
+                      {{ p.name }}（{{ p.roleLabel }}）2026-12-21 周：正式占用 {{ p.formal }}h + 本需求候选 {{ p.candidate }}h = 预演 {{ p.total }}h / 可用 {{ p.available }}h，{{ p.gap > 0 ? `预演缺口 ${p.gap}h（需调整候选负责人或正式容量）` : '无缺口' }}。
                     </div>
+                    <div class="text-xs text-muted-foreground">正式已分配：{{ planPreview.map((p) => `${p.name} ${p.formal}h`).join('、') }}；以上正式占用在批准前保持不变。</div>
                   </div>
                   <div class="flex items-center justify-between">
-                    <div class="text-sm font-medium">WBS 任务（{{ reqTasks.length }}）</div>
-                    <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> AI 拆解任务</Button>
+                    <div class="text-sm font-medium">计划候选任务（{{ planCandidates.length }}）</div>
+                    <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('task-split')"><Sparkles class="size-4" /> AI 拆解研发任务</Button>
                   </div>
                   <div class="flex flex-col gap-2">
-                    <div v-for="t in reqTasks" :key="t.id" class="rounded-md border p-3 text-sm">
+                    <div v-for="c in planCandidates" :key="c.id" class="rounded-md border border-dashed p-3 text-sm">
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-xs">{{ t.id }}</span>
-                        <span class="font-medium">{{ t.title }}</span>
-                        <StatusBadge :status="t.status" />
-                        <span class="ml-auto text-xs text-muted-foreground">{{ store.userName(t.ownerId) }} · 预计 {{ t.estimateH }}h · 实际 {{ t.actualH }}h · {{ t.start }} ~ {{ t.end }}</span>
+                        <span class="font-mono text-xs">{{ c.id }}</span><span class="font-medium">{{ c.title }}</span><Badge variant="secondary">计划候选 · 未批准</Badge>
+                        <div class="ml-auto flex items-center gap-2">
+                          <Select :model-value="c.ownerId" @update:model-value="(v) => savePlanCandidateOwner(c.id, v)">
+                            <SelectTrigger class="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent><SelectItem v-for="u in store.users.filter((u) => u.role === 'DEV')" :key="u.id" :value="u.id">{{ u.name }}（剩余 {{ store.capacity(u.id).remaining }}h）</SelectItem></SelectContent>
+                          </Select>
+                          <Button size="sm" variant="ghost" class="h-7 text-xs" :disabled="!store.can('req.edit') && !store.can('plan.approve')" @click="report(store.removePlanCandidate(req.id, c.id))">移除</Button>
+                        </div>
                       </div>
-                      <div class="mt-1 text-xs text-muted-foreground">成果：{{ t.deliverable }}；验收：{{ t.acceptance }}；来源：{{ t.source }}</div>
-                      <div v-if="store.capacity(t.ownerId).conflict > 0" class="mt-2 flex flex-wrap items-center gap-2">
-                        <Select v-model="reassignTarget[t.id]">
-                          <SelectTrigger class="h-8 w-[140px] text-xs"><SelectValue placeholder="预演调整负责人" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem v-for="u in store.users.filter((u) => u.role === 'DEV' && u.id !== t.ownerId)" :key="u.id" :value="u.id">{{ u.name }}（剩余 {{ store.capacity(u.id).remaining }}h）</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Button size="sm" variant="outline" :disabled="!reassignTarget[t.id]" @click="report(store.requestReassign(t.id, reassignTarget[t.id], '计划阶段容量冲突预演调整')); reassignTarget[t.id] = ''">提交调整审批</Button>
-                        <span class="text-xs text-muted-foreground">审批前正式分配不变</span>
-                      </div>
-                      <ApprovalInline class="mt-2" :object-id="t.id" prefix="reassign:" />
+                      <div class="mt-1 text-xs text-muted-foreground">{{ store.userName(c.ownerId) }} · 预计 {{ c.estimateH }}h · {{ c.start }} ~ {{ c.end }} · 成果：{{ c.deliverable }}；验收：{{ c.acceptance }}</div>
+                      <div v-if="planPreview.find((p) => p.userId === c.ownerId && p.gap > 0)" class="mt-1 text-xs text-destructive">该候选负责人预演缺口 {{ planPreview.find((p) => p.userId === c.ownerId)?.gap }}h，请调整候选负责人后再批准计划。</div>
                     </div>
-                    <EmptyState v-if="!reqTasks.length" title="暂无计划任务" description="点击「AI 拆解任务」生成任务候选并人工采纳。" />
+                    <EmptyState v-if="!planCandidates.length && !reqTasks.length" title="暂无计划候选/任务" description="点击「AI 拆解研发任务」生成计划候选并在预演中调整；正式任务仅在批准计划后生成。" />
+                  </div>
+                  <div v-if="reqTasks.length">
+                    <div class="mb-2 text-sm font-medium">已提交正式任务（{{ reqTasks.length }}）</div>
+                    <div v-for="t in reqTasks" :key="t.id" class="mb-2 rounded-md border p-3 text-sm">
+                      <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ t.id }}</span><span class="font-medium">{{ t.title }}</span><StatusBadge :status="t.status" /><span class="ml-auto text-xs text-muted-foreground">{{ store.userName(t.ownerId) }} · 预计 {{ t.estimateH }}h · 实际 {{ t.actualH }}h</span></div>
+                      <div class="mt-1 text-xs text-muted-foreground">来源：{{ t.source }}</div>
+                    </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <Button v-if="isCurrent" size="sm" :disabled="!store.can('plan.approve')" @click="report(store.approvePlan(req.id))"><Check class="size-4" /> 批准计划并进入设计</Button>
                     <Badge v-if="plan?.approved" variant="default">计划已批准（基线 {{ plan.originalApprovedAt }}）</Badge>
-                    <span v-if="!store.can('plan.approve')" class="text-xs text-muted-foreground">计划批准需研发负责人（周宁）。容量冲突未处置时不能批准。</span>
+                    <span v-if="!store.can('plan.approve')" class="text-xs text-muted-foreground">计划批准需研发负责人（周宁）；批准前候选不改变正式任务与资源分配。</span>
                   </div>
                 </div>
               </template>
@@ -576,32 +770,38 @@ const closeReady = computed(() => {
               <!-- 设计 -->
               <template v-else-if="selectedStage === 'design'">
                 <div v-if="design" class="flex flex-col gap-4">
-                  <div class="rounded-md border p-3 text-sm"><div class="mb-1 text-xs text-muted-foreground">设计概要</div>{{ design.summary || '待填写设计文档' }}</div>
-                  <div class="flex flex-col gap-2">
-                    <div v-for="(s, i) in design.sections" :key="i" class="rounded-md border p-3 text-sm"><div class="font-medium">{{ s.title }}</div><p class="mt-1 text-xs text-muted-foreground">{{ s.content }}</p></div>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span class="text-muted-foreground">影响面：</span>
-                    <Badge v-for="im in design.impacts" :key="im" variant="secondary">{{ im }}</Badge>
-                    <span v-if="design.impacts.some((x) => x.includes('未知'))" class="text-destructive">存在未知影响</span>
-                  </div>
-                  <div class="rounded-md border p-3">
-                    <div class="flex flex-wrap items-center gap-2 text-sm">
-                      <span class="font-medium">设计覆盖检查</span>
-                      <StatusBadge :status="design.coverageChecked ? '通过' : '待检查'" />
-                      <StatusBadge :status="design.reviewStatus === 'none' ? '草稿' : design.reviewStatus === 'submitted' ? '待审批' : '已批准'" />
+                  <div class="grid gap-2 text-sm md:grid-cols-2">
+                    <div class="rounded-md border p-3"><div class="mb-1 text-xs text-muted-foreground">规格与设计覆盖关系（逐条）</div>
+                      <div v-for="s in analysis?.specs ?? []" :key="s.id" class="flex flex-wrap items-center gap-2 py-0.5 text-xs"><Badge :variant="designMissing.includes(s.id) ? 'destructive' : 'default'">{{ designMissing.includes(s.id) ? '未覆盖' : '已覆盖' }}</Badge><span class="font-mono">{{ s.id }}</span><span>{{ s.title }}</span></div>
+                      <div v-if="designMissing.length" class="mt-1 text-xs text-destructive">待整改必要规格：{{ designMissing.join('、') }}。未覆盖必要规格前不可提交正式设计评审。</div>
                     </div>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> AI 设计覆盖检查</Button>
-                      <Button v-if="isCurrent" size="sm" :disabled="!store.can('req.submit') && !store.can('design.edit')" @click="report(store.submitDesignReview(req.id))"><Send class="size-4" /> 提交设计评审</Button>
+                    <div class="rounded-md border p-3">
+                      <div class="flex flex-wrap items-center gap-2 text-sm"><span class="font-medium">覆盖检查与评审状态</span><StatusBadge :status="design.coverageChecked ? '通过' : '待检查'" /><StatusBadge :status="design.reviewStatus === 'none' ? '草稿' : design.reviewStatus === 'submitted' ? '待审批' : '已批准'" /></div>
+                      <div class="mt-2 flex flex-wrap gap-2">
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('design-draft')"><Sparkles class="size-4" /> AI 生成设计候选</Button>
+                        <Button v-if="isCurrent" size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('design-coverage')"><Sparkles class="size-4" /> AI 覆盖与一致性检查</Button>
+                        <Button v-if="isCurrent" size="sm" :disabled="!store.can('req.submit') && !store.can('design.edit')" @click="report(store.submitDesignReview(req.id))"><Send class="size-4" /> 提交设计评审</Button>
+                      </div>
+                      <div class="mt-2"><ApprovalInline :object-id="req.id" prefix="design-approve:" /></div>
+                      <div class="mt-2 text-xs text-muted-foreground">AI 设计草稿与人工评审独立记录；人工编辑/设计依据变化后需重新覆盖检查与评审。</div>
                     </div>
-                    <div class="mt-2"><ApprovalInline :object-id="req.id" prefix="design-approve:" /></div>
                   </div>
                   <div class="rounded-md border border-dashed p-3">
-                    <div class="mb-2 text-sm font-medium">编辑设计草稿（修改后需重新覆盖检查与评审）</div>
-                    <Textarea v-model="designSummary" rows="2" class="text-sm" placeholder="设计概要" />
-                    <Textarea v-model="designExtra" rows="2" class="mt-2 text-sm" placeholder="补充设计章节（可选）" />
-                    <Button size="sm" class="mt-2" :disabled="!store.can('design.edit') && !store.can('req.edit')" @click="report(store.saveDesign(req.id, designSummary, designExtra)); designExtra = ''">保存设计草稿</Button>
+                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><div class="text-sm font-medium">设计文档（按章节编辑）</div><Badge v-if="designDirty" variant="destructive">有未保存修改</Badge><Badge v-else-if="design.reviewStatus === 'approved'" variant="default">人工评审已通过基线</Badge></div>
+                    <Textarea v-model="designSummary" rows="2" class="text-sm" placeholder="设计概要 / 技术方案" :disabled="!isCurrent" @update:model-value="markDesignDirty" />
+                    <div class="mt-2 grid gap-3 md:grid-cols-2">
+                      <div v-for="(sec, idx) in designSections" :key="idx" class="rounded-md border p-3 text-sm">
+                        <div class="mb-1 flex items-center gap-2"><Input v-model="sec.title" class="h-8 text-sm font-medium" :disabled="!isCurrent" @update:model-value="markDesignDirty" /><Button size="sm" variant="ghost" class="h-7 text-xs" :disabled="!isCurrent" @click="removeDesignSection(idx)">移除章节</Button></div>
+                        <Textarea v-model="sec.content" rows="3" class="text-sm" :disabled="!isCurrent" @update:model-value="markDesignDirty" />
+                      </div>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                      <Button size="sm" variant="outline" :disabled="!isCurrent" @click="addDesignSection">新增章节</Button>
+                      <Input v-model="designImpacts" class="h-8 text-xs sm:max-w-md" placeholder="影响面（顿号/逗号分隔）" :disabled="!isCurrent" @update:model-value="markDesignDirty" />
+                      <Button size="sm" :disabled="!store.can('design.edit') && !store.can('req.edit') || !isCurrent" @click="saveDesignDraft">保存设计草稿</Button>
+                      <span v-if="designDirty" class="text-xs text-destructive">请先保存设计草稿或放弃修改</span>
+                    </div>
+                    <div v-if="!designSections.length" class="mt-2 text-xs text-muted-foreground">暂无设计章节；可使用 AI 生成设计候选或新增章节。</div>
                   </div>
                 </div>
                 <EmptyState v-else title="设计数据尚未初始化" description="计划批准后进入设计阶段。" />
@@ -611,29 +811,34 @@ const closeReady = computed(() => {
               <template v-else-if="selectedStage === 'dev'">
                 <div v-if="dev" class="flex flex-col gap-4">
                   <div v-if="devGate" class="rounded-md border p-3 text-sm" :class="devGate.status === '阻断' ? 'border-destructive/40' : ''">
-                    <div class="flex items-center gap-2"><span class="font-medium">提测门禁</span><StatusBadge :status="devGate.status" /><span class="text-xs text-muted-foreground">{{ devGate.evidence }}</span></div>
+                    <div class="flex flex-wrap items-center gap-2"><span class="font-medium">提测门禁</span><StatusBadge :status="devGate.status" /><span class="text-xs text-muted-foreground">{{ devGate.evidence }}</span></div>
                     <div v-if="devGate.reason" class="mt-1 text-xs text-destructive">阻断原因：{{ devGate.reason }}</div>
                   </div>
-
+                  <div class="rounded-md border p-3 text-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-medium">当前代码基线与必要审查</span>
+                      <Badge variant="outline">{{ latestCommit ? latestCommit.id : '无提交' }}</Badge>
+                      <StatusBadge :status="currentReview ? (currentReview.status === '待执行' ? '待执行' : currentReview.status) : '待检查'" />
+                      <Button size="sm" variant="outline" class="ml-auto" :disabled="!store.can('dev.commit') && !store.can('review.verify')" @click="report(store.runCodeScan(req.id))"><RefreshCw class="size-3.5" /> 执行当前基线审查（模拟）</Button>
+                    </div>
+                    <div class="mt-1 text-xs text-muted-foreground">{{ currentReview ? `${currentReview.id} · ${currentReview.ruleVersion} · 基线 ${currentReview.baseline} · ${currentReview.at}` : '当前基线尚无审查任务；新增提交后旧审查结论失效' }}。任务完成不等于提测通过。</div>
+                  </div>
                   <div>
                     <div class="mb-2 text-sm font-medium">开发任务与实际投入</div>
                     <div class="flex flex-col gap-2">
-                      <div v-for="t in reqTasks.filter((x) => x.stage === 'dev')" :key="t.id" class="rounded-md border p-3 text-sm">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-mono text-xs">{{ t.id }}</span><span class="font-medium">{{ t.title }}</span><StatusBadge :status="t.status" />
-                          <span class="ml-auto text-xs text-muted-foreground">{{ store.userName(t.ownerId) }} · 预计 {{ t.estimateH }}h · 实际 {{ t.actualH }}h</span>
-                        </div>
+                      <div v-for="t in stageTasks" :key="t.id" class="rounded-md border p-3 text-sm">
+                        <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ t.id }}</span><span class="font-medium">{{ t.title }}</span><StatusBadge :status="t.status" /><Badge v-if="t.accepted" variant="secondary">成果已验收</Badge><span class="ml-auto text-xs text-muted-foreground">{{ store.userName(t.ownerId) }} · 预计 {{ t.estimateH }}h · 实际 {{ t.actualH }}h</span></div>
                         <Progress :model-value="t.progress" class="mt-2 h-1.5" />
+                        <div class="mt-1 text-xs text-muted-foreground">成果：{{ t.deliverable }}；验收：{{ t.acceptance }}</div>
                         <div class="mt-2 flex flex-wrap gap-2">
                           <Button size="sm" variant="outline" :disabled="!store.can('task.log') && !store.can('dev.work')" @click="report(store.logWork(t.id, 2, '开发投入（模拟）'))">登记投入 +2h</Button>
                           <Button size="sm" variant="outline" :disabled="!store.can('task.update') && !store.can('task.log')" @click="report(store.completeTask(t.id))"><Check class="size-4" /> 完成任务</Button>
-                          <span class="text-xs text-muted-foreground">任务完成不等于提测通过；仅叶节点登记投入。</span>
+                          <Button size="sm" variant="ghost" @click="router.push({ path: '/planning', query: { task: t.id } })">任务详情/验收</Button>
                         </div>
                       </div>
-                      <EmptyState v-if="!reqTasks.some((x) => x.stage === 'dev')" title="暂无开发任务" description="可在计划阶段拆解任务并批准。" />
+                      <EmptyState v-if="!stageTasks.length" title="暂无开发任务" description="可在计划阶段拆解任务并批准。" />
                     </div>
                   </div>
-
                   <div class="grid gap-3 md:grid-cols-2">
                     <div class="rounded-md border p-3 text-sm">
                       <div class="flex items-center gap-2 font-medium"><span>自测与联调</span><StatusBadge :status="dev.selfTestDone ? '通过' : '待检查'" /><StatusBadge :status="dev.integrationTested ? '通过' : '待检查'" /></div>
@@ -645,42 +850,30 @@ const closeReady = computed(() => {
                     </div>
                     <div class="rounded-md border p-3 text-sm">
                       <div class="font-medium">代码仓库与提交</div>
-                      <div class="mt-2 flex gap-2">
-                        <Input v-model="commitMsg" class="h-8 text-xs" placeholder="提交说明（模拟 Commit）" />
-                        <Button size="sm" :disabled="!store.can('dev.commit')" @click="report(store.registerCommit(req.id, commitMsg)); commitMsg = ''">关联提交</Button>
-                      </div>
+                      <div class="mt-2 flex gap-2"><Input v-model="commitMsg" class="h-8 text-xs" placeholder="提交说明（模拟 Commit）" /><Button size="sm" :disabled="!store.can('dev.commit')" @click="report(store.registerCommit(req.id, commitMsg)); commitMsg = ''">关联提交</Button></div>
                       <div class="mt-2 flex flex-col gap-1 text-xs">
                         <div v-for="c in dev.commits" :key="c.id" class="flex flex-wrap items-center gap-2"><span class="font-mono">{{ c.id }}</span><span>{{ c.message }}</span><Badge variant="outline">{{ c.baseline }}</Badge><span class="text-muted-foreground">{{ c.repo }} · {{ c.at }}</span></div>
                       </div>
                     </div>
                   </div>
-
+                  <div v-if="dev.aiContext" class="rounded-md border border-dashed p-3 text-xs"><div class="mb-1 font-medium text-foreground">已采纳 AI 实施上下文（仅辅助草稿）</div>{{ dev.aiContext }}</div>
+                  <div class="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('dev-context')"><Sparkles class="size-4" /> AI 实施上下文与代码候选</Button>
+                    <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('code-review')"><Sparkles class="size-4" /> AI Review 复核建议</Button>
+                  </div>
                   <div>
                     <div class="mb-2 text-sm font-medium">Review 问题与整改（{{ dev.issues.length }}）</div>
                     <div class="flex flex-col gap-2">
                       <div v-for="issue in dev.issues" :key="issue.id" class="rounded-md border p-3 text-sm" :class="issue.status === 'open' ? 'border-destructive/40' : ''">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <span class="font-mono text-xs">{{ issue.id }}</span><span class="font-medium">{{ issue.title }}</span>
-                          <StatusBadge :status="issue.severity" />
-                          <StatusBadge :status="issue.status === 'open' ? '阻断' : issue.status === 'fixed' ? '待复核' : '通过'" />
-                          <span class="ml-auto text-xs text-muted-foreground">{{ issue.file }}:{{ issue.line }} · Commit {{ issue.commitId }}</span>
-                        </div>
+                        <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ issue.id }}</span><span class="font-medium">{{ issue.title }}</span><StatusBadge :status="issue.severity" /><StatusBadge :status="issue.status === 'open' ? '阻断' : issue.status === 'fixed' ? '待复核' : '通过'" /><span class="ml-auto text-xs text-muted-foreground">{{ issue.file }}:{{ issue.line }} · Commit {{ issue.commitId }}</span></div>
                         <p class="mt-1 text-xs text-muted-foreground">{{ issue.description }}</p>
-                        <div v-if="issue.status === 'open'" class="mt-2 flex flex-col gap-2 sm:flex-row">
-                          <Input v-model="fixReason[issue.id]" class="h-8 text-xs" placeholder="整改说明（DEV 提交）" />
-                          <Button size="sm" :disabled="!store.can('dev.fix')" @click="report(store.fixIssue(req.id, issue.id, fixReason[issue.id] || ''))">提交整改</Button>
-                        </div>
-                        <div v-if="issue.status === 'fixed'" class="mt-2 flex flex-col gap-2 sm:flex-row">
-                          <Input v-model="verifyComment[issue.id]" class="h-8 text-xs" placeholder="独立复核意见（PM/QA/RM，提交整改人不可复核）" />
-                          <Button size="sm" :disabled="!store.can('review.verify')" @click="report(store.verifyIssue(req.id, issue.id, 'verified', verifyComment[issue.id] || '整改证据有效'))">复核通过</Button>
-                          <Button size="sm" variant="outline" :disabled="!store.can('review.verify')" @click="report(store.verifyIssue(req.id, issue.id, 'reopen', verifyComment[issue.id] || '整改证据不足'))">退回</Button>
-                        </div>
+                        <div v-if="issue.status === 'open'" class="mt-2 flex flex-col gap-2 sm:flex-row"><Input v-model="fixReason[issue.id]" class="h-8 text-xs" placeholder="整改说明（DEV 提交）" /><Button size="sm" :disabled="!store.can('dev.fix')" @click="report(store.fixIssue(req.id, issue.id, fixReason[issue.id] || ''))">提交整改</Button></div>
+                        <div v-if="issue.status === 'fixed'" class="mt-2 flex flex-col gap-2 sm:flex-row"><Input v-model="verifyComment[issue.id]" class="h-8 text-xs" placeholder="独立复核意见（PM/QA/RM，提交整改人不可复核）" /><Button size="sm" :disabled="!store.can('review.verify')" @click="report(store.verifyIssue(req.id, issue.id, 'verified', verifyComment[issue.id] || '整改证据有效'))">复核通过</Button><Button size="sm" variant="outline" :disabled="!store.can('review.verify')" @click="report(store.verifyIssue(req.id, issue.id, 'reopen', verifyComment[issue.id] || '整改证据不足'))">退回</Button></div>
                         <div v-if="issue.aiSuggestion" class="mt-2 rounded bg-muted/50 p-2 text-xs"><span class="text-muted-foreground">AI 复核建议（仅候选，不代替人工裁决）：</span>{{ issue.aiSuggestion }}</div>
                         <div v-for="(h, i) in issue.history" :key="i" class="mt-1 text-[11px] text-muted-foreground">{{ h.at }} · {{ h.actor }} · {{ h.action }}：{{ h.detail }}</div>
                       </div>
                     </div>
                   </div>
-
                   <div class="flex flex-wrap items-center gap-2">
                     <Button v-if="isCurrent" size="sm" :disabled="!store.can('dev.submit')" @click="report(store.submitDevToSit(req.id))"><Send class="size-4" /> 提交提测（进入 SIT）</Button>
                     <Badge v-if="dev.submitStatus === 'passed'" variant="default">提测已通过</Badge>
@@ -693,49 +886,71 @@ const closeReady = computed(() => {
               <!-- SIT -->
               <template v-else-if="selectedStage === 'sit'">
                 <div v-if="sit" class="flex flex-col gap-4">
+                  <div v-if="sit.basisInvalidated" class="flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                    <div class="flex items-center gap-2 font-medium text-destructive"><AlertTriangle class="size-4" /> 测试依据已变化，原测试结果需重新核验</div>
+                    <div class="text-xs">失效原因：{{ sit.invalidatedReason || '规格/需求变更或代码提交变化' }}。原通过/失败结果与测试报告已标记失效，需重新核验并重新登记实际结果后方可准出。</div>
+                    <Button size="sm" variant="outline" class="self-start" :disabled="!store.can('test.manage')" @click="report(store.revalidateSit(req.id))">重新核验测试依据（重置受影响用例为待执行）</Button>
+                  </div>
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <span class="text-muted-foreground">测试环境：</span><Badge variant="outline">{{ sit.env }}</Badge>
                     <span class="text-muted-foreground">报告版本：</span><Badge variant="secondary">{{ sit.reportVersion || '未形成' }}</Badge>
-                    <StatusBadge :status="sit.passed ? '通过' : '待检查'" />
+                    <StatusBadge :status="sit.basisInvalidated ? '失效' : sit.passed ? '通过' : '待检查'" />
+                    <span class="ml-auto text-xs text-muted-foreground">实际结果与证据必须显式录入，不得自动复制预期结果；候选/未执行不计入通过</span>
                   </div>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="text-sm font-medium">用例与预期 / 实际结果（{{ sit.cases.length }}）</div>
-                    <Button size="sm" variant="outline" @click="goAi"><Sparkles class="size-4" /> 生成测试用例候选</Button>
+                    <div class="flex flex-wrap gap-1"><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('test-cases')"><Sparkles class="size-4" /> AI 生成测试用例候选</Button><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('sit-regression')"><Sparkles class="size-4" /> AI 回归范围建议</Button></div>
                   </div>
                   <div class="overflow-x-auto rounded-md border">
                     <Table>
-                      <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>用例</TableHead><TableHead>类型</TableHead><TableHead>规格</TableHead><TableHead>预期</TableHead><TableHead>实际结果</TableHead><TableHead>状态</TableHead><TableHead>操作</TableHead></TableRow></TableHeader>
+                      <TableHeader><TableRow><TableHead>编号</TableHead><TableHead>用例</TableHead><TableHead>类型/规格</TableHead><TableHead>预期</TableHead><TableHead>实际结果 / 证据（执行人显式录入）</TableHead><TableHead>状态</TableHead><TableHead>操作</TableHead></TableRow></TableHeader>
                       <TableBody>
                         <TableRow v-for="tc in sit.cases" :key="tc.id">
                           <TableCell class="font-mono text-xs">{{ tc.id }}</TableCell>
                           <TableCell class="text-sm font-medium">{{ tc.title }}</TableCell>
-                          <TableCell><Badge variant="outline">{{ tc.type }}</Badge></TableCell>
-                          <TableCell class="text-xs">{{ tc.specRef }}</TableCell>
+                          <TableCell class="text-xs"><Badge variant="outline">{{ tc.type }}</Badge><div class="mt-1">{{ tc.specRef }}</div></TableCell>
                           <TableCell class="text-xs">{{ tc.expected }}</TableCell>
-                          <TableCell class="text-xs">{{ tc.actual || '—' }}<span v-if="tc.executor" class="text-muted-foreground">（{{ tc.executor }}）</span></TableCell>
+                          <TableCell class="min-w-[200px] text-xs">
+                            <template v-if="tc.status === 'candidate'"><span class="text-muted-foreground">候选未纳入，不计入通过</span></template>
+                            <template v-else-if="tc.status === 'pending' || tc.status === 'failed'">
+                              <Input v-model="actualMap[tc.id]" class="mb-1 h-7 text-xs" placeholder="实际结果（必填）" />
+                              <Input v-model="evidenceMap[tc.id]" class="h-7 text-xs" placeholder="证据/记录编号（必填）" />
+                            </template>
+                            <template v-else>
+                              <div>实际：{{ tc.actual }}</div>
+                              <div class="text-muted-foreground">证据：{{ tc.evidence }} · {{ tc.executor }} · {{ tc.executedAt }}</div>
+                            </template>
+                          </TableCell>
                           <TableCell><StatusBadge :status="tc.status === 'candidate' ? '待确认' : tc.status === 'pending' ? '待执行' : tc.status === 'passed' ? '通过' : '失败'" /></TableCell>
                           <TableCell>
-                            <div v-if="tc.status === 'candidate'" class="flex items-center gap-1">
-                              <Button size="sm" variant="outline" :disabled="!store.can('test.manage')" @click="report(store.acceptCandidateCase(req.id, tc.id))">纳入用例</Button>
-                              <Badge variant="secondary">候选不算通过</Badge>
+                            <div v-if="tc.status === 'candidate'" class="flex flex-col gap-1"><Button size="sm" variant="outline" :disabled="!store.can('test.manage')" @click="report(store.acceptCandidateCase(req.id, tc.id))">纳入用例</Button><span class="text-[11px] text-muted-foreground">候选不算通过</span></div>
+                            <div v-else-if="tc.status === 'pending'" class="flex flex-wrap gap-1">
+                              <Button size="sm" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="addTestEvidence(tc.id, 'passed')">登记通过</Button>
+                              <Button size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="addTestEvidence(tc.id, 'failed')">登记失败</Button>
                             </div>
-                            <div v-else-if="tc.status === 'pending'" class="flex flex-wrap items-center gap-1">
-                              <Input v-model="actualMap[tc.id]" class="h-7 w-28 text-xs" placeholder="实际结果" />
-                              <Button size="sm" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="report(store.recordTestResult(req.id, tc.id, 'passed', actualMap[tc.id] || tc.expected))">通过</Button>
-                              <Button size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="report(store.recordTestResult(req.id, tc.id, 'failed', actualMap[tc.id] || '实际结果与预期不一致（模拟）'))">失败</Button>
+                            <div v-else-if="tc.status === 'failed'" class="flex flex-wrap gap-1">
+                              <Button size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="addTestEvidence(tc.id, 'passed')">回归通过</Button>
+                              <span class="text-[11px] text-muted-foreground">需填写实际结果与证据</span>
                             </div>
-                            <Button v-else-if="tc.status === 'failed'" size="sm" variant="outline" class="h-7 text-xs" :disabled="!store.can('test.execute')" @click="report(store.recordTestResult(req.id, tc.id, 'passed', '修复回归通过（模拟）'))">回归通过</Button>
-                            <span v-else class="text-xs text-muted-foreground">已执行</span>
+                            <span v-else class="text-xs text-muted-foreground">已登记实际结果</span>
                           </TableCell>
                         </TableRow>
                       </TableBody>
                     </Table>
                   </div>
-                  <div v-if="sit.cases.some((c) => c.status === 'candidate')" class="rounded-md border border-dashed p-2 text-xs text-muted-foreground">存在候选用例：候选用例或待执行不算实际通过，需测试负责人纳入并登记授权测试结果。</div>
+                  <div v-if="!sit.cases.length" class="text-xs text-muted-foreground">暂无测试用例；可通过 AI 生成候选并由测试负责人纳入。</div>
                   <div>
-                    <div class="mb-2 text-sm font-medium">缺陷与修复（{{ sit.defects.length }}）</div>
-                    <div v-for="d in sit.defects" :key="d.id" class="flex items-center gap-2 rounded-md border p-2 text-sm"><span class="font-mono text-xs">{{ d.id }}</span><span>{{ d.title }}</span><Badge variant="outline">{{ d.severity }}</Badge><StatusBadge :status="d.status === 'open' ? '阻断' : d.status === 'fixed' ? '待复核' : '通过'" /></div>
-                    <div v-if="!sit.defects.length" class="text-xs text-muted-foreground">暂无缺陷；普通修复不自动退回开发主阶段。</div>
+                    <div class="mb-2 text-sm font-medium">缺陷及整改闭环（发现 → 确认 → 修复 → 回归 → 复核 → 关闭）</div>
+                    <div class="flex flex-col gap-2">
+                      <div v-for="d in sitScopedDefects" :key="d.id" class="rounded-md border p-3 text-sm" :class="d.status !== 'verified' ? 'border-destructive/40' : ''">
+                        <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ d.id }}</span><span class="font-medium">{{ d.title }}</span><StatusBadge :status="d.severity" /><Badge v-if="d.blocking" variant="destructive">阻断缺陷</Badge><StatusBadge :status="d.status === 'open' ? '待确认' : d.status === 'confirmed' ? '待修复' : d.status === 'fixed' ? '待复核' : '通过'" /><span v-if="d.caseId" class="ml-auto text-xs text-muted-foreground">关联用例 {{ d.caseId }}</span></div>
+                        <div v-if="d.status === 'open'" class="mt-2 flex flex-col gap-2 sm:flex-row"><Input v-model="defectNote[`${d.id}-confirm`]" class="h-8 text-xs" placeholder="缺陷确认说明" /><Button size="sm" :disabled="!store.can('test.manage') && !store.can('sit.approve')" @click="report(store.confirmDefect(req.id, d.id, defectNote[`${d.id}-confirm`] || '已确认缺陷'))">确认缺陷</Button></div>
+                        <div v-if="d.status === 'confirmed'" class="mt-2 flex flex-col gap-2 sm:flex-row"><Input v-model="defectNote[`${d.id}-fix`]" class="h-8 text-xs" placeholder="修复说明与证据（在 SIT 内整改闭环）" /><Button size="sm" :disabled="!store.can('dev.fix') && !store.can('test.manage')" @click="report(store.fixDefect(req.id, d.id, defectNote[`${d.id}-fix`] || ''))">提交修复</Button></div>
+                        <div v-if="d.status === 'fixed'" class="mt-2 flex flex-col gap-2 sm:flex-row"><Input v-model="defectNote[`${d.id}-verify`]" class="h-8 text-xs" placeholder="复核关闭说明（关联用例需已回归通过；修复人不可复核）" /><Button size="sm" :disabled="!store.can('sit.approve') && !store.can('review.verify')" @click="report(store.verifyDefect(req.id, d.id, defectNote[`${d.id}-verify`] || '回归通过并复核关闭'))">复核关闭</Button></div>
+                        <div v-for="(h, i) in d.history ?? []" :key="i" class="mt-1 text-[11px] text-muted-foreground">{{ h.at }} · {{ h.actor }} · {{ h.action }}：{{ h.detail }}</div>
+                      </div>
+                      <div v-if="!sitScopedDefects.length" class="text-xs text-muted-foreground">暂无缺陷；普通缺陷修复在 SIT 内形成整改闭环，不自动退回开发主阶段。</div>
+                    </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <Button v-if="isCurrent" size="sm" :disabled="!store.can('sit.approve')" @click="report(store.passSit(req.id))"><Check class="size-4" /> SIT 准出并进入 UAT</Button>
@@ -749,26 +964,28 @@ const closeReady = computed(() => {
               <template v-else-if="selectedStage === 'uat'">
                 <div v-if="uat" class="flex flex-col gap-4">
                   <div class="rounded-md border text-sm">
-                    <div v-for="s in uat.scenarios" :key="s.id" class="flex flex-wrap items-center gap-2 border-b p-3 last:border-b-0">
-                      <span class="font-mono text-xs">{{ s.id }}</span><span class="font-medium">{{ s.title }}</span><Badge variant="outline">{{ s.standard }}</Badge>
-                      <StatusBadge class="ml-auto" :status="s.status === 'passed' ? '通过' : s.status === 'failed' ? '失败' : '待确认'" />
-                      <span v-if="s.confirmedBy" class="w-full text-xs text-muted-foreground">确认人 {{ s.confirmedBy }} · 证据：{{ s.evidence }}</span>
+                    <div v-for="s in uat.scenarios" :key="s.id" class="flex flex-col gap-2 border-b p-3 last:border-b-0">
+                      <div class="flex flex-wrap items-center gap-2"><span class="font-mono text-xs">{{ s.id }}</span><span class="font-medium">{{ s.title }}</span><Badge variant="outline">{{ s.standard }}</Badge><Badge variant="secondary">范围 {{ s.scope || 'DU01' }}</Badge><StatusBadge class="ml-auto" :status="s.status === 'passed' ? '通过' : s.status === 'failed' ? '失败' : '待确认'" /></div>
+                      <div v-if="uatScoped.some((x) => x.id === s.id)" class="flex flex-col gap-2 sm:flex-row">
+                        <Input v-model="uatEvidence[s.id]" class="h-8 text-xs" placeholder="业务验收证据/说明（由业务确认角色填写，必填）" />
+                        <Button size="sm" :disabled="false" @click="report(store.recordUatResult(req.id, s.id, 'passed', uatEvidence[s.id] || ''))">登记通过</Button>
+                        <Button size="sm" variant="outline" :disabled="false" @click="report(store.recordUatResult(req.id, s.id, 'failed', uatEvidence[s.id] || ''))">登记不通过</Button>
+                      </div>
+                      <div v-else class="rounded-md border border-dashed p-2 text-xs text-muted-foreground">该场景属于后续交付阶段（二期 DU02 / 外部分期），本次不可确认，保持原验收状态。</div>
+                      <div v-if="s.confirmedBy" class="text-xs text-muted-foreground">确认人 {{ s.confirmedBy }} · {{ s.confirmedAt }} · 证据：{{ s.evidence }}</div>
                     </div>
-                    <div v-if="!uat.scenarios.length" class="p-3 text-xs text-muted-foreground">暂无验收场景，可在分析阶段生成验收标准。</div>
+                    <div v-if="!uat.scenarios.length" class="p-3 text-xs text-muted-foreground">暂无验收场景，可运行 AI 生成业务验收场景候选。</div>
                   </div>
                   <div v-if="req.delivery === '部分交付' || req.candidateVersions.length > 1" class="rounded-md border p-3 text-xs">
                     <div class="mb-1 font-medium">分期 / 部分交付说明</div>
                     <div class="flex flex-wrap gap-2"><Badge v-for="u in prep?.units ?? []" :key="u.id" variant="secondary">{{ u.id }} · {{ u.versionId || '未关联版本' }} · {{ u.status }}</Badge></div>
-                    <p class="mt-2 text-muted-foreground">本次 UAT 仅确认当前版本范围（DU01 / V1.2.0）；DU02 二期验收待后续版本，不阻塞一期验证，但整体需求不得显示为关闭。</p>
+                    <p class="mt-2 text-muted-foreground">本次 UAT 仅更新当前交付范围（如 DU01 / V1.2.0）；其他分期场景保持原状态，不自动改变第二期验收。</p>
                   </div>
-                  <div class="rounded-md border p-3">
-                    <div class="mb-2 text-sm font-medium">业务验收确认</div>
-                    <Textarea v-model="uatEvidence" rows="2" class="text-sm" placeholder="业务验收证据/说明（合成），例如：业务确认人对账筛选结果符合预期" />
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
-                      <Button v-if="isCurrent" size="sm" :disabled="store.role !== 'BUSINESS'" @click="report(store.confirmUat(req.id, uatEvidence)); uatEvidence = ''"><Check class="size-4" /> 以业务确认人确认 UAT 通过</Button>
-                      <Badge v-if="uat.confirmed" variant="default">已由 {{ uat.confirmedBy }} 确认</Badge>
-                      <span v-if="store.role !== 'BUSINESS'" class="text-xs text-muted-foreground">仅业务确认人（顾敏）可确认实际 UAT；其他角色操作会被阻止。</span>
-                    </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <Button v-if="isCurrent" size="sm" :disabled="false" @click="report(store.completeUatStage(req.id))"><Check class="size-4" /> 确认当前交付范围 UAT 准出</Button>
+                    <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('uat-scenarios')"><Sparkles class="size-4" /> AI 业务验收场景候选</Button>
+                    <Badge v-if="uat.confirmed" variant="default">已由 {{ uat.confirmedBy }} 确认当前范围</Badge>
+                    <span class="text-xs text-muted-foreground">仅业务确认人（顾敏）可登记结果与准出；其他角色操作将被拒绝并记录审计。当前角色：{{ store.currentUser.name }} · {{ store.currentUser.roleLabel }}。</span>
                   </div>
                 </div>
                 <EmptyState v-else title="UAT 数据尚未初始化" description="SIT 准出后进入 UAT 阶段。" />
@@ -796,9 +1013,10 @@ const closeReady = computed(() => {
                     </div>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                       <Button size="sm" :disabled="!store.can('prep.complete')" @click="report(store.completePrep(req.id))">交付准备完成</Button>
-                      <Badge v-if="prep.ready" variant="default">准备已就绪</Badge>
-                      <span class="text-xs text-muted-foreground">正式投产仍以版本范围批准、三类定版、ITSM 授权与独立验证为准。</span>
+                      <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('prep-materials')"><Sparkles class="size-4" /> AI 范围/材料缺件分析</Button>
+                      <Badge v-if="prep.ready" variant="default">准备就绪（待投产）</Badge>
                     </div>
+                    <p class="mt-2 text-xs text-muted-foreground">材料准备完成后交付单元仅显示「待投产」或准备就绪，不产生实际投产与验证结果；实际投产状态从版本工作区取得。</p>
                   </div>
                 </div>
                 <EmptyState v-else title="投产准备数据尚未初始化" description="UAT 确认后进入投产准备阶段。" />
@@ -808,19 +1026,20 @@ const closeReady = computed(() => {
               <template v-else-if="selectedStage === 'verify'">
                 <div class="flex flex-col gap-4">
                   <div class="rounded-md border p-3 text-sm">
-                    <div class="flex flex-wrap items-center gap-2"><span class="font-medium">实际投产版本</span><Badge variant="outline">{{ verify?.actualVersion || '尚未投产' }}</Badge><StatusBadge :status="verify?.closed ? '通过' : '待检查'" /></div>
-                    <p class="mt-1 text-xs text-muted-foreground">投产执行记录与独立技术/业务验证在版本工作区办理；验证结果同步到本需求。部分交付需求在必需验证通过前不得关闭。</p>
+                    <div class="flex flex-wrap items-center gap-2"><span class="font-medium">实际投产版本</span><Badge variant="outline">{{ verify?.actualVersion || '尚未投产' }}</Badge><StatusBadge :status="verify?.closed ? '通过' : req.delivery === '部分交付' ? '部分交付' : '待检查'" /><Badge v-if="req.delivery === '部分交付'" variant="outline">部分交付（仍有交付单元未验证）</Badge></div>
+                    <p class="mt-1 text-xs text-muted-foreground">技术验证与业务验证分别记录身份、结果及证据；验证范围对应当前版本实际执行范围；投产执行与独立验证在版本工作区办理，结果同步回需求。第一期完成验证、第二期未验证时需求保持「部分交付」。</p>
+                    <div class="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('verify-analyze')"><Sparkles class="size-4" /> AI 验证差异与缺口分析</Button></div>
                   </div>
                   <div class="overflow-x-auto rounded-md border">
                     <Table>
-                      <TableHeader><TableRow><TableHead>交付单元</TableHead><TableHead>技术验证</TableHead><TableHead>业务验证</TableHead><TableHead>证据</TableHead><TableHead>验证人</TableHead></TableRow></TableHeader>
+                      <TableHeader><TableRow><TableHead>交付单元</TableHead><TableHead>技术验证（身份/结果）</TableHead><TableHead>业务验证（身份/结果）</TableHead><TableHead>证据</TableHead><TableHead>验证人 / 时间</TableHead></TableRow></TableHeader>
                       <TableBody>
                         <TableRow v-for="r in verify?.results ?? []" :key="r.unitId">
                           <TableCell class="font-mono text-xs">{{ r.unitId }}</TableCell>
-                          <TableCell><StatusBadge :status="r.techDone ? '通过' : '待检查'" /></TableCell>
-                          <TableCell><StatusBadge :status="r.bizDone ? '通过' : '待检查'" /></TableCell>
+                          <TableCell><StatusBadge :status="r.techDone ? '通过' : r.techStatus === '失败' ? '失败' : r.techStatus === '延迟验证' ? '延迟验证' : '待验证'" /></TableCell>
+                          <TableCell><StatusBadge :status="r.bizDone ? '通过' : r.bizStatus === '失败' ? '失败' : r.bizStatus === '延迟验证' ? '延迟验证' : '待验证'" /></TableCell>
                           <TableCell class="text-xs">{{ r.evidence || '—' }}</TableCell>
-                          <TableCell class="text-xs">{{ r.verifiedBy || '—' }}</TableCell>
+                          <TableCell class="text-xs">{{ r.verifiedBy || '—' }}<span v-if="r.verifiedAt"> · {{ r.verifiedAt }}</span></TableCell>
                         </TableRow>
                       </TableBody>
                     </Table>
@@ -836,17 +1055,27 @@ const closeReady = computed(() => {
               <template v-else-if="selectedStage === 'close'">
                 <div class="flex flex-col gap-4 text-sm">
                   <div class="rounded-md border p-3">
-                    <div class="flex flex-wrap items-center gap-2"><span class="font-medium">归档目录与关闭条件</span><StatusBadge :status="close?.archived ? '通过' : '待检查'" /><StatusBadge :status="close?.closed ? '通过' : '待检查'" /></div>
-                    <p class="mt-1 text-xs text-muted-foreground">必需关闭条件：全部必要交付单元技术/业务验证通过、归档目录确认、合法审批。获准延后事项独立跟踪，不随需求关闭自动消失。</p>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" :disabled="!store.can('prep.complete') && !store.can('req.review')" @click="report(store.archiveRequirement(req.id))">确认归档目录</Button>
-                      <ConfirmButton v-if="closeReady" title="确认关闭需求？" :description="`关闭 ${req.id} 后生命周期归档，不再进入常规阶段办理；确认全部必需交付单元验证已通过且归档目录已确认。`" confirm-label="确认关闭需求" :disabled="!closeReady" @confirm="report(store.closeRequirement(req.id))"><Check class="size-4" /> 关闭需求</ConfirmButton>
+                    <div class="flex flex-wrap items-center gap-2"><span class="font-medium">归档、关闭资格与审批</span><StatusBadge :status="close?.archived ? '通过' : '待检查'" /><StatusBadge :status="close?.approval === 'approved' ? '已批准' : close?.approval === 'submitted' ? '待审批' : '待检查'" /><StatusBadge :status="close?.closed ? '已关闭' : '待检查'" /></div>
+                    <p class="mt-1 text-xs text-muted-foreground">关闭条件同时满足：全部必要交付单元完成实际投产与适用验证、归档目录确认、合法关闭审批。获准延后事项保留责任人及期限，独立跟踪；已关闭需求的历史与生产追溯仍可查询。</p>
+                    <div v-if="closeMissing.length" class="mt-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
+                      <div class="mb-1 font-medium text-destructive">当前关闭条件未满足（拒绝关闭并保持原阶段与正式状态）：</div>
+                      <ul class="list-disc pl-4"><li v-for="m in closeMissing" :key="m">{{ m }}</li></ul>
                     </div>
-                    <div v-if="!closeReady" class="mt-2 text-xs text-destructive">关闭条件未满足：需完成归档确认且全部必需交付单元验证通过（当前 {{ verify?.closed ? '验证已通过' : '验证未通过或尚未投产' }}）。</div>
-                    <div v-if="close?.closed" class="mt-2 text-xs text-muted-foreground">关闭时间 {{ close.closedAt }} · {{ close.summary }}</div>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" :disabled="(!store.can('prep.complete') && !store.can('req.review')) || !!close?.archived" @click="report(store.archiveRequirement(req.id))">确认归档目录</Button>
+                      <Button size="sm" variant="outline" :disabled="close?.approval === 'approved' || close?.approval === 'submitted' || !req.verify?.closed" @click="report(store.submitCloseApproval(req.id))">提交关闭审批</Button>
+                      <ConfirmButton title="确认关闭需求？" :description="`关闭 ${req.id} 后生命周期归档，不再进入常规阶段办理；系统将再次校验全部交付单元验证、归档与关闭审批，任一条件不满足将拒绝且不改变当前状态。`" confirm-label="确认关闭需求" @confirm="report(store.closeRequirement(req.id))"><Check class="size-4" /> 关闭需求</ConfirmButton>
+                      <Button size="sm" variant="outline" :disabled="!store.can('ai.run')" @click="runQuick('close-summary')"><Sparkles class="size-4" /> AI 需求总结与知识候选</Button>
+                    </div>
+                    <div class="mt-2"><ApprovalInline :object-id="req.id" prefix="req-close:" /></div>
+                    <div v-if="close?.closed" class="mt-2 text-xs text-muted-foreground">关闭时间 {{ close.closedAt }} · 审批人 {{ close.approvedBy }} · {{ close.summary }}</div>
                   </div>
-                  <div class="rounded-md border p-3 text-xs text-muted-foreground">
-                    遗留事项责任与期限：由关闭审批单独登记（模拟）。实际工量与投入：见任务详情与统计。
+                  <div v-if="close?.summary" class="rounded-md border p-3 text-xs"><span class="font-medium">关闭总结：</span>{{ close.summary }}</div>
+                  <div class="rounded-md border p-3 text-xs">
+                    <div class="mb-2 font-medium text-sm text-foreground">获准延后事项（保留责任人与期限，独立跟踪）</div>
+                    <div class="flex flex-col gap-2 sm:flex-row"><Input v-model="legacyDraft" class="h-8 flex-1 text-xs" placeholder="例如：历史日志字段统一优化 — 责任人 陈工，期限 2027-01-31（获准延后）" :disabled="close?.closed" /><Button size="sm" variant="outline" :disabled="close?.closed || (!store.can('req.review') && !store.can('version.verify') && !store.can('prep.complete'))" @click="saveLegacy">登记获准延后事项</Button></div>
+                    <div v-if="close?.legacy" class="mt-2 text-xs text-muted-foreground">当前独立跟踪：{{ close.legacy }}</div>
+                    <div class="mt-2 text-xs text-muted-foreground">实际工量与投入：见任务详情与统计。已关闭后仍可在历史记录与生产追溯查询。</div>
                   </div>
                 </div>
               </template>
@@ -892,6 +1121,23 @@ const closeReady = computed(() => {
           </Card>
 
           <Card>
+            <CardHeader class="pb-3"><CardTitle class="text-sm">当前阶段关联任务与成果（{{ store.stageLabel(req.currentStage) }}）</CardTitle></CardHeader>
+            <CardContent class="flex flex-col gap-2 text-xs">
+              <RouterLink v-for="t in stageTasks" :key="t.id" :to="`/planning?task=${t.id}`" class="flex items-center justify-between rounded-md border p-2 hover:bg-accent">
+                <span class="truncate">{{ t.id }} {{ t.title }}</span><StatusBadge :status="t.status" />
+              </RouterLink>
+              <div v-if="!stageTasks.length" class="text-muted-foreground">当前阶段暂无直接关联任务；可在计划阶段生成任务或查看全部关联任务。</div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                <Badge v-if="analysis?.specs.length" variant="secondary">规格 {{ analysis.specs.length }}</Badge>
+                <Badge v-if="dev?.commits.length" variant="secondary">提交 {{ dev.commits.length }}</Badge>
+                <Badge v-if="dev?.issues.length" variant="secondary">Review 问题 {{ dev.issues.length }}</Badge>
+                <Badge v-if="sit?.cases.length" variant="secondary">测试用例 {{ sit.cases.length }}</Badge>
+                <Badge v-if="prep?.units.length" variant="secondary">交付单元 {{ prep.units.length }}</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
             <CardHeader class="pb-3"><CardTitle class="text-sm">关联对象</CardTitle></CardHeader>
             <CardContent class="flex flex-col gap-2 text-xs">
               <div class="font-medium text-foreground">关联版本</div>
@@ -912,6 +1158,20 @@ const closeReady = computed(() => {
         </aside>
       </div>
     </div>
+
+    <Dialog v-model:open="srsOpen">
+      <DialogContent class="max-h-[88vh] max-w-3xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>需求规格说明书（模拟文档生成）</DialogTitle>
+          <DialogDescription>基于当前结构化规格、验收标准、业务规则与疑问确认结果生成；确认后形成版本记录并保留历史版本，不替代正式评审。</DialogDescription>
+        </DialogHeader>
+        <pre class="max-h-[52vh] overflow-auto whitespace-pre-wrap rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed">{{ srsDraft }}</pre>
+        <DialogFooter>
+          <Button variant="outline" @click="srsOpen = false">取消</Button>
+          <Button :disabled="!store.can('req.edit')" @click="confirmSrs">确认生成版本</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
   <div v-else class="p-6">
     <EmptyState title="需求不存在或无权访问" description="请返回需求列表重新选择。">

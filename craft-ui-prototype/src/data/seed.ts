@@ -277,7 +277,7 @@ const versions: Version[] = [
     ownerId: 'u-shen',
     status: '未就绪',
     candidateReqIds: ['REQ-2026-001', 'REQ-2026-002', 'REQ-2026-003'],
-    candidateUnitIds: ['DU-REQ002-01', 'DU-REQ002-02', 'DU-REQ001-01', 'DU-REQ003-01'],
+    candidateUnitIds: ['DU-REQ002-01', 'DU-REQ001-01', 'DU-REQ003-01'],
     formalReqIds: ['REQ-2026-002'],
     formalUnitIds: ['DU-REQ002-01'],
     scopeLocked: false,
@@ -338,7 +338,7 @@ const versions: Version[] = [
 ]
 
 const state: MockState = {
-  schema: 2,
+  schema: 5,
   actorId: 'u-lin',
   space: 'team',
   systemFocus: 'sys-a',
@@ -555,6 +555,31 @@ function applyBatch2Seed(s: MockState) {
     r.history = r.history ?? [h('创建报告', `${r.template} · ${r.period}`)]
     if (r.status === '已发布') r.history.unshift({ at: r.publishedAt ?? '2026-12-20 09:30', actor: '周宁', action: '审核发布', detail: `发布 ${r.version}` })
   })
+  // 第三批种子修正
+  s.tasks.forEach((t) => {
+    if (t.id === 'T-301') t.deps = []
+  })
+  const inc1 = s.incidents.find((i) => i.id === 'INC-001')
+  if (inc1) {
+    inc1.recoveryConfirmedBy = inc1.recoveryConfirmedBy ?? 'u-shen'
+    inc1.recoveryConfirmedAt = inc1.recoveryConfirmedAt ?? '2026-12-18 03:10'
+    inc1.recoveryProposedBy = inc1.recoveryProposedBy ?? 'u-han'
+  }
+  const req2 = s.requirements.find((r) => r.id === 'REQ-2026-002')
+  if (req2?.verify && !req2.verify.results.some((x) => x.unitId === 'DU-REQ002-02')) {
+    req2.verify.results.push({ unitId: 'DU-REQ002-02', techDone: false, bizDone: false, techStatus: '待验证', bizStatus: '待验证', evidence: '' })
+  }
+  s.requirements.forEach((r) => {
+    if (r.close) {
+      r.close.approval = r.close.approval ?? 'none'
+    }
+  })
+  if (!s.gates.some((g) => g.id === 'G-009')) {
+    s.gates.push({ id: 'G-009', objectType: 'version', objectId: 'V1.3.0', stage: '程序定版', rule: '版本级 Review（候选版本未到适用节点）', compute: 'not-applicable', status: '合法不适用', basis: 'V1.3.0 候选计划', evidence: '候选版本尚未进入程序定版，不适用；不显示为通过', ownerId: 'u-zhou', due: '2027-01-06', reason: '未到适用阶段', blocking: false, waivable: false, history: [] })
+  }
+  if (!s.gates.some((g) => g.id === 'G-010')) {
+    s.gates.push({ id: 'G-010', objectType: 'requirement', objectId: 'REQ-2026-003', stage: '开发', rule: '接口日志字段命名建议（非阻断）', compute: 'advisory', status: '待检查', basis: 'REQ-2026-003 dev rev4', evidence: '日志字段建议统一为 errorCode/fieldName，不影响当前提测门禁', ownerId: 'u-xu', due: '2026-12-30', reason: '非阻断改进建议；可整改或申请风险接受（不得豁免必要阻断项）', blocking: false, waivable: true, history: [] })
+  }
 }
 
 export function createSeedState(): MockState {

@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useCraftStore } from '@/stores/craft'
+import { report } from '@/lib/feedback'
 
 const router = useRouter()
 const store = useCraftStore()
@@ -96,6 +97,12 @@ function shiftMonth(delta: number) {
 const previewOpen = ref(false)
 const previewTarget = ref<CalEvent | null>(null)
 const previewDate = ref('')
+const previewReason = ref('窗口调整原因（例如产能/依赖/授权窗口协调）')
+function submitWindowChange() {
+  if (!previewTarget.value) return
+  const res = store.requestWindowChange(previewTarget.value.versionId, previewDate.value, previewReason.value)
+  if (report(res)) previewOpen.value = false
+}
 function openPreview(e: CalEvent) {
   previewTarget.value = e
   previewDate.value = e.date
@@ -203,14 +210,16 @@ const upcoming = computed(() => store.versions.slice().sort((a, b) => a.window.l
         <div v-if="previewTarget" class="flex flex-col gap-3 text-sm">
           <div class="rounded-md border p-3"><div class="text-xs text-muted-foreground">对象</div>{{ previewTarget.versionId }} · {{ previewTarget.title }}（{{ previewTarget.kind === 'window' ? '投产窗口' : '节点' }}）</div>
           <div class="grid gap-1.5"><Label>原日期 → 预览日期</Label><div class="flex items-center gap-2"><Badge variant="outline">{{ previewTarget.date }}</Badge><span>→</span><Input v-model="previewDate" type="date" class="h-9" /></div></div>
+          <div class="grid gap-1.5"><Label>调整原因（提交审批时记录）</Label><Input v-model="previewReason" class="h-9" /></div>
           <div class="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
             <div class="mb-1 font-medium text-foreground">影响提示（模拟）</div>
             窗口/节点日期变化将影响：定版与 ITSM 授权期限、执行窗口、独立验证安排、相关需求计划与资源占用；实际变更必须提交源版本审批并重新核验，日历仅作预览。
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter class="flex flex-wrap gap-2">
           <Button variant="outline" @click="previewOpen = false">取消</Button>
-          <Button @click="confirmPreview">记录预演（不改正式日期）</Button>
+          <Button variant="outline" @click="confirmPreview">记录预演（不改正式日期）</Button>
+          <Button :disabled="!store.can('version.scope') || previewTarget?.kind !== 'window' || previewDate === previewTarget?.date" @click="submitWindowChange">提交窗口调整审批（批准后生效）</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
